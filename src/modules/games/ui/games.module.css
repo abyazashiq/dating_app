@@ -1,0 +1,26 @@
+.space { --ink:#243b53; --blue:#315caa; --paper:#f3f7fd; --line:#b9cce4; color:var(--ink); max-width:54rem; margin:0 auto; padding:clamp(1rem,4vw,2.5rem); }
+.space h1 { font-family:Georgia,serif; font-size:clamp(2rem,5vw,3.25rem); line-height:1.1; margin:.5rem 0 1rem; }
+.space h2 { font-family:Georgia,serif; font-size:1.6rem; line-height:1.3; }
+.space p { line-height:1.65; }
+.eyebrow { text-transform:uppercase; letter-spacing:.13em; font-size:.75rem; font-weight:700; }
+.intro { max-width:40rem; margin-bottom:2rem; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:1rem; }
+.card { padding:1.5rem; border:1px solid var(--line); border-radius:1rem; background:var(--paper); }
+.card p { margin:.75rem 0; }
+.actions { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; margin-top:1rem; }
+.space button,.link { border:1px solid var(--blue); border-radius:.6rem; padding:.65rem 1rem; color:var(--blue); background:white; font:inherit; cursor:pointer; text-decoration:none; display:inline-block; }
+.space button:hover:not(:disabled),.link:hover { background:#e1ecfc; }
+.space button:focus-visible,.space a:focus-visible,.space input:focus-visible,.space textarea:focus-visible,.space select:focus-visible { outline:3px solid #986ab8; outline-offset:3px; }
+.space button:disabled { opacity:.55; cursor:default; }
+.primary { background:var(--blue)!important; color:white!important; }
+.options { border:0; padding:0; margin:1.5rem 0; display:grid; gap:.75rem; }
+.option { display:flex; gap:.75rem; align-items:center; padding:1rem; border:1px solid var(--line); border-radius:.7rem; background:white; cursor:pointer; }
+.option:has(input:checked) { border-color:var(--blue); background:#e1ecfc; }
+.note { border-left:3px solid var(--blue); padding:.75rem 1rem; background:var(--paper); margin:1rem 0; }
+.error { color:#8b2448; background:#fff0f4; padding:1rem; border-radius:.5rem; }
+.space textarea,.space select { display:block; width:100%; max-width:100%; padding:.75rem; border:1px solid var(--line); border-radius:.5rem; margin:.5rem 0; color:var(--ink); background:white; font:inherit; }
+.reveal { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:1rem; margin:1.5rem 0; }
+.pick { padding:1.25rem; border:1px dashed var(--blue); border-radius:.7rem; }
+.pick strong { display:block; font-family:Georgia,serif; font-size:1.4rem; margin:.5rem 0; }
+.history { margin-top:2rem; border-top:1px solid var(--line); padding-top:1rem; }
+.space blockquote { margin:1rem 0; padding-left:1rem; border-left:2px solid var(--line); white-space:pre-wrap; overflow-wrap:anywhere; }
