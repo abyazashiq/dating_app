@@ -1,58 +1,38 @@
-import { DeployButton } from "@/components/deploy-button";
-import { EnvVarWarning } from "@/components/env-var-warning";
-import { AuthButton } from "@/components/auth-button";
-import { Hero } from "@/components/hero";
-import { ThemeSwitcher } from "@/components/theme-switcher";
-import { ConnectSupabaseSteps } from "@/components/tutorial/connect-supabase-steps";
-import { SignUpUserSteps } from "@/components/tutorial/sign-up-user-steps";
-import { hasEnvVars } from "@/lib/utils";
 import Link from "next/link";
-import { Suspense } from "react";
+import { PublicShell } from "@/components/shell";
 
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col items-center">
-      <div className="flex-1 w-full flex flex-col gap-20 items-center">
-        <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
-          <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
-            <div className="flex gap-5 items-center font-semibold">
-              <Link href={"/"}>Next.js Supabase Starter</Link>
-              <div className="flex items-center gap-2">
-                <DeployButton />
-              </div>
-            </div>
-            {!hasEnvVars ? (
-              <EnvVarWarning />
-            ) : (
-              <Suspense>
-                <AuthButton />
-              </Suspense>
-            )}
-          </div>
-        </nav>
-        <div className="flex-1 flex flex-col gap-20 max-w-5xl p-5">
-          <Hero />
-          <main className="flex-1 flex flex-col gap-6 px-4">
-            <h2 className="font-medium text-xl mb-4">Next steps</h2>
-            {hasEnvVars ? <SignUpUserSteps /> : <ConnectSupabaseSteps />}
-          </main>
+    <PublicShell>
+      <section className="landing-hero" aria-labelledby="hero-title">
+        <div className="hero-copy">
+          <p className="eyebrow">Intentional dating, at your own pace</p>
+          <h1 id="hero-title">Not a perfect match.<br />A place to <em>begin.</em></h1>
+          <p className="hero-description">Start with what matters to you. Meet through shared stories, thoughtful questions, and the differences worth understanding.</p>
+          <div className="button-row"><Link href="/signup" className="button">Begin your story <span aria-hidden="true">↗</span></Link><Link href="/how-it-works" className="text-link">Take a look first <span aria-hidden="true">→</span></Link></div>
+          <p className="small-note">Free self-discovery. Invite required for this fictional evaluation.</p>
         </div>
-
-        <footer className="w-full flex items-center justify-center border-t mx-auto text-center text-xs gap-8 py-16">
-          <p>
-            Powered by{" "}
-            <a
-              href="https://supabase.com/?utm_source=create-next-app&utm_medium=template&utm_term=nextjs"
-              target="_blank"
-              className="font-bold hover:underline"
-              rel="noreferrer"
-            >
-              Supabase
-            </a>
-          </p>
-          <ThemeSwitcher />
-        </footer>
-      </div>
-    </main>
+        <div className="story-composition" aria-label="Illustration: two independent perspectives meet on common ground">
+          <p className="eyebrow">Two stories. Neither has to disappear.</p>
+          <div className="story-card story-card-first"><span className="card-label">One perspective</span><p>“A good Sunday has a little room for the unexpected.”</p><span className="story-line" /><small>Space for spontaneity</small></div>
+          <div className="story-card story-card-second"><span className="card-label">Another perspective</span><p>“I like having something to look forward to.”</p><span className="story-line" /><small>Comfort in a plan</small></div>
+          <div className="common-ground-note"><span aria-hidden="true">↳</span><p><strong>Common ground</strong><br />What would a good Sunday look like together?</p></div>
+          <p className="illustration-caption">Illustrative answers, not member profiles.</p>
+        </div>
+      </section>
+      <section className="journey-section" aria-labelledby="journey-title">
+        <div className="section-heading"><p className="eyebrow">Less performing. More understanding.</p><h2 id="journey-title">A story in three parts.</h2><p>No endless feed. No score that pretends to know your future.</p></div>
+        <div className="journey-grid">
+          <article><span className="chapter-label">Chapter 01 · Self</span><h3>Know your own story.</h3><p>Explore everyday choices, priorities, and the life you want. Review your reflection, correct it, and choose what to share.</p></article>
+          <article><span className="chapter-label">Chapter 02 · Each other</span><h3>Make room for theirs.</h3><p>When eligible introductions are available, explore a small set of people. A connection begins only when both say yes.</p></article>
+          <article><span className="chapter-label">Chapter 03 · Future</span><h3>See what you could build.</h3><p>Try an optional shared scenario. Answer independently, reveal together, and talk about the why. You set the pace.</p></article>
+        </div>
+      </section>
+      <section className="plan-band" aria-labelledby="plan-title">
+        <div><p className="eyebrow">Introductions, not subscriptions</p><h2 id="plan-title">Your attention isn’t<br />our business model.</h2><p>A one-time package. No boosts, no automatic renewal, and no fee to keep an existing conversation going.</p></div>
+        <div className="plan-summary"><span className="card-label">Default evaluation plan</span><p className="price">₹599 <span>/ once</span></p><p>Five qualified introductions.<br />Simulated payment. No money charged.</p><Link href="/pricing" className="text-link">Read the delivery & credit terms <span aria-hidden="true">→</span></Link></div>
+      </section>
+      <section className="closing-section"><p className="eyebrow">Private by intention</p><h2>You decide what becomes<br />part of the conversation.</h2><p>Optional questions stay optional. Shared activities need mutual consent. You can pause, leave, block, or report.</p><Link href="/safety" className="text-link">Read about safety & privacy <span aria-hidden="true">→</span></Link></section>
+    </PublicShell>
   );
 }
