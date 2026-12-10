@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { clientApi } from "@/src/core/client-api";
 import type { Recommendation } from "../types";
 export function DiscoveryView({ selectedId }: { selectedId?: string }) {
+  const router = useRouter();
   const [cards, setCards] = useState<Recommendation[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
@@ -19,7 +21,7 @@ export function DiscoveryView({ selectedId }: { selectedId?: string }) {
     try {
       const result = await clientApi<{ connectionId: string | null }>(`/discover/${id}/${action}`, "POST", { requestKey: crypto.randomUUID() });
       setCards(cards.filter(x => x.id !== id));
-      if (result.connectionId) window.location.assign(`/connections/${result.connectionId}`);
+      if (result.connectionId) router.push(`/connections/${result.connectionId}`);
       else setMessage(action === "interest" ? "Your interest is saved. A connection needs independent consent from both people." : "Passed. You don’t need to explain why.");
     } catch (e) { setMessage(e instanceof Error ? e.message : "Try again."); }
     setBusy(false);

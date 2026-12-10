@@ -10,6 +10,7 @@ export async function updateSession(request: NextRequest) {
   // If the env vars are not set, skip proxy check. You can remove this
   // once you setup the project.
   if (!hasEnvVars) {
+    if (request.nextUrl.pathname.startsWith("/api/")) supabaseResponse.headers.set("Cache-Control", "private, no-store");
     return supabaseResponse;
   }
 
@@ -73,5 +74,8 @@ export async function updateSession(request: NextRequest) {
   // If this is not done, you may be causing the browser and server to go out
   // of sync and terminate the user's session prematurely!
 
+  if (user || request.nextUrl.pathname.startsWith("/api/")) {
+    supabaseResponse.headers.set("Cache-Control", "private, no-store");
+  }
   return supabaseResponse;
 }

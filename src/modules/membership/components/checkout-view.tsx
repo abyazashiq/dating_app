@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { clientApi } from "@/src/core/client-api";
 import type { Order } from "../types";
 
 export function CheckoutView({ id, success = false }: { id: string; success?: boolean }) {
+  const router = useRouter();
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -13,7 +15,7 @@ export function CheckoutView({ id, success = false }: { id: string; success?: bo
     setBusy(true); setError("");
     try {
       await clientApi(`/checkout/${id}/${action}`, "POST", { requestKey: crypto.randomUUID() });
-      if (action === "pay") window.location.assign(`/checkout/${id}/success`);
+      if (action === "pay") router.push(`/checkout/${id}/success`);
       else setOrder(await clientApi<Order>(`/checkout/${id}`));
     } catch (e) { setError(e instanceof Error ? e.message : "Try again."); }
     setBusy(false);

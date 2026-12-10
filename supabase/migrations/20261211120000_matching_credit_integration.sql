@@ -70,7 +70,9 @@ returns boolean language sql stable security definer set search_path='' as $$
    and bp.intention=any(ax.intentions) and ap.intention=any(bx.intentions)
    and (not p_requester_paid or public.internal_active_membership(a.id))
    and public.internal_active_membership(b.id)
-   and not exists(select 1 from public.blocks bl where (bl.user_id=p_a and bl.target_id=p_b) or (bl.user_id=p_b and bl.target_id=p_a))
+   and not exists(select 1 from public.blocks bl where (bl.blocker_id=p_a and bl.blocked_id=p_b) or (bl.blocker_id=p_b and bl.blocked_id=p_a))
+   and not exists(select 1 from public.trust_restrictions t where t.user_id in(p_a,p_b))
+   and not exists(select 1 from public.trust_settings t where t.user_id in(p_a,p_b) and t.focus_mode)
    and not exists(select 1 from public.interests i where ((i.user_id=p_a and i.target_id=p_b) or (i.user_id=p_b and i.target_id=p_a)) and i.status='declined')
    and not exists(select 1 from public.connections c where c.user_low=least(p_a,p_b) and c.user_high=greatest(p_a,p_b) and c.state in ('reserved','qualified'))
    and (select count(*) from public.connections c where (c.user_low=p_a or c.user_high=p_a) and c.state in ('reserved','qualified'))<2

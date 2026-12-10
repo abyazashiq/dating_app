@@ -30,12 +30,18 @@ function compare(own: MatchingFeature, other: MatchingFeature): { fit: number; k
 }
 export function scoreProfiles(a: MatchingFeature[], b: MatchingFeature[], feasibility = 1): MatchResult {
   const mapB = new Map(b.map(x => [x.id, x]));
+  const mapA = new Map(a.map(x => [x.id, x]));
+  // A boundary declared by only B still requires clarification from A.
+  const unionA = [...a, ...b.filter(x => !mapA.has(x.id)).map(x => ({
+    ...x, value: null, importance: null, acceptablePartner: null, nonNegotiable: false, confirmed: false,
+  }))];
   const dimensions = new Map<string, { sumA: number; sumB: number; weightA: number; weightB: number; known: number; total: number }>();
   let eligible = true, pending = false;
   const unresolved: string[] = [], reasons = new Set<string>();
-  for (const f of a) {
+  for (const f of unionA) {
     if (f.sensitivity === "restricted") continue;
     const other = mapB.get(f.id);
+    if (f.sensitivity !== "ordinary" && (f.value == null || other?.value == null)) continue;
     const dkey = `${f.domain}:${f.dimension}`;
     const d = dimensions.get(dkey) ?? { sumA: 0, sumB: 0, weightA: 0, weightB: 0, known: 0, total: 0 };
     d.total++;

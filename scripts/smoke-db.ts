@@ -1,0 +1,115 @@
+/**
+ * Disposable in-memory PostgreSQL smoke checks. No .env, network or persistent
+ * database. This validates migrations/transactions locally, NOT hosted Supabase.
+ */
+import { PGlite } from "@electric-sql/pglite";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
+import { readdir, readFile } from "node:fs/promises";
+import assert from "node:assert/strict";
+
+async function main() {
+  const db = new PGlite({ extensions: { pgcrypto } });
+  try {
+    await db.exec(`
+      create role anon; create role authenticated; create role service_role bypassrls;
+      create schema auth; create schema extensions;
+      create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
+      create function auth.uid() returns uuid language sql stable as $$
+        select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid;
+      $$;
+      create function auth.role() returns text language sql stable as $$
+        select coalesce(nullif(current_setting('request.jwt.claim.role',true),''),'authenticated');
+      $$;
+      grant usage on schema public,auth,extensions to anon,authenticated,service_role;
+      grant execute on function auth.uid(),auth.role() to anon,authenticated,service_role;
+    `);
+    const files = (await readdir("supabase/migrations")).filter(f => f.endsWith(".sql")).sort();
+    for (const name of files) {
+      try { await db.exec(await readFile(`supabase/migrations/${name}`, "utf8")); }
+      catch (error) { throw new Error(`Migration failed: ${name}`, { cause: error }); }
+      console.log(`Applied ${name}`);
+    }
+    const invite = "disposable-local-smoke-only";
+    await db.query(`insert into public.invites(code_hash,expires_at,max_uses)
+      values(encode(extensions.digest($1,'sha256'),'hex'),now()+interval '1 day',20)`, [invite]);
+    const users = Array.from({ length: 8 }, (_, i) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`);
+    for (let i = 0; i < users.length; i++) {
+      await db.query(`insert into auth.users(id,email,raw_user_meta_data) values($1,$2,$3::jsonb)`,
+        [users[i], `smoke-${i}@example.invalid`, JSON.stringify({
+          dob: "1998-01-01", invite_code: invite, adult_attestation: true,
+          terms_version: "2026-12-11", privacy_version: "2026-12-11",
+        })]);
+      await db.query(`insert into public.member_profiles(user_id,display_name,city_id,bio,gender,intention,avatar_seed)
+        values($1,$2,'bengaluru','Fictional local smoke profile','nonbinary','long-term','grove')`, [users[i], `Fictional ${i}`]);
+      await db.query(`insert into public.partner_preferences(user_id,min_age,max_age,genders,city_ids,intentions)
+        values($1,18,80,array['nonbinary'],array['bengaluru'],array['long-term'])`, [users[i]]);
+      await db.query(`update public.accounts set onboarding_complete=true,profile_version=1,
+        discovery_state=$2 where id=$1`, [users[i], i === 0 ? "eligible" : "active"]);
+      await db.query(`insert into public.matching_readiness(user_id,profile_version,ready) values($1,1,true)`, [users[i]]);
+      if (i > 0) {
+        const m = await db.query<{ id: string }>(`insert into public.memberships(user_id,plan_id,credits_granted,clock_started_at)
+          values($1,'groundwork-v1',5,now()) returning id`, [users[i]]);
+        await db.query(`insert into public.credit_entries(user_id,membership_id,event_key,kind,available_delta,reserved_delta,consumed_delta)
+          values($1,$2,$3,'grant',5,0,0)`, [users[i], m.rows[0].id, `smoke-grant:${users[i]}`]);
+      }
+    }
+    // Fixed-score fixtures isolate concurrency/credit tests; not product ranking evidence.
+    for (const a of users) for (const b of users) if (a !== b) {
+      await db.query(`insert into public.matching_scores(user_id,candidate_id,profile_version,candidate_version,
+        directional_a,directional_b,mutual,coverage,feasibility,rank_score,eligible,explanation)
+        values($1,$2,1,1,.9,.9,.9,1,1,.93,true,'["Local smoke fixture"]')`, [a, b]);
+    }
+    async function actor(id: string, role = "authenticated") {
+      await db.exec("reset role");
+      await db.query("select set_config('request.jwt.claim.sub',$1,false)", [id]);
+      await db.exec(`set role ${role}`);
+    }
+    async function value<T>(sql: string, params: unknown[] = []): Promise<T> {
+      const result = await db.query<{ value: T }>(sql, params);
+      return result.rows[0].value;
+    }
+    await actor(users[0]);
+    assert.equal((await value<{ sufficient: boolean }>("select public.refresh_availability() as value")).sufficient, true);
+    await assert.rejects(() => db.query("select public.get_discovery()"), /NOT_ACTIVATED/);
+    const key = crypto.randomUUID();
+    const order = await value<{ id: string }>("select public.create_demo_order('groundwork-v1',$1) as value", [key]);
+    await db.query("select public.pay_demo_order($1,$2)", [order.id, crypto.randomUUID()]);
+    await db.query("select public.pay_demo_order($1,$2)", [order.id, crypto.randomUUID()]);
+    assert.deepEqual(await value("select public.membership_balance() as value"), { available: 5, reserved: 0, consumed: 0 });
+    console.log("PASS: availability, free discovery denial, repeated payment grants once");
+    const cards = await value<Array<{ id: string; display_name: string }>>("select public.refresh_discovery() as value");
+    assert.ok(cards.length >= 3 && cards.length <= 5);
+    const first = cards[0], targetIndex = Number(first.display_name.split(" ")[1]), target = users[targetIndex];
+    const pending = await value<{ connectionId: string | null }>("select public.respond_recommendation($1,'interest') as value", [first.id]);
+    assert.equal(pending.connectionId, null);
+    await actor(target);
+    const reverse = await value<Array<{ id: string; display_name: string }>>("select public.refresh_discovery() as value");
+    const reciprocal = reverse.find(r => r.display_name === "Fictional 0");
+    assert.ok(reciprocal, "A reciprocal real recommendation is needed");
+    const connected = await value<{ connectionId: string }>("select public.respond_recommendation($1,'interest') as value", [reciprocal.id]);
+    assert.ok(connected.connectionId);
+    const c = connected.connectionId;
+    assert.deepEqual(await value("select public.membership_balance() as value"), { available: 4, reserved: 1, consumed: 0 });
+    const messageId = crypto.randomUUID();
+    await db.query("select public.send_message($1,$2,'A fictional hello')", [c, messageId]);
+    await db.query("select public.send_message($1,$2,'A fictional hello')", [c, messageId]);
+    assert.equal((await value<unknown[]>("select public.get_messages($1) as value", [c])).length, 1);
+    await db.query("select public.qualify_connection($1,true)", [c]);
+    assert.deepEqual(await value("select public.membership_balance() as value"), { available: 4, reserved: 1, consumed: 0 });
+    await actor(users[0]);
+    await db.query("select public.qualify_connection($1,true)", [c]);
+    assert.deepEqual(await value("select public.membership_balance() as value"), { available: 4, reserved: 0, consumed: 1 });
+    console.log("PASS: independent interests, canonical connection, reserve, dedup chat, bilateral qualification");
+    await actor(users[7]);
+    await assert.rejects(() => db.query("select public.get_connection($1)", [c]), /NOT_FOUND/);
+    await assert.rejects(() => db.query("select public.get_messages($1)", [c]), /NOT_FOUND/);
+    assert.equal((await db.query("select * from public.member_profiles")).rows.length, 1);
+    assert.equal((await db.query("select * from public.credit_entries")).rows.every(row => row.user_id === users[7]), true);
+    await assert.rejects(() => db.query("update public.accounts set role='admin' where id=$1", [users[7]]), /permission denied/);
+    await actor(users[0]);
+    await db.query("select public.close_connection($1)", [c]);
+    await assert.rejects(() => db.query("select public.send_message($1,$2,'Blocked after close')", [c, crypto.randomUUID()]), /NOT_FOUND|CONNECTION_CLOSED/);
+    console.log("PASS: third-account isolation, direct profile RLS, no role escalation, closed send denial");
+  } finally { await db.close(); }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

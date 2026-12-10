@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { clientApi } from "@/src/core/client-api";
 import type { Plan, Balance, Order } from "../types";
 
 export function MembershipView() {
+  const router = useRouter();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [balance, setBalance] = useState<Balance | null>(null);
   const [error, setError] = useState("");
@@ -16,7 +18,7 @@ export function MembershipView() {
     setBusy(true); setError("");
     try {
       const order = await clientApi<Order>("/checkout/orders", "POST", { planId: plan.id, requestKey: crypto.randomUUID() });
-      window.location.assign(`/checkout/${order.id}`);
+      router.push(`/checkout/${order.id}`);
     } catch (e) { setError(e instanceof Error ? e.message : "Try again."); setBusy(false); }
   }
   return <section className="space-y-6">

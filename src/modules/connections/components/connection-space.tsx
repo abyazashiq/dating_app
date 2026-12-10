@@ -1,0 +1,50 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { clientApi } from "@/src/core/client-api";
+import { ChatPanel } from "@/src/modules/chat/components/chat-panel";
+import type { ConnectionDetail } from "../types";
+
+export function ConnectionSpace({ id }: { id: string }) {
+  const [connection, setConnection] = useState<ConnectionDetail | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { clientApi<ConnectionDetail>(`/connections/${id}`).then(setConnection).catch(e => setError(e.message)); }, [id]);
+  async function qualify(confirmed: boolean) {
+    setBusy(true); setError("");
+    try { setConnection(await clientApi<ConnectionDetail>(`/connections/${id}/qualify`, "POST", { confirmed })); }
+    catch (e) { setError(e instanceof Error ? e.message : "Try again."); }
+    setBusy(false);
+  }
+  async function close() {
+    if (!window.confirm("End this connection? New messages and activities will stop. Unused reserved credits are released.")) return;
+    setBusy(true);
+    try { await clientApi(`/connections/${id}/close`, "POST", {}); setConnection(await clientApi<ConnectionDetail>(`/connections/${id}`)); }
+    catch (e) { setError(e instanceof Error ? e.message : "Try again."); }
+    setBusy(false);
+  }
+  const active = connection?.state === "reserved" || connection?.state === "qualified";
+  return <section className="space-y-6">
+    {error && <p role="alert">{error}</p>}
+    {!connection && !error && <p role="status">Loading your shared space…</p>}
+    {connection && <>
+      <header className="space-y-2"><h1 className="text-3xl">You & {connection.display_name}</h1><p>Fictional evaluation connection · {connection.state}</p></header>
+      <nav className="flex flex-wrap gap-5" aria-label="Shared space sections">
+        <a className="underline min-h-11" href="#conversation">Chat</a>
+        <Link className="underline min-h-11" href={`/connections/${id}/activities`}>Activities & discoveries</Link>
+      </nav>
+      <div id="conversation"><ChatPanel connectionId={id} active={Boolean(active)} /></div>
+      {active && <section className="border rounded-2xl p-5 space-y-4">
+        <h2 className="text-xl">Have you had an initial conversation?</h2>
+        <p>Only if both independently confirm, one reserved introduction credit each is used. A game is never required. Saying “not yet” does not restrict chat or reveal your answer.</p>
+        <p>Your confirmation: {connection.ownConfirmation === null ? "Not answered" : connection.ownConfirmation ? "Yes" : "Not yet"}</p>
+        {connection.state !== "qualified" && <div className="flex flex-wrap gap-3">
+          <button className="border rounded-xl px-4 py-3" disabled={busy} onClick={() => qualify(true)}>Yes, we’ve connected</button>
+          <button className="border rounded-xl px-4 py-3" disabled={busy} onClick={() => qualify(false)}>Not yet</button>
+        </div>}
+        <button className="underline min-h-11" disabled={busy} onClick={close}>End this connection</button>
+      </section>}
+      <p><Link className="underline" href={`/settings?connection=${id}&member=${connection.partnerId}`}>Safety, block or report</Link> · <Link className="underline" href="/settings">Pause new discovery</Link></p>
+    </>}
+  </section>;
+}

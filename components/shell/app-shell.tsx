@@ -31,7 +31,7 @@ export function AppShell({ children, links, title, actions }: AppShellProps) {
       </aside>
       <div className="member-body">
         <header className="member-header"><div><p className="eyebrow">Fictional evaluation network</p>{title && <h1>{title}</h1>}</div>{actions}</header>
-        <main id="main-content">{children}</main>
+        <div id="main-content">{children}</div>
       </div>
     </div>
   );

@@ -11,3 +11,8 @@ implementation concurrency to four. Primary reviews and integrates commits.
 ## D003 — Deployment truth
 No external account authorization detected yet. Continue local implementation;
 request authorized Supabase/GitHub/host setup, never invent deployed URLs.
+
+## D004 — Stable Webpack build on Windows worktrees
+Next's default Turbopack rejects the shared dependency junction used in isolated
+worktrees. Use supported `next dev --webpack` / `next build --webpack` rather than
+experimental toolchain changes or multiple costly dependency copies.

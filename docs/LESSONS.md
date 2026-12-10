@@ -3,4 +3,29 @@
 Log actual mistakes here with date, impact, correction, and prevention. This is not
 a list of hypothetical incidents, and must not contain credentials or private data.
 
-No implementation mistakes recorded yet.
+## 2026-12-11 — Starter configuration mismatch
+- Cause: official example retained the legacy ESLint FlatCompat config, a mismatched
+  Next ESLint version, and experimental Cache Components despite the stable brief.
+- Impact: agents observed root lint/build configuration blockers, not domain failures.
+- Correction: native Next 16 flat ESLint exports, aligned dependency, cacheComponents
+  removed, explicit Webpack commands for Windows node_modules junction worktrees.
+- Prevention: validate resolved starter configuration, not only starter name; exclude
+  `.worktrees` from TypeScript/lint and run full gates after integration.
+
+## 2026-12-11 — Windows launch arguments and background lifetime
+- Cause: PowerShell npm wrapper consumed split `--port 3000` arguments; the first
+  direct background start also used a 10-second lifetime.
+- Impact: neither command left a running app.
+- Correction: launch `node node_modules/next/dist/bin/next dev --webpack --port 3000`
+  with an explicit one-hour tool timeout. HTTP checks subsequently returned 200.
+- Prevention: use the direct Node entry for scripted Windows port flags; distinguish
+  server readiness from process lifetime and verify HTTP, not just a “Ready” line.
+
+## 2026-12-11 — Parallel route/schema seam mismatch
+- Cause: trust supplied a second `/safety` route through a route group and named
+  block columns `blocker_id/blocked_id`, while primary initially used `user_id/target_id`.
+- Impact: duplicate route build conflict and integration SQL compile failure.
+- Correction: retain M11's public safety route, M09's member safety controls; align
+  primary hard filters to actual trust columns and include restriction/focus gates.
+- Prevention: primary checks route URLs across groups and actual SQL columns at every
+  handoff; disposable PostgreSQL migration smoke runs before remote migration.

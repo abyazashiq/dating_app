@@ -54,10 +54,11 @@ returns boolean language sql stable security definer set search_path='' as $$
  join public.accounts a on a.id=c.user_low join public.accounts b on b.id=c.user_high
  where c.id=p_connection_id and auth.uid() in(c.user_low,c.user_high)
  and a.status='active' and b.status='active' and a.cohort=b.cohort
+ and not exists(select 1 from public.trust_restrictions t where t.user_id in(c.user_low,c.user_high))
  and (not p_require_active or c.state in ('reserved','qualified'))
  and c.state<>'blocked'
  and not exists(select 1 from public.blocks bl where
- (bl.user_id=c.user_low and bl.target_id=c.user_high) or (bl.user_id=c.user_high and bl.target_id=c.user_low)));
+ (bl.blocker_id=c.user_low and bl.blocked_id=c.user_high) or (bl.blocker_id=c.user_high and bl.blocked_id=c.user_low)));
 $$;
 revoke all on function public.can_access_connection(uuid,boolean) from public;
 grant execute on function public.can_access_connection(uuid,boolean) to authenticated;
@@ -239,7 +240,13 @@ begin
   order by cn.created_at limit 10 loop
   perform 1 from public.accounts where id in(c.user_low,c.user_high) order by id for update;
   perform 1 from public.connections where id=c.id for update;
-  perform public.internal_release(c.id);
+  if exists(select 1 from public.credit_reservations r where r.connection_id=c.id and r.status='reserved' and not r.extended)
+   and (select count(distinct sender_id) from public.messages where connection_id=c.id and deleted_at is null and created_at>now()-interval '7 days')=2 then
+   update public.credit_reservations set expires_at=now()+interval '7 days',extended=true
+   where connection_id=c.id and status='reserved';
+  else
+   perform public.internal_release(c.id);
+  end if;
   n:=n+1;
  end loop;
  return jsonb_build_object('reconciled',n);

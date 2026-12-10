@@ -8,11 +8,32 @@ import type { Actor } from "@/src/contracts";
 
 export { AppError } from "./errors";
 type ApiContext = { actor: Actor; request: Request; requestId: string };
+async function boundedRequest(request: Request): Promise<Request> {
+  if (!request.body) return request;
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0, body = "";
+  try {
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      bytes += chunk.value.byteLength;
+      if (bytes > 65536) {
+        await reader.cancel();
+        throw new AppError("PAYLOAD_TOO_LARGE", "This request is too large.", 413);
+      }
+      body += decoder.decode(chunk.value, { stream: true });
+    }
+    body += decoder.decode();
+  } finally { reader.releaseLock(); }
+  return new Request(request.url, { method: request.method, headers: request.headers, body });
+}
 export function handleApi<T>(handler: (context: ApiContext) => Promise<T>) {
   return async (request: Request) => {
     const requestId = crypto.randomUUID();
     const headers = { "Cache-Control": "private, no-store", "X-Request-Id": requestId };
     try {
+      let safeRequest = request;
       if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
         const expected = new URL(process.env.APP_BASE_URL || request.url).origin;
         if (request.headers.get("origin") !== expected) throw new AppError("INVALID_ORIGIN", "Reload this page before trying again.", 403);
@@ -20,6 +41,7 @@ export function handleApi<T>(handler: (context: ApiContext) => Promise<T>) {
         if (size > 65536) throw new AppError("PAYLOAD_TOO_LARGE", "This request is too large.", 413);
       }
       const actor = await requireActor();
+      if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) safeRequest = await boundedRequest(request);
       const db = await createClient();
       const { data: allowed, error } = await db.rpc("check_rate_limit", {
         p_scope: `${request.method}:${new URL(request.url).pathname}`.slice(0, 200),
@@ -27,10 +49,10 @@ export function handleApi<T>(handler: (context: ApiContext) => Promise<T>) {
       });
       if (error) throw new AppError("DEPENDENCY_UNAVAILABLE", "Please try again shortly.", 503);
       if (!allowed) throw new AppError("RATE_LIMITED", "Please wait a moment before trying again.", 429);
-      return NextResponse.json({ ok: true, data: await handler({ actor, request, requestId }), requestId }, { headers });
+      return NextResponse.json({ ok: true, data: await handler({ actor, request: safeRequest, requestId }), requestId }, { headers });
     } catch (error) {
       const known = error instanceof AppError;
-      const invalid = error instanceof ZodError;
+      const invalid = error instanceof ZodError || error instanceof SyntaxError;
       return NextResponse.json({
         ok: false,
         error: {
