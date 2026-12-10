@@ -13,6 +13,7 @@ assert.equal(aligned.mutual, 1);
 assert.deepEqual(aligned.reasons, [], "Private state cannot create public reasons");
 assert.equal(scoreProfiles([feature({ nonNegotiable: true })], [feature({ value: .1 })]).eligible, false);
 assert.equal(scoreProfiles([], [feature({ nonNegotiable: true })]).pending, true, "One-sided missing boundary stays pending");
+assert.equal(scoreProfiles([], [feature({ sensitivity: "personal", nonNegotiable: true })]).pending, true, "Personal hard boundary requires clarification");
 assert.equal(scoreProfiles([feature({ value: null })], [feature()]).coverage, 0);
 assert.equal(scoreProfiles([feature({ sensitivity: "restricted" })], [feature()]).coverage, 0);
 assert.equal(scoreProfiles([feature({ kind: "set", value: ["painting"], acceptablePartner: null })],

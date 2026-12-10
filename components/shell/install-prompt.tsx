@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { brand } from "@/src/core/brand";
 
 interface InstallEvent extends Event {
   prompt(): Promise<void>;
@@ -34,7 +35,7 @@ export function InstallPrompt() {
       event.preventDefault();
       setInstallEvent(event);
     };
-    const onInstalled = () => { setInstallEvent(null); setInstalled(true); setStatus("Common Ground is installed."); };
+    const onInstalled = () => { setInstallEvent(null); setInstalled(true); setStatus(`${brand.name} is installed.`); };
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
@@ -47,14 +48,14 @@ export function InstallPrompt() {
     try {
       await installEvent.prompt();
       const choice = await installEvent.userChoice;
-      setStatus(choice.outcome === "accepted" ? "Installation requested." : "You can keep using Common Ground in your browser.");
+      setStatus(choice.outcome === "accepted" ? "Installation requested." : `You can keep using ${brand.name} in your browser.`);
     } catch {
       setStatus("Installation is unavailable. Keep using your browser.");
     } finally { setInstallEvent(null); }
   }
   return (
     <div className="install-prompt">
-      {installEvent && <button className="button button-secondary" onClick={install}>Install Common Ground</button>}
+      {installEvent && <button className="button button-secondary" onClick={install}>Install {brand.name}</button>}
       {ios && !installed && <p>To install on iPhone or iPad: open in Safari, tap Share, then Add to Home Screen.</p>}
       <p role="status">{status}</p>
     </div>

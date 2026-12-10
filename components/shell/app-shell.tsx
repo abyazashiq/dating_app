@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark } from "./brand-mark";
+import { brand } from "@/src/core/brand";
 
 export interface ShellLink {
   href: string;
@@ -22,7 +23,7 @@ export function AppShell({ children, links, title, actions }: AppShellProps) {
     <div className="member-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
       <aside className="member-sidebar">
-        <Link href="/" className="wordmark"><BrandMark /><span>Common Ground</span></Link>
+        <Link href="/" className="wordmark"><BrandMark /><span>{brand.name}</span></Link>
         <nav aria-label="Member navigation">{links.map((link) => (
           <Link key={link.href} href={link.href} aria-current={link.current ? "page" : undefined}>
             {link.icon && <span aria-hidden="true">{link.icon}</span>}<span>{link.label}</span>

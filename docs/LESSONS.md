@@ -29,3 +29,15 @@ a list of hypothetical incidents, and must not contain credentials or private da
   primary hard filters to actual trust columns and include restriction/focus gates.
 - Prevention: primary checks route URLs across groups and actual SQL columns at every
   handoff; disposable PostgreSQL migration smoke runs before remote migration.
+
+## 2026-12-11 — Transaction review caught lifecycle gaps
+- Review found direct Supabase mutation RPCs lacked fixed internal limits, plan
+  delivery days were read at payment rather than snapshotted, expired balances
+  blocked replacement purchase, personal hard unknowns were skipped, and released
+  reservations could not qualify later.
+- Correction: fixed SQL operation limits, immutable order active_days, unexpired lot
+  balance, personal boundary clarification, generation-keyed atomic re-reservation.
+- Prevention: review direct RPC access separately from Next handlers and test
+  lifecycle transitions, not only the happy-path first payment/match.
+- Matching adapter was correctly identified as unfinished integration, not accepted
+  working functionality; it remains a blocking task until assessment handoff.

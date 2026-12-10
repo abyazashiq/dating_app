@@ -17,6 +17,7 @@ create function public.send_message(p_connection_id uuid,p_client_message_id uui
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare c public.connections; m public.messages; recipient uuid;
 begin
+ if not public.check_rate_limit('chat:send',30) then raise exception 'RATE_LIMITED'; end if;
  if char_length(btrim(p_body)) not between 1 and 2000 then raise exception 'STALE_STATE'; end if;
  select * into c from public.connections where id=p_connection_id;
  if not public.can_access_connection(c.id,true) then raise exception 'NOT_FOUND'; end if;
@@ -32,7 +33,9 @@ begin
  values(c.id,auth.uid(),p_client_message_id,btrim(p_body)) returning * into m;
  recipient:=case when c.user_low=auth.uid() then c.user_high else c.user_low end;
  insert into public.notifications(user_id,category,entity_id,event_key)
- values(recipient,'conversation',c.id,'message:'||m.id) on conflict(event_key) do nothing;
+ select recipient,'conversation',c.id,'message:'||m.id
+ where not exists(select 1 from public.trust_settings t where t.user_id=recipient and not t.notifications_enabled)
+ on conflict(event_key) do nothing;
  insert into public.outbox(event_key,category,entity_id) values('message:'||m.id,'conversation_updated',c.id) on conflict do nothing;
  return to_jsonb(m)-'deleted_at';
 end $$;
@@ -42,6 +45,7 @@ grant execute on function public.send_message(uuid,uuid,text) to authenticated;
 create function public.read_notification(p_notification_id uuid)
 returns jsonb language plpgsql security definer set search_path='' as $$
 begin
+ if not public.check_rate_limit('chat:notification',60) then raise exception 'RATE_LIMITED'; end if;
  update public.notifications set read_at=coalesce(read_at,now()) where id=p_notification_id and user_id=auth.uid();
  if not found then raise exception 'NOT_FOUND'; end if;
  return '{"read":true}'::jsonb;
@@ -54,8 +58,9 @@ create function public.notify_connection_created()
 returns trigger language plpgsql security definer set search_path='' as $$
 begin
  insert into public.notifications(user_id,category,entity_id,event_key)
- values(new.user_low,'connection',new.id,'connection:'||new.id||':'||new.user_low),
-       (new.user_high,'connection',new.id,'connection:'||new.id||':'||new.user_high)
+ select u.id,'connection',new.id,'connection:'||new.id||':'||u.id
+ from (values(new.user_low),(new.user_high)) u(id)
+ where not exists(select 1 from public.trust_settings t where t.user_id=u.id and not t.notifications_enabled)
  on conflict(event_key) do nothing;
  return new;
 end $$;

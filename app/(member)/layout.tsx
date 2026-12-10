@@ -5,6 +5,7 @@ import { requireActor } from "@/src/core/auth";
 import { AppError } from "@/src/core/errors";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/shell/app-shell";
+import { ActivityMarker } from "@/components/shell/activity-marker";
 
 export const dynamic = "force-dynamic";
 export default async function MemberLayout({ children }: { children: ReactNode }) {
@@ -30,5 +31,5 @@ export default async function MemberLayout({ children }: { children: ReactNode }
     { href: "/onboarding", label: "My story" }, { href: "/assessment", label: "Chapters" },
     { href: "/membership", label: "Membership" }, { href: "/settings", label: "Settings" },
   ];
-  return <AppShell links={links} actions={<Link href="/notifications" className="underline" prefetch={false}>Updates</Link>}>{children}</AppShell>;
+  return <AppShell links={links} actions={<Link href="/notifications" className="underline" prefetch={false}>Updates</Link>}><ActivityMarker />{children}</AppShell>;
 }

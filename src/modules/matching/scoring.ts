@@ -41,7 +41,10 @@ export function scoreProfiles(a: MatchingFeature[], b: MatchingFeature[], feasib
   for (const f of unionA) {
     if (f.sensitivity === "restricted") continue;
     const other = mapB.get(f.id);
-    if (f.sensitivity !== "ordinary" && (f.value == null || other?.value == null)) continue;
+    if (f.sensitivity !== "ordinary" && (f.value == null || other?.value == null)) {
+      if ((f.nonNegotiable && f.confirmed) || (other?.nonNegotiable && other.confirmed)) pending = true;
+      continue;
+    }
     const dkey = `${f.domain}:${f.dimension}`;
     const d = dimensions.get(dkey) ?? { sumA: 0, sumB: 0, weightA: 0, weightB: 0, known: 0, total: 0 };
     d.total++;

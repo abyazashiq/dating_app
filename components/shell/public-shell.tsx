@@ -10,7 +10,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#main-content">Skip to content</a>
       <div className="evaluation-notice">{brand.notice}</div>
       <header className="public-header content-width">
-        <Link className="wordmark" href="/" aria-label="Common Ground home"><BrandMark />{brand.name}</Link>
+        <Link className="wordmark" href="/" aria-label={`${brand.name} home`}><BrandMark />{brand.name}</Link>
         <nav aria-label="Public navigation">
           <Link href="/how-it-works">How it works</Link>
           <Link href="/pricing">The one-time plan</Link>

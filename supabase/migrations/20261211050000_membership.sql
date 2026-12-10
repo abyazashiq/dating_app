@@ -19,6 +19,7 @@ create table public.orders (
   plan_version integer not null,
   amount_paise integer not null check(amount_paise >= 0),
   credits integer not null check(credits > 0),
+  active_days integer not null check(active_days>0),
   status text not null default 'pending' check(status in ('pending','succeeded','cancelled')),
   simulated boolean not null default true check(simulated),
   request_key uuid not null,
@@ -75,6 +76,7 @@ create table public.credit_reservations (
   status text not null default 'reserved' check(status in ('reserved','released','consumed')),
   expires_at timestamptz not null default now()+interval '7 days',
   extended boolean not null default false,
+  generation integer not null default 1 check(generation>0),
   created_at timestamptz not null default now(),
   unique(connection_id,user_id)
 );

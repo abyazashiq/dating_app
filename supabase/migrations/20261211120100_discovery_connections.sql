@@ -24,6 +24,7 @@ create function public.refresh_discovery()
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); batch uuid; pv integer; last_batch timestamptz;
 begin
+ if not public.check_rate_limit('matching:refresh',10) then raise exception 'RATE_LIMITED'; end if;
  perform 1 from public.accounts where id=u and status='active' for update;
  if not public.internal_active_membership(u) then raise exception 'NOT_ACTIVATED'; end if;
  if not public.internal_ready(u) then raise exception 'NOT_READY'; end if;
@@ -65,16 +66,21 @@ grant execute on function public.can_access_connection(uuid,boolean) to authenti
 
 create function public.internal_reserve(p_user_id uuid,p_connection_id uuid)
 returns void language plpgsql security definer set search_path='' as $$
-declare m uuid;
+declare m uuid; reservation uuid; generation integer;
 begin
- select m1.id into m from public.memberships m1 where m1.user_id=p_user_id and m1.status='active'
+ select m1.id into m from public.memberships m1 where m1.user_id=p_user_id and m1.status in ('active','paused','exited')
  and m1.active_seconds+coalesce(extract(epoch from now()-m1.clock_started_at),0)<m1.active_days*86400
  and (select coalesce(sum(e.available_delta),0) from public.credit_entries e where e.membership_id=m1.id)>0
  order by m1.created_at,m1.id limit 1 for update;
  if m is null then raise exception 'NO_CREDITS'; end if;
- insert into public.credit_reservations(user_id,membership_id,connection_id) values(p_user_id,m,p_connection_id);
+ insert into public.credit_reservations(user_id,membership_id,connection_id) values(p_user_id,m,p_connection_id)
+ on conflict(connection_id,user_id) do update set membership_id=excluded.membership_id,status='reserved',
+   expires_at=now()+interval '7 days',extended=false,generation=public.credit_reservations.generation+1
+ where public.credit_reservations.status='released'
+ returning id,credit_reservations.generation into reservation,generation;
+ if reservation is null then raise exception 'STALE_STATE'; end if;
  insert into public.credit_entries(user_id,membership_id,connection_id,event_key,kind,available_delta,reserved_delta,consumed_delta)
- values(p_user_id,m,p_connection_id,'reserve:'||p_connection_id||':'||p_user_id,'reserve',-1,1,0);
+ values(p_user_id,m,p_connection_id,'reserve:'||reservation||':'||generation,'reserve',-1,1,0);
 end $$;
 revoke all on function public.internal_reserve(uuid,uuid) from public,anon,authenticated;
 
@@ -84,7 +90,7 @@ declare r public.credit_reservations;
 begin
  for r in select * from public.credit_reservations where connection_id=p_connection_id and status='reserved' order by user_id for update loop
   insert into public.credit_entries(user_id,membership_id,connection_id,event_key,kind,available_delta,reserved_delta,consumed_delta)
-  values(r.user_id,r.membership_id,p_connection_id,'release:'||r.id,'release',1,-1,0) on conflict(event_key) do nothing;
+  values(r.user_id,r.membership_id,p_connection_id,'release:'||r.id||':'||r.generation,'release',1,-1,0) on conflict(event_key) do nothing;
   update public.credit_reservations set status='released' where id=r.id;
  end loop;
 end $$;
@@ -94,6 +100,7 @@ create function public.respond_recommendation(p_recommendation_id uuid,p_action 
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); r public.recommendations; c uuid; target uuid; pv integer; cv integer;
 begin
+ if not public.check_rate_limit('connections:interest',20) then raise exception 'RATE_LIMITED'; end if;
  if p_action not in ('interest','pass') then raise exception 'STALE_STATE'; end if;
  select candidate_id into target from public.recommendations where id=p_recommendation_id and user_id=u;
  if target is null then raise exception 'NOT_FOUND'; end if;
@@ -158,6 +165,7 @@ create function public.qualify_connection(p_connection_id uuid,p_confirmed boole
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare c public.connections; r public.credit_reservations;
 begin
+ if not public.check_rate_limit('connections:qualify',20) then raise exception 'RATE_LIMITED'; end if;
  select * into c from public.connections where id=p_connection_id;
  if not public.can_access_connection(c.id,true) then raise exception 'NOT_FOUND'; end if;
  perform 1 from public.accounts where id in(c.user_low,c.user_high) order by id for update;
@@ -167,12 +175,19 @@ begin
  insert into public.qualification_confirmations(connection_id,user_id,confirmed) values(c.id,auth.uid(),p_confirmed)
  on conflict(connection_id,user_id) do update set confirmed=excluded.confirmed,created_at=now();
  if (select count(*) from public.qualification_confirmations where connection_id=c.id and confirmed)=2 then
-  -- Both confirmations are necessary; a released reservation needs explicit new capacity,
-  -- which is not silently created by qualification.
+  -- After release, BOTH explicit confirmations may reserve a fresh generation.
+  -- The sorted account locks above protect balances/capacity in this transaction.
+  if (select count(*) from public.credit_reservations where connection_id=c.id and status='released')=2 then
+   if (select count(*) from public.connections where (user_low=c.user_low or user_high=c.user_low) and state in ('reserved','qualified'))>2
+     or (select count(*) from public.connections where (user_low=c.user_high or user_high=c.user_high) and state in ('reserved','qualified'))>2
+     then raise exception 'CAPACITY_FULL'; end if;
+   perform public.internal_reserve(c.user_low,c.id);
+   perform public.internal_reserve(c.user_high,c.id);
+  end if;
   if (select count(*) from public.credit_reservations where connection_id=c.id and status='reserved')<>2 then raise exception 'NO_CREDITS'; end if;
   for r in select * from public.credit_reservations where connection_id=c.id and status='reserved' order by user_id for update loop
    insert into public.credit_entries(user_id,membership_id,connection_id,event_key,kind,available_delta,reserved_delta,consumed_delta)
-   values(r.user_id,r.membership_id,c.id,'consume:'||r.id,'consume',0,-1,1) on conflict(event_key) do nothing;
+   values(r.user_id,r.membership_id,c.id,'consume:'||r.id||':'||r.generation,'consume',0,-1,1) on conflict(event_key) do nothing;
    update public.credit_reservations set status='consumed' where id=r.id;
   end loop;
   update public.connections set state='qualified',state_version=state_version+1 where id=c.id;
@@ -186,6 +201,7 @@ create function public.close_connection(p_connection_id uuid)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare c public.connections;
 begin
+ if not public.check_rate_limit('connections:close',20) then raise exception 'RATE_LIMITED'; end if;
  select * into c from public.connections where id=p_connection_id;
  if c.id is null or auth.uid() not in(c.user_low,c.user_high) then raise exception 'NOT_FOUND'; end if;
  perform 1 from public.accounts where id in(c.user_low,c.user_high) order by id for update;
@@ -203,16 +219,17 @@ create function public.set_discovery_mode(p_state text)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); old_state text;
 begin
+ if not public.check_rate_limit('connections:mode',20) then raise exception 'RATE_LIMITED'; end if;
  if p_state not in ('active','paused','exited') then raise exception 'STALE_STATE'; end if;
  select discovery_state into old_state from public.accounts where id=u and status='active' for update;
  if not found then raise exception 'NOT_FOUND'; end if;
- if p_state='active' and not exists(select 1 from public.memberships where user_id=u and status in ('active','paused')) then raise exception 'NOT_ACTIVATED'; end if;
+ if p_state='active' and not exists(select 1 from public.memberships where user_id=u and status in ('active','paused','exited')) then raise exception 'NOT_ACTIVATED'; end if;
  if p_state<>'active' then
   update public.memberships set active_seconds=active_seconds+coalesce(extract(epoch from now()-clock_started_at)::bigint,0),
   clock_started_at=null,status=case when p_state='exited' then 'exited' else 'paused' end
   where user_id=u and status='active';
  else
-  update public.memberships set clock_started_at=now(),status='active' where user_id=u and status='paused';
+  update public.memberships set clock_started_at=now(),status='active' where user_id=u and status in ('paused','exited');
  end if;
  update public.accounts set discovery_state=p_state,last_active=now() where id=u;
  return jsonb_build_object('state',p_state);
@@ -223,6 +240,7 @@ grant execute on function public.set_discovery_mode(text) to authenticated;
 create function public.record_outcome(p_category text)
 returns jsonb language plpgsql security definer set search_path='' as $$
 begin
+ if not public.check_rate_limit('connections:outcome',10) then raise exception 'RATE_LIMITED'; end if;
  if auth.uid() is null then raise exception 'NOT_FOUND'; end if;
  insert into public.outcomes(user_id,category) values(auth.uid(),p_category);
  return '{"saved":true}'::jsonb;
@@ -234,6 +252,7 @@ create function public.reconcile_reservations()
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare c public.connections; n integer:=0;
 begin
+ if not public.check_rate_limit('membership:reconcile',10) then raise exception 'RATE_LIMITED'; end if;
  -- Explicit bounded POST, locks follow the same account -> connection ordering.
  for c in select cn.* from public.connections cn where auth.uid() in(cn.user_low,cn.user_high)
   and exists(select 1 from public.credit_reservations r where r.connection_id=cn.id and r.status='reserved' and r.expires_at<now())

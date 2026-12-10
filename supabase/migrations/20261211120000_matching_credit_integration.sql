@@ -39,7 +39,12 @@ revoke all on function public.internal_balance(uuid) from public,anon,authentica
 
 create function public.membership_balance()
 returns jsonb language sql stable security definer set search_path='' as $$
-  select public.internal_balance(auth.uid()) where auth.uid() is not null;
+  select public.internal_balance(auth.uid()) || jsonb_build_object('available',
+   coalesce((select sum(e.available_delta) from public.credit_entries e
+    join public.memberships m on m.id=e.membership_id
+    where e.user_id=auth.uid() and m.status in ('active','paused','exited')
+    and m.active_seconds+coalesce(extract(epoch from now()-m.clock_started_at),0)<m.active_days*86400),0))
+  where auth.uid() is not null;
 $$;
 revoke all on function public.membership_balance() from public;
 grant execute on function public.membership_balance() to authenticated;
@@ -111,6 +116,7 @@ create function public.refresh_availability()
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); n integer; ready boolean; label text; pv integer;
 begin
+ if not public.check_rate_limit('matching:availability',12) then raise exception 'RATE_LIMITED'; end if;
  if u is null then raise exception 'NOT_FOUND'; end if;
  select profile_version into pv from public.accounts where id=u and status='active';
  if not found then raise exception 'NOT_FOUND'; end if;
@@ -131,6 +137,7 @@ grant execute on function public.refresh_availability() to authenticated;
 create function public.join_waitlist()
 returns jsonb language plpgsql security definer set search_path='' as $$
 begin
+ if not public.check_rate_limit('matching:waitlist',10) then raise exception 'RATE_LIMITED'; end if;
  if auth.uid() is null then raise exception 'NOT_FOUND'; end if;
  insert into public.waitlist(user_id) values(auth.uid())
  on conflict(user_id) do update set status='waiting';
@@ -143,17 +150,18 @@ create function public.create_demo_order(p_plan_id text,p_request_key uuid)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); p public.plans; o public.orders;
 begin
+ if not public.check_rate_limit('membership:order',10) then raise exception 'RATE_LIMITED'; end if;
  perform 1 from public.accounts where id=u and status='active' and mode='evaluation' and cohort='evaluation' for update;
  if not found then raise exception 'DEMO_ONLY'; end if;
  select * into o from public.orders where user_id=u and request_key=p_request_key;
  if found then return to_jsonb(o)-'user_id'-'request_key'; end if;
  if not public.internal_ready(u) then raise exception 'NOT_READY'; end if;
  if public.internal_supply(u)<5 then raise exception 'INSUFFICIENT_SUPPLY'; end if;
- if (public.internal_balance(u)->>'available')::integer>0 then raise exception 'STALE_STATE'; end if;
+ if (public.membership_balance()->>'available')::integer>0 then raise exception 'STALE_STATE'; end if;
  select * into p from public.plans where id=p_plan_id and active;
  if not found then raise exception 'NOT_FOUND'; end if;
- insert into public.orders(user_id,plan_id,plan_version,amount_paise,credits,request_key)
- values(u,p.id,p.version,p.amount_paise,p.credits,p_request_key) returning * into o;
+ insert into public.orders(user_id,plan_id,plan_version,amount_paise,credits,active_days,request_key)
+ values(u,p.id,p.version,p.amount_paise,p.credits,p.active_days,p_request_key) returning * into o;
  return to_jsonb(o)-'user_id'-'request_key';
 end $$;
 revoke all on function public.create_demo_order(text,uuid) from public;
@@ -163,6 +171,7 @@ create function public.pay_demo_order(p_order_id uuid,p_request_key uuid)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); o public.orders; m uuid;
 begin
+ if not public.check_rate_limit('membership:pay',10) then raise exception 'RATE_LIMITED'; end if;
  perform 1 from public.accounts where id=u and status='active' and mode='evaluation' and cohort='evaluation' for update;
  if not found then raise exception 'DEMO_ONLY'; end if;
  select * into o from public.orders where id=p_order_id and user_id=u for update;
@@ -171,11 +180,11 @@ begin
  if o.status<>'pending' then raise exception 'STALE_STATE'; end if;
  if not public.internal_ready(u) then raise exception 'NOT_READY'; end if;
  if public.internal_supply(u)<5 then raise exception 'INSUFFICIENT_SUPPLY'; end if;
- if (public.internal_balance(u)->>'available')::integer>0 then raise exception 'STALE_STATE'; end if;
+ if (public.membership_balance()->>'available')::integer>0 then raise exception 'STALE_STATE'; end if;
  insert into public.payments(order_id,user_id,provider_reference,status)
  values(o.id,u,'demo:'||o.id::text,'succeeded');
  insert into public.memberships(user_id,order_id,plan_id,credits_granted,active_days,clock_started_at)
- select u,o.id,o.plan_id,o.credits,p.active_days,now() from public.plans p where p.id=o.plan_id returning id into m;
+ values(u,o.id,o.plan_id,o.credits,o.active_days,now()) returning id into m;
  insert into public.credit_entries(user_id,membership_id,event_key,kind,available_delta,reserved_delta,consumed_delta)
  values(u,m,'grant:'||o.id,'grant',o.credits,0,0);
  update public.orders set status='succeeded' where id=o.id returning * into o;
@@ -190,6 +199,7 @@ create function public.cancel_demo_order(p_order_id uuid)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare o public.orders;
 begin
+ if not public.check_rate_limit('membership:cancel',10) then raise exception 'RATE_LIMITED'; end if;
  select * into o from public.orders where id=p_order_id and user_id=auth.uid() for update;
  if not found then raise exception 'NOT_FOUND'; end if;
  if o.status='pending' then update public.orders set status='cancelled' where id=o.id returning * into o; end if;

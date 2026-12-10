@@ -8,27 +8,29 @@ import type { Actor } from "@/src/contracts";
 
 export { AppError } from "./errors";
 type ApiContext = { actor: Actor; request: Request; requestId: string };
-async function boundedRequest(request: Request): Promise<Request> {
+async function boundedRequest(request: Request, maxBytes: number): Promise<Request> {
   if (!request.body) return request;
   const reader = request.body.getReader();
-  const decoder = new TextDecoder();
-  let bytes = 0, body = "";
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
   try {
     while (true) {
       const chunk = await reader.read();
       if (chunk.done) break;
       bytes += chunk.value.byteLength;
-      if (bytes > 65536) {
+      if (bytes > maxBytes) {
         await reader.cancel();
         throw new AppError("PAYLOAD_TOO_LARGE", "This request is too large.", 413);
       }
-      body += decoder.decode(chunk.value, { stream: true });
+      chunks.push(chunk.value);
     }
-    body += decoder.decode();
   } finally { reader.releaseLock(); }
+  const body = new Uint8Array(bytes);
+  let offset = 0;
+  for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.byteLength; }
   return new Request(request.url, { method: request.method, headers: request.headers, body });
 }
-export function handleApi<T>(handler: (context: ApiContext) => Promise<T>) {
+export function handleApi<T>(handler: (context: ApiContext) => Promise<T>, options: { maxBodyBytes?: number } = {}) {
   return async (request: Request) => {
     const requestId = crypto.randomUUID();
     const headers = { "Cache-Control": "private, no-store", "X-Request-Id": requestId };
@@ -38,10 +40,10 @@ export function handleApi<T>(handler: (context: ApiContext) => Promise<T>) {
         const expected = new URL(process.env.APP_BASE_URL || request.url).origin;
         if (request.headers.get("origin") !== expected) throw new AppError("INVALID_ORIGIN", "Reload this page before trying again.", 403);
         const size = Number(request.headers.get("content-length") || 0);
-        if (size > 65536) throw new AppError("PAYLOAD_TOO_LARGE", "This request is too large.", 413);
+        if (size > (options.maxBodyBytes ?? 65536)) throw new AppError("PAYLOAD_TOO_LARGE", "This request is too large.", 413);
       }
       const actor = await requireActor();
-      if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) safeRequest = await boundedRequest(request);
+      if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) safeRequest = await boundedRequest(request, options.maxBodyBytes ?? 65536);
       const db = await createClient();
       const { data: allowed, error } = await db.rpc("check_rate_limit", {
         p_scope: `${request.method}:${new URL(request.url).pathname}`.slice(0, 200),

@@ -3,12 +3,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { clientApi } from "@/src/core/client-api";
 import { ChatPanel } from "@/src/modules/chat/components/chat-panel";
+import { GameList, GameDiscoveries } from "@/src/modules/games/ui";
 import type { ConnectionDetail } from "../types";
 
 export function ConnectionSpace({ id }: { id: string }) {
   const [connection, setConnection] = useState<ConnectionDetail | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [section, setSection] = useState<"chat" | "activities" | "discoveries">("chat");
   useEffect(() => { clientApi<ConnectionDetail>(`/connections/${id}`).then(setConnection).catch(e => setError(e.message)); }, [id]);
   async function qualify(confirmed: boolean) {
     setBusy(true); setError("");
@@ -30,10 +32,13 @@ export function ConnectionSpace({ id }: { id: string }) {
     {connection && <>
       <header className="space-y-2"><h1 className="text-3xl">You & {connection.display_name}</h1><p>Fictional evaluation connection · {connection.state}</p></header>
       <nav className="flex flex-wrap gap-5" aria-label="Shared space sections">
-        <a className="underline min-h-11" href="#conversation">Chat</a>
-        <Link className="underline min-h-11" href={`/connections/${id}/activities`}>Activities & discoveries</Link>
+        <button className="underline min-h-11" aria-pressed={section === "chat"} onClick={() => setSection("chat")}>Chat</button>
+        <button className="underline min-h-11" aria-pressed={section === "activities"} onClick={() => setSection("activities")}>Activities</button>
+        <button className="underline min-h-11" aria-pressed={section === "discoveries"} onClick={() => setSection("discoveries")}>Discoveries</button>
       </nav>
-      <div id="conversation"><ChatPanel connectionId={id} active={Boolean(active)} /></div>
+      {section === "chat" && <div id="conversation"><ChatPanel connectionId={id} active={Boolean(active)} /></div>}
+      {section === "activities" && (active ? <GameList connectionId={id} /> : <p>New activities are unavailable in this closed connection.</p>)}
+      {section === "discoveries" && (active ? <GameDiscoveries connectionId={id} /> : <p>This connection is closed. Shared activity access is no longer available.</p>)}
       {active && <section className="border rounded-2xl p-5 space-y-4">
         <h2 className="text-xl">Have you had an initial conversation?</h2>
         <p>Only if both independently confirm, one reserved introduction credit each is used. A game is never required. Saying “not yet” does not restrict chat or reveal your answer.</p>

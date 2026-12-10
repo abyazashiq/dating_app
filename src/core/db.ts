@@ -16,6 +16,7 @@ export async function rpc<T>(name: string, args: Record<string, unknown> = {}): 
       NOT_FOUND: ["This item is unavailable.", 404],
       STALE_STATE: ["This page changed. Refresh before trying again.", 409],
       DEMO_ONLY: ["Only simulated evaluation payments are enabled.", 403],
+      RATE_LIMITED: ["Please wait a moment before trying again.", 429],
     };
     const found = Object.keys(codes).find(code => error.message.includes(code));
     if (found) throw new AppError(found, codes[found][0], codes[found][1]);

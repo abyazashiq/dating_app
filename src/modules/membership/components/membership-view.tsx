@@ -21,10 +21,20 @@ export function MembershipView() {
       router.push(`/checkout/${order.id}`);
     } catch (e) { setError(e instanceof Error ? e.message : "Try again."); setBusy(false); }
   }
+  async function reconcile() {
+    setBusy(true); setError("");
+    try {
+      await clientApi("/membership/reconcile", "POST", {});
+      setBalance(await clientApi<Balance>("/membership/me"));
+    } catch (e) { setError(e instanceof Error ? e.message : "Try again."); }
+    setBusy(false);
+  }
   return <section className="space-y-6">
     <p>One package. No subscription. No paid visibility.</p>
     <p role="note"><strong>Evaluation only — all payments are simulated. No money is charged.</strong></p>
     {balance && <p>{balance.available} available · {balance.reserved} reserved · {balance.consumed} qualified introductions</p>}
+    <button className="underline min-h-11" disabled={busy} onClick={reconcile}>Refresh credit protections</button>
+    <p>Unqualified reservations are released after seven days without reciprocal progress; a continuing conversation may extend once. Existing chat stays open.</p>
     {error && <p role="alert">{error} <Link href="/availability" className="underline">Check availability</Link></p>}
     {!plans.length && !error && <p role="status">Loading membership…</p>}
     {plans.map(plan => <article key={plan.id} className="rounded-2xl border p-6 space-y-4">
