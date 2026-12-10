@@ -48,14 +48,15 @@ export async function updateSession(request: NextRequest) {
   const user = data?.claims;
 
   if (
-    request.nextUrl.pathname !== "/" &&
+    ["/onboarding", "/assessment", "/reflection", "/profile", "/availability", "/membership", "/checkout", "/discover", "/connections", "/settings", "/notifications", "/admin"].some(path =>
+      request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`)) &&
     !user &&
     !request.nextUrl.pathname.startsWith("/login") &&
     !request.nextUrl.pathname.startsWith("/auth")
   ) {
     // no user, potentially respond by redirecting the user to the login page
     const url = request.nextUrl.clone();
-    url.pathname = "/auth/login";
+    url.pathname = "/login";
     return NextResponse.redirect(url);
   }
 
