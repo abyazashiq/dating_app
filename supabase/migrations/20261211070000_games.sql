@@ -36,11 +36,14 @@ insert into public.game_templates(id,mechanic,scene,options) values
  ('new-two','new','You each bring a different curiosity to an afternoon. How might you combine them?','["Take turns introducing one","Invent a small mash-up","Try both in short sessions","Keep separate projects and compare notes"]'),
  ('new-repeat','new','A small experiment was interesting but awkward. What would make another attempt inviting?','["A shorter version","A different setting","Help from someone experienced","Try a different experiment instead"]');
 update public.game_templates set stage='deeper',sensitivity='moderate',required_permissions=array['hypothetical_future'] where mechanic='life';
+update public.game_templates set topic_ids=array['local_outing'] where id in ('mind-window','adventure-tickets','story-place','perspectives-cafe','new-swap');
+update public.game_templates set topic_ids=array['everyday_routines'] where id in ('mind-sound','adventure-detour','story-object','perspectives-host','life-week','life-home','new-first');
 
 create table public.game_sessions (
  id uuid primary key default gen_random_uuid(), connection_id uuid not null references public.connections(id) on delete cascade,
  created_by uuid not null references public.accounts(id) on delete cascade, mechanic text not null,
- bundle_version integer not null default 1, stage text not null default 'invited' check(stage in ('invited','active','completed','declined','closed')),
+ bundle_version integer not null default 1, personalization_source text not null default 'generic_pair_seed',
+ stage text not null default 'invited' check(stage in ('invited','active','completed','declined','closed')),
  current_round integer not null default 1, state_version integer not null default 1,
  request_id uuid not null, created_at timestamptz not null default now(), unique(created_by,request_id)
 );
@@ -48,7 +51,8 @@ create index game_sessions_connection_idx on public.game_sessions(connection_id,
 create table public.game_participants (
  session_id uuid not null references public.game_sessions(id) on delete cascade,
  user_id uuid not null references public.accounts(id) on delete cascade,
- consent boolean not null default false, paused boolean not null default false, joined_at timestamptz,
+ consent boolean not null default false, public_topics_consent boolean not null default false,
+ paused boolean not null default false, joined_at timestamptz,
  primary key(session_id,user_id)
 );
 create index game_participants_user_idx on public.game_participants(user_id);
@@ -90,6 +94,49 @@ do $$ declare t text; begin
  end loop;
 end $$;
 
+-- Narrow allowlist: exact, already-public city/intention only; no free text, private
+-- preferences, assessment values, scores or feature_states are queried or seeded.
+-- Both separately opt into use for this activity before any profile field is read.
+create function public.internal_game_public_topics(p_game_id uuid)
+returns text[] language plpgsql stable security definer set search_path='' as $$
+declare s public.game_sessions; topics text[]:='{}';
+begin
+ select * into s from public.game_sessions where id=p_game_id;
+ if s.id is null or not public.can_access_connection(s.connection_id,true) then raise exception 'NOT_FOUND'; end if;
+ if (select count(*) from public.game_participants where session_id=s.id and consent and public_topics_consent)<>2 then return topics; end if;
+ select array_remove(array[
+  case when a.city_id=b.city_id then 'local_outing' end,
+  case when a.intention=b.intention and a.intention in ('long-term','marriage') then 'everyday_routines' end
+ ],null) into topics
+ from public.connections c join public.member_profiles a on a.user_id=c.user_low
+ join public.member_profiles b on b.user_id=c.user_high where c.id=s.connection_id;
+ return coalesce(topics,'{}');
+end $$;
+revoke all on function public.internal_game_public_topics(uuid) from public,anon,authenticated;
+
+create function public.internal_game_bundle(p_game_id uuid)
+returns void language plpgsql security definer set search_path='' as $$
+declare s public.game_sessions; c public.connections; topics text[]; t record; n integer:=0;
+begin
+ select * into s from public.game_sessions where id=p_game_id;
+ select * into c from public.connections where id=s.connection_id;
+ topics:=public.internal_game_public_topics(s.id);
+ update public.game_sessions set personalization_source=case when cardinality(topics)>0 then 'mutually_permitted_public_topics' else 'generic_pair_seed' end where id=s.id;
+ -- Fixed introductory adventure, then public-topic relevance, history, independent
+ -- pair UUID seed. A missing/declined permission never lets private data affect order.
+ for t in select gt.* from public.game_templates gt where gt.mechanic=s.mechanic
+ order by case when s.mechanic='adventure' then case gt.id when 'adventure-weekend' then 0 when 'adventure-weather' then 1 else 2 end else 0 end,
+ (gt.topic_ids && topics) desc,
+ (select count(*) from public.game_rounds r join public.game_sessions old_s on old_s.id=r.session_id
+ join public.connections old on old.id=old_s.connection_id where r.template_id=gt.id
+ and (c.user_low in(old.user_low,old.user_high) or c.user_high in(old.user_low,old.user_high))),
+ md5(c.id::text||gt.id) limit 3 loop
+  n:=n+1;
+  insert into public.game_rounds(session_id,ordinal,template_id,snapshot) values(s.id,n,t.id,to_jsonb(t));
+ end loop;
+end $$;
+revoke all on function public.internal_game_bundle(uuid) from public,anon,authenticated;
+
 -- PL/pgSQL resolves the late connection access helper at invocation, not migration creation.
 create function public.get_game(p_game_id uuid)
 returns jsonb language plpgsql stable security definer set search_path='' as $$
@@ -115,10 +162,11 @@ begin
  return (select coalesce(jsonb_agg(to_jsonb(s) order by s.created_at desc),'[]'::jsonb) from public.game_sessions s where s.connection_id=p_connection_id);
 end $$;
 
-create function public.create_game(p_connection_id uuid,p_mechanic text,p_request_id uuid,p_deeper_consent boolean default false)
+create function public.create_game(p_connection_id uuid,p_mechanic text,p_request_id uuid,p_deeper_consent boolean default false,p_public_topics_consent boolean default false)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare c public.connections; g uuid; t record; n integer:=0;
+declare c public.connections; g uuid;
 begin
+  if not public.check_rate_limit('games:create',12) then raise exception 'RATE_LIMITED'; end if;
  select * into c from public.connections where id=p_connection_id;
  if c.id is null then raise exception 'NOT_FOUND'; end if;
  perform 1 from public.accounts where id in(c.user_low,c.user_high) order by id for update;
@@ -126,21 +174,12 @@ begin
  if not public.can_access_connection(c.id,true) then raise exception 'NOT_FOUND'; end if;
  select id into g from public.game_sessions where created_by=auth.uid() and request_id=p_request_id and connection_id=c.id and mechanic=p_mechanic;
  if g is not null then return public.get_game(g); end if;
- if p_mechanic not in ('mind','adventure','story','perspectives','life','new') or (p_mechanic='life' and not p_deeper_consent) or p_request_id is null then raise exception 'STALE_STATE'; end if;
+  if p_mechanic not in ('mind','adventure','story','perspectives','life','new') or (p_mechanic='life' and not coalesce(p_deeper_consent,false)) or p_request_id is null then raise exception 'STALE_STATE'; end if;
  if (select count(*) from public.game_sessions where connection_id=c.id and stage in ('invited','active'))>=6 then raise exception 'STALE_STATE'; end if;
  insert into public.game_sessions(connection_id,created_by,mechanic,request_id) values(c.id,auth.uid(),p_mechanic,p_request_id) returning id into g;
- insert into public.game_participants(session_id,user_id,consent,joined_at)
- select g,u,u=auth.uid(),case when u=auth.uid() then now() end from unnest(array[c.user_low,c.user_high]) u;
- -- Least exposure across either participant's connections, then deterministic pair tie-break.
- for t in select gt.* from public.game_templates gt where gt.mechanic=p_mechanic
- order by case when p_mechanic='adventure' then case gt.id when 'adventure-weekend' then 0 when 'adventure-weather' then 1 else 2 end else 0 end,
- (select count(*) from public.game_rounds r join public.game_sessions s on s.id=r.session_id
- join public.connections old on old.id=s.connection_id where r.template_id=gt.id
- and (c.user_low in(old.user_low,old.user_high) or c.user_high in(old.user_low,old.user_high))),
- md5(c.id::text||gt.id) limit 3 loop
-  n:=n+1;
-  insert into public.game_rounds(session_id,ordinal,template_id,snapshot) values(g,n,t.id,to_jsonb(t));
- end loop;
+  insert into public.game_participants(session_id,user_id,consent,public_topics_consent,joined_at)
+  select g,u,u=auth.uid(),u=auth.uid() and coalesce(p_public_topics_consent,false),case when u=auth.uid() then now() end from unnest(array[c.user_low,c.user_high]) u;
+  perform public.internal_game_notify(g,'invited',p_request_id::text,false);
  return public.get_game(g);
 end $$;
 
@@ -148,6 +187,7 @@ create function public.game_action(p_game_id uuid,p_action text,p_version intege
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare s public.game_sessions; c public.connections; r public.game_rounds; prev jsonb; choice_n integer; predict_n integer; branch text;
 begin
+  if not public.check_rate_limit('games:mutate',60) then raise exception 'RATE_LIMITED'; end if;
  select * into s from public.game_sessions where id=p_game_id;
  select * into c from public.connections where id=s.connection_id;
  if c.id is null then raise exception 'NOT_FOUND'; end if;
@@ -165,8 +205,11 @@ begin
  select * into r from public.game_rounds where session_id=s.id and ordinal=s.current_round for update;
  if p_action='join' and s.stage='invited' then
   if s.mechanic='life' and coalesce((p_payload->>'deeperConsent')::boolean,false)=false then raise exception 'STALE_STATE'; end if;
-  update public.game_participants set consent=true,joined_at=now() where session_id=s.id and user_id=auth.uid();
-  if (select count(*) from public.game_participants where session_id=s.id and consent)=2 then update public.game_sessions set stage='active' where id=s.id; end if;
+   update public.game_participants set consent=true,public_topics_consent=coalesce((p_payload->>'publicTopicsConsent')::boolean,false),joined_at=now() where session_id=s.id and user_id=auth.uid();
+   if (select count(*) from public.game_participants where session_id=s.id and consent)=2 then
+    perform public.internal_game_bundle(s.id);
+    update public.game_sessions set stage='active' where id=s.id;
+   end if;
  elsif p_action='decline' and s.stage='invited' then
   update public.game_sessions set stage='declined' where id=s.id;
  elsif p_action='close' and s.stage in ('active','invited') then
@@ -187,7 +230,8 @@ begin
     update public.game_rounds set state='revealed',version=version+1,branch_prompt=r.snapshot->'followups'->>branch where id=r.id;
     update public.game_sessions set state_version=state_version+1 where id=s.id;
     update public.game_rounds set branch_prompt=r.snapshot->'next_template_rules'->>branch where session_id=s.id and ordinal=s.current_round+1;
-    insert into public.outbox(event_key,category,entity_id) values('game-reveal:'||r.id,'game_revealed',r.id) on conflict do nothing;
+     insert into public.outbox(event_key,category,entity_id) values('game-reveal:'||r.id,'game_revealed',r.id) on conflict do nothing;
+     perform public.internal_game_notify(s.id,'revealed',r.id::text,true);
    end if;
   elsif p_action='skip' and r.state='open' and p_payload->>'roundId'=r.id::text then
    update public.game_rounds set state='skipped',version=version+1 where id=r.id;
@@ -203,14 +247,22 @@ begin
    update public.game_rounds set arrangement=trim(p_payload->>'body'),arrangement_by=auth.uid(),arrangement_accepted=false,version=version+1 where id=r.id;
   elsif p_action='agree' and r.state='revealed' and s.mechanic='adventure' and r.arrangement is not null and r.arrangement_by<>auth.uid() then
    update public.game_rounds set arrangement_accepted=true,version=version+1 where id=r.id;
+  elsif p_action='perspective' and r.state='revealed' and s.mechanic='perspectives' then
+   choice_n:=(p_payload->>'choice')::integer;
+   if choice_n is null or choice_n<0 or choice_n>=jsonb_array_length(r.snapshot->'options') then raise exception 'STALE_STATE'; end if;
+   insert into public.game_reflections(round_id,user_id,kind,body)
+   values(r.id,auth.uid(),'perspective','After considering another perspective, I would explore: '||(r.snapshot->'options'->>choice_n));
   elsif p_action='reflect' and r.state='revealed' and p_payload->>'kind' in ('why','arrangement','perspective','recommendation')
    and length(trim(p_payload->>'body')) between 1 and 1000 then
    insert into public.game_reflections(round_id,user_id,kind,body) values(r.id,auth.uid(),p_payload->>'kind',trim(p_payload->>'body'));
   else raise exception 'STALE_STATE'; end if;
  else raise exception 'STALE_STATE'; end if;
- if p_action<>'answer' then update public.game_sessions set state_version=state_version+1 where id=s.id; end if;
+  if p_action<>'answer' then update public.game_sessions set state_version=state_version+1 where id=s.id; end if;
+  if p_action in ('join','decline','close','skip','advance','reflect','arrange','agree','perspective') then
+   perform public.internal_game_notify(s.id,'updated',p_request_id::text,false);
+  end if;
  insert into public.game_requests(session_id,user_id,request_id,payload) values(s.id,auth.uid(),p_request_id,jsonb_build_object('action',p_action,'payload',p_payload));
  return public.get_game(s.id);
 end $$;
-revoke all on function public.get_game(uuid),public.list_games(uuid),public.create_game(uuid,text,uuid,boolean),public.game_action(uuid,text,integer,uuid,jsonb) from public;
-grant execute on function public.get_game(uuid),public.list_games(uuid),public.create_game(uuid,text,uuid,boolean),public.game_action(uuid,text,integer,uuid,jsonb) to authenticated;
+revoke all on function public.get_game(uuid),public.list_games(uuid),public.create_game(uuid,text,uuid,boolean,boolean),public.game_action(uuid,text,integer,uuid,jsonb) from public;
+grant execute on function public.get_game(uuid),public.list_games(uuid),public.create_game(uuid,text,uuid,boolean,boolean),public.game_action(uuid,text,integer,uuid,jsonb) to authenticated;

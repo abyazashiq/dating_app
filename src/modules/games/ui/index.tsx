@@ -20,6 +20,7 @@ export function GameList({ connectionId }: { connectionId: string }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [deeper, setDeeper] = useState(false);
+  const [publicTopics, setPublicTopics] = useState(false);
   const invitationLock = useRef(false);
   const refresh = useCallback(async () => {
     try { setGames(await api<GameSummary[]>(`/connections/${connectionId}/activities`)); setError(""); }
@@ -38,7 +39,7 @@ export function GameList({ connectionId }: { connectionId: string }) {
     invitationLock.current = true;
     setBusy(true); setError("");
     try {
-      await api(`/connections/${connectionId}/activities`, { mechanic, deeperConsent: deeper, requestId: crypto.randomUUID() });
+      await api(`/connections/${connectionId}/activities`, { mechanic, deeperConsent: deeper, publicTopicsConsent: publicTopics, requestId: crypto.randomUUID() });
       await refresh();
     } catch (e) { setError((e as Error).message); } finally { invitationLock.current = false; setBusy(false); }
   }
@@ -55,6 +56,8 @@ export function GameList({ connectionId }: { connectionId: string }) {
         {mechanics.find(m => m.id === game.mechanic)?.name} · {game.stage}
       </Link></p>)}
     </div>
+    <label className={styles.option}><input type="checkbox" checked={publicTopics} onChange={e => setPublicTopics(e.target.checked)} />
+      Use exact matches in our public city and relationship intention to choose everyday topics, only if my partner also agrees. Otherwise use generic scenes. Bios and private assessment answers are never used.</label>
     <label className={styles.option}><input type="checkbox" checked={deeper} onChange={e => setDeeper(e.target.checked)} />
       I’m comfortable inviting a hypothetical future-planning activity. My partner must also opt in.</label>
     <div className={styles.grid}>{mechanics.map(m => <article className={styles.card} key={m.id}>
@@ -111,12 +114,14 @@ export function GameView({ gameId }: { gameId: string }) {
   const [prediction, setPrediction] = useState("");
   const [body, setBody] = useState("");
   const [deeper, setDeeper] = useState(false);
+  const [publicTopics, setPublicTopics] = useState(false);
+  const [alternative, setAlternative] = useState("");
   const currentId = useRef("");
   const requestLock = useRef(false);
   const apply = useCallback((snapshot: GameSnapshot) => {
     const id = snapshot.rounds.find(r => r.ordinal === snapshot.current_round)?.id ?? "";
     if (id !== currentId.current) {
-      currentId.current = id; setChoice(null); setPrediction(""); setBody("");
+      currentId.current = id; setChoice(null); setPrediction(""); setBody(""); setAlternative("");
     }
     setGame(old => !old || snapshot.state_version >= old.state_version ? snapshot : old);
   }, []);
@@ -172,11 +177,13 @@ export function GameView({ gameId }: { gameId: string }) {
     {game.stage === "invited" && <div className={styles.card}><h2>An invitation, not an obligation</h2>
       <p>{me.consent ? "Your invitation is waiting for your partner. No scene needs answering yet." : "Would you like to join three short rounds? Declining leaves your chat open."}</p>
       {game.mechanic === "life" && !me.consent && <label className={styles.option}><input type="checkbox" checked={deeper} onChange={e => setDeeper(e.target.checked)} />I independently opt into hypothetical future planning.</label>}
-      <div className={styles.actions}>{!me.consent && <button disabled={busy || (game.mechanic === "life" && !deeper)} onClick={() => void action("join", { deeperConsent: deeper })}>Join activity</button>}
+      {!me.consent && <label className={styles.option}><input type="checkbox" checked={publicTopics} onChange={e => setPublicTopics(e.target.checked)} />Optionally use exact matches in our already-public city and relationship intention to select everyday topics. Both must allow this. No bio parsing or private answers.</label>}
+      <div className={styles.actions}>{!me.consent && <button disabled={busy || (game.mechanic === "life" && !deeper)} onClick={() => void action("join", { deeperConsent: deeper, publicTopicsConsent: publicTopics })}>Join activity</button>}
         <button disabled={busy} onClick={() => void action("join", { decision: "decline" })}>Decline invitation</button></div>
     </div>}
     {active && round && <article className={styles.card} key={round.id}>
       <p className={styles.eyebrow}>Round {round.ordinal} of {game.rounds.length}</p>
+      <p>{game.personalization_source === "mutually_permitted_public_topics" ? "Everyday topics selected using only mutually permitted, exact public city/intention matches." : "Generic scenes selected independently of private profile or assessment answers."}</p>
       {paused && <p role="status" className={styles.note}>This activity is paused. Both people must be ready before answering or continuing.</p>}
       <h2>{round.snapshot.scene}</h2>
       {round.state === "open" && <>
@@ -195,6 +202,11 @@ export function GameView({ gameId }: { gameId: string }) {
       {round.state === "revealed" && <>
         <RevealedRound round={round} viewerId={game.viewer_id} />
         {game.mechanic === "perspectives" && <p>Try describing what might appeal about your partner’s pick, without assuming their reason. They can correct or pass.</p>}
+        {game.mechanic === "perspectives" && <label>After considering their perspective, which approach might you explore? Keeping your first pick is welcome.
+          <select value={alternative} disabled={busy || paused} onChange={e => setAlternative(e.target.value)}><option value="">Choose an optional alternative</option>
+            {round.snapshot.options.map((o, i) => <option key={o} value={i}>{o}</option>)}</select>
+          <button disabled={busy || paused || alternative === ""} onClick={() => void action("perspective", { choice: Number(alternative) })}>Share this perspective</button>
+        </label>}
         {game.mechanic === "story" && <p>You chose a doorway, not an obligation to disclose. An invented example or no explanation is welcome.</p>}
         {game.mechanic === "new" && <p>Offer a specific recommendation, or suggest a small experiment. An invitation is not a commitment.</p>}
         <label>{game.mechanic === "new" ? "Share a recommendation (optional)" : game.mechanic === "perspectives" ? "Explore another perspective (optional)" : "What makes that choice appealing? (optional)"}
