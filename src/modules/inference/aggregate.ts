@@ -1,0 +1,104 @@
+import { featureDefinitions } from "@/src/modules/assessment";
+import type { Attribute, Correction, Evidence, FeatureDefinition, FeatureState } from "@/src/modules/assessment";
+import type { ReflectionCard } from "./types";
+
+const attributes: Attribute[] = ["value", "importance", "flexibility", "acceptablePartner", "certainty"];
+const stable = (value: unknown) => JSON.stringify(value);
+/** Coverage is a heuristic, not a probability of accuracy. Repeated question versions are correlated. */
+export function aggregateFeature(definition: FeatureDefinition, evidence: Evidence[], corrections: Correction[], version: number, now: string): FeatureState {
+  const relevant = evidence.filter(item => item.active && item.featureId === definition.id &&
+    !(definition.elicitation === "direct_only" && item.source !== "direct"));
+  const state: FeatureState = {
+    featureId: definition.id, version, value: null, importance: null, flexibility: null, acceptablePartner: null,
+    certainty: null, evidenceStrength: 0, source: "inferred", evidenceIds: [], context: {},
+    visibility: "private", confirmed: false, nonNegotiable: false, updatedAt: now, conflict: false,
+  };
+  for (const attribute of attributes) {
+    const correction = corrections.filter(item => item.featureId === definition.id && item.attribute === attribute)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+    if (correction) {
+      Object.assign(state, { [attribute]: correction.action === "remove" ? null : correction.value });
+      if (attribute === "value") {
+        state.confirmed = correction.action !== "remove";
+        state.source = correction.action === "confirm" ? "confirmed" : "corrected";
+        state.visibility = correction.visibility;
+        state.nonNegotiable = correction.action !== "remove" && correction.nonNegotiable;
+        state.context = { note: correction.note, suppressed: correction.action === "remove" };
+      }
+      continue;
+    }
+    let entries = relevant.filter(item => item.attribute === attribute);
+    if (entries.some(item => item.source === "direct")) entries = entries.filter(item => item.source === "direct");
+    // One contribution per question group, regardless of answer revisions.
+    entries = [...new Map(entries.sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(item => [item.questionId, item])).values()];
+    if (!entries.length) continue;
+    state.evidenceIds.push(...entries.map(item => item.id));
+    if (attribute === "value") {
+      state.source = entries[0].source;
+      state.evidenceStrength = Math.min(1, entries.reduce((sum, item) => sum + item.weight, 0) / 2);
+    }
+    const contexts = new Set(entries.map(item => item.context));
+    if (contexts.size > 1 && new Set(entries.map(item => stable(item.observation))).size > 1) {
+      state.context[attribute] = entries.map(item => ({ context: item.context, value: item.observation }));
+      state.conflict = true;
+      continue;
+    }
+    const numeric = attribute !== "value" && attribute !== "acceptablePartner" || definition.kind === "ordinal";
+    if (numeric && entries.every(item => typeof item.observation === "number")) {
+      const weight = entries.reduce((sum, item) => sum + item.weight, 0);
+      if (weight > 0) Object.assign(state, { [attribute]: entries.reduce((sum, item) => sum + Number(item.observation) * item.weight, 0) / weight });
+    } else {
+      const tallies = new Map<string, { value: unknown; weight: number }>();
+      for (const entry of entries) {
+        const key = stable(entry.observation);
+        tallies.set(key, { value: entry.observation, weight: (tallies.get(key)?.weight ?? 0) + entry.weight });
+      }
+      const ranked = [...tallies.values()].sort((a, b) => b.weight - a.weight);
+      const total = ranked.reduce((sum, item) => sum + item.weight, 0);
+      if (ranked[0] && total > 0 && ranked[0].weight / total >= 0.65) Object.assign(state, { [attribute]: ranked[0].value });
+      else state.conflict = true;
+    }
+  }
+  if (state.confirmed && state.value !== null) state.evidenceStrength = Math.max(state.evidenceStrength, 0.5);
+  return state;
+}
+export function aggregateProfile(evidence: Evidence[], corrections: Correction[], version: number, now: string): FeatureState[] {
+  const touched = new Set([...evidence.filter(item => item.active).map(item => item.featureId), ...corrections.map(item => item.featureId)]);
+  return featureDefinitions.filter(definition => touched.has(definition.id)).map(definition => aggregateFeature(definition, evidence, corrections, version, now));
+}
+export function buildReflections(states: FeatureState[], profileVersion: number): ReflectionCard[] {
+  return states.filter(state => state.value !== null || state.conflict).map(state => ({
+    id: `reflection:${state.featureId}`, profileVersion, featureRefs: [state.featureId], evidenceRefs: state.evidenceIds,
+    sentence: state.conflict ? "Your answers on this topic need clarification." : `Your stated choice: ${String(state.value)}.`,
+    explanation: featureDefinitions.find(feature => feature.id === state.featureId)!.description,
+    uncertainty: state.conflict ? "Different contexts or answers are kept separate; no single position is assumed."
+      : state.confirmed ? "You explicitly confirmed or corrected this choice." : "One direct answer is a starting point, not a settled conclusion.",
+    visibility: "private", confirmationState: state.confirmed ? "confirmed" : "unconfirmed", conflict: state.conflict,
+  }));
+}
+export function profileCoverage(states: FeatureState[], consentPurposes: string[]) {
+  const domains = [...new Set(featureDefinitions.map(feature => feature.domain))];
+  return domains.map(domain => {
+    const applicable = featureDefinitions.filter(feature => feature.domain === domain &&
+      (!feature.consentPurpose || consentPurposes.includes(feature.consentPurpose)) && feature.role !== "context" && feature.role !== "explanation");
+    const known = applicable.filter(feature => states.some(state => state.featureId === feature.id && state.value !== null && !state.conflict));
+    const weight = (id: string) => states.find(state => state.featureId === id)?.importance ?? 0.5;
+    const totalWeight = applicable.reduce((sum, feature) => sum + weight(feature.id), 0);
+    const knownWeight = known.reduce((sum, feature) => sum + weight(feature.id), 0);
+    return { domain, applicable: applicable.length, known: known.length, weightedCoverage: totalWeight > 0 ? knownWeight / totalWeight : null,
+      status: known.length >= Math.min(2, applicable.length) && applicable.length > 0 ? "A starting picture" : "Still learning" };
+  });
+}
+export function assessmentReadiness(states: FeatureState[], consentPurposes: string[]) {
+  const unsettled: Record<string, string[]> = {
+    "rel.intent.objective": ["Still deciding"],
+    "rel.structure.preferred_structure": ["Not sure yet", "Open to discussing arrangements"],
+    "rel.children.child_intent": ["Undecided", "Possibly"],
+  };
+  const missingEssentials = featureDefinitions.filter(feature => feature.essential &&
+    !states.some(state => state.featureId === feature.id && state.value !== null && state.confirmed && !state.conflict &&
+      !(unsettled[feature.id] ?? []).includes(String(state.value)))).map(feature => feature.id);
+  const coverage = profileCoverage(states, consentPurposes);
+  const coveredDomains = coverage.filter(item => item.status === "A starting picture").length;
+  return { ready: missingEssentials.length === 0 && coveredDomains >= 5, missingEssentials, coveredDomains, coverage };
+}

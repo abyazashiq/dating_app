@@ -1,0 +1,44 @@
+import type { AcceptanceRule, EvidenceSource, FeatureKind, Sensitivity, Visibility } from "@/src/contracts";
+
+export type Attribute = "value" | "importance" | "flexibility" | "acceptablePartner" | "certainty";
+export interface FeatureDefinition {
+  id: string; version: number; domain: string; dimension: string; kind: FeatureKind;
+  description: string; whyItMatters: string; sensitivity: Sensitivity; role: "scored" | "gating" | "context" | "explanation";
+  elicitation: "direct_only" | "direct_or_inference"; comparatorId: string; options: string[];
+  defaultImportance: number; essential: boolean; consentPurpose?: string; relatedFeatureIds: string[];
+}
+export interface FeatureState {
+  featureId: string; version: number; value: unknown | null; importance: number | null;
+  flexibility: number | null; acceptablePartner: AcceptanceRule | null; certainty: number | null;
+  evidenceStrength: number; source: EvidenceSource; evidenceIds: string[]; context: Record<string, unknown>;
+  visibility: Visibility; confirmed: boolean; nonNegotiable: boolean; updatedAt: string; conflict: boolean;
+}
+export type Predicate =
+  | { type: "answer_is"; questionId: string; optionIds: string[] }
+  | { type: "consent_active"; purpose: string };
+export interface Effect {
+  featureId: string; attribute: Attribute; observation: unknown; weight: number;
+  source: "direct" | "inferred"; context: string; rationale: string;
+}
+export interface Question {
+  id: string; version: number; chapterId: string; format: "choice";
+  prompt: string; context: string; options: { id: string; label: string; effects: Effect[]; branchHints: string[] }[];
+  prerequisites: Predicate[]; featureIds: string[]; sensitivity: Sensitivity; estimatedSeconds: number;
+  coveragePriority: number; followups: string[]; skipAllowed: boolean; revealPolicy: "owner_only"; locale: "en";
+}
+export interface Response {
+  id: string; questionId: string; questionVersion: number; optionId: string | null;
+  status: "answered" | "skipped"; active: boolean; createdAt: string; presentedOrder: string[];
+}
+export interface Evidence extends Effect {
+  id: string; questionId: string; questionVersion: number; optionId: string;
+  createdAt: string; active: boolean;
+}
+export interface Correction {
+  featureId: string; attribute: Attribute; value: unknown; action: "correct" | "confirm" | "remove";
+  visibility: Visibility; nonNegotiable: boolean; note: string; createdAt: string;
+}
+export interface AssessmentSnapshot {
+  revision: number; responses: Response[]; corrections: Correction[]; consentPurposes: string[];
+}
+export type AuthoredItem = readonly [suffix: string, prompt: string, choices: string];

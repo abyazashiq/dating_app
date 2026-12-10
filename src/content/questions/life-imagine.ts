@@ -1,0 +1,51 @@
+import type { AuthoredItem } from "@/src/modules/assessment/types";
+export const lifeImagine: Record<string, readonly AuthoredItem[]> = {
+  "career.ambition": [
+    ["advancement_priority", "An optional promotion would change your evenings. How important is pursuing it?", "A leading priority|Worth considering alongside home life|Less important than preserving time|Depends on the role"],
+    ["career_identity", "How much does your work shape how you describe yourself?", "It is central|It is one meaningful part|It is mostly a way to support life|My relationship with work is changing"],
+    ["income_growth_goal", "What direction do you want your earnings to take, without naming an amount?", "Actively pursue growth|Steady growth is enough|Stability matters more than growth|I am reassessing"],
+    ["leadership_interest", "Would you enjoy taking responsibility for a team?", "Yes, actively seeking it|Perhaps in the right setting|Prefer individual contribution|Not relevant to my work"],
+    ["entrepreneurship_interest", "How does starting your own venture fit your plans?", "Already doing it|Planning to try|Curious but no plan|Not interested"],
+    ["risk_appetite", "A promising role is less secure than your current work. What feels workable?", "A substantial risk with a fallback|A modest risk|Prefer stable work|Depends on shared obligations"],
+  ],
+  "career.balance": [
+    ["weekly_hours_band", "What broad weekly work commitment is typical for you?", "Under 30 hours|30–45 hours|46–60 hours|Over 60 or highly variable"],
+    ["overtime_tolerance", "How much unplanned overtime would you personally accept?", "Occasional only|A short busy season|Frequent if meaningful|I need predictable limits"],
+    ["weekend_work", "How often is your weekend likely to include work?", "Rarely|Some weekends|Most weekends|No regular weekend pattern"],
+    ["travel_frequency", "How often does work take you away overnight?", "Rarely|A few times a year|Monthly|Weekly or in long stretches"],
+    ["protected_time", "Which time would you most want to protect from work?", "Most evenings|One regular shared day|Planned occasions|Choose flexibly week by week"],
+    ["schedule_predictability", "How far ahead can you usually predict your work schedule?", "Several weeks|About a week|Only a few days|It changes on the day"],
+  ],
+  "career.education": [
+    ["further_study_intent", "Is further formal study part of your own plans?", "A definite plan|Considering it|No current plan|Already studying"],
+    ["study_timeline", "When might a course of study change your daily life?", "Already happening|Within a year|In one to three years|No date planned"],
+    ["exam_preparation", "What space does exam preparation currently need in your week?", "A major commitment|Regular protected sessions|Occasional time|None currently"],
+    ["career_switch_intent", "Are you planning a change of professional field?", "Actively transitioning|Exploring options|Not planning a change|Currently between directions"],
+    ["learning_priority", "How would you like ongoing learning to fit adult life?", "A protected weekly practice|Periodic courses or projects|Learn when a need appears|Mostly through everyday experience"],
+    ["education_location", "Where would you consider studying if you chose a new course?", "Current city only|Elsewhere in my country|Abroad as well|Remote study only"],
+  ],
+  "geo.mobility": [
+    ["country_set", "Which broad country plan are you personally considering?", "Stay in my current country|Move abroad with a return plan|Move abroad long term|Explore either route"],
+    ["city_set", "What city plan best describes the possibilities you would explore?", "Current city only|Several cities in my country|Cities across countries|No city preference yet"],
+    ["temporary_relocation", "Would a one-year stay in another city fit your own life?", "Yes|Only with a return plan|Only under particular circumstances|No"],
+    ["permanent_relocation", "Would you consider making a new place your long-term home?", "Yes|Only within my country|Only with strong practical support|No"],
+    ["mobility_frequency", "How often would moving home feel sustainable to you?", "Every year or two|Every few years|Only for a major reason|Prefer not to move"],
+    ["relocation_conditions", "What would you need before agreeing to move?", "A viable work plan|A shared plan and support network|A clear return option|Several conditions to discuss"],
+  ],
+  "geo.distance": [
+    ["distance_acceptance", "Could a relationship across cities be acceptable to you?", "Yes|Only temporarily with a reunion plan|Only if visits are easy|No"],
+    ["max_duration", "What is the longest period apart you could knowingly agree to?", "Up to three months|Up to one year|Up to two years|No fixed limit with regular review"],
+    ["visit_frequency", "In a distance relationship, what visit rhythm would you need?", "Most weeks|Monthly|Every few months|Plan around circumstances"],
+    ["travel_budget_band", "How much room could visits take in your discretionary budget?", "A small part|A moderate part|A substantial priority|I cannot allocate travel funds now"],
+    ["remote_contact_preference", "What kind of contact would help while living apart?", "Scheduled video calls|Frequent short messages|Longer calls less often|A flexible mixture"],
+    ["reunion_plan", "Before starting distance, what reunion agreement would you need?", "A firm date|A shared target window|Regular reviews without a date|No reunion requirement"],
+  ],
+  "career.dual": [
+    ["dual_career_priority", "How important is making room for both partners' careers?", "A firm shared priority|Important with flexible phases|One career may take priority by agreement|Depends on our circumstances"],
+    ["partner_relocation", "A partner gets a valuable role elsewhere. What could you consider?", "Move if my work can continue|Try temporary distance|Look for a third location|Stay where I am"],
+    ["career_break_acceptance", "Could a partner taking a planned career break work for you?", "Yes|With a shared financial plan|For a limited period|Not in my current circumstances"],
+    ["support_transition", "During a partner's work transition, what support could you offer?", "Practical planning|More household time|Financial support within limits|Emotional support with clear boundaries"],
+    ["sacrifice_expectation", "What career concessions would you expect a partner to make?", "None assumed|Discuss reciprocal adjustments|Take turns prioritising opportunities|I have a specific need to discuss"],
+    ["decision_process", "Two good job offers point in different directions. How would you decide?", "Compare workable arrangements together|Try a time-limited experiment|Protect existing commitments first|Seek outside advice together"],
+  ],
+};

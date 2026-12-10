@@ -1,0 +1,84 @@
+# Feature-to-question coverage · content version 1
+
+Observed with `npx tsx src/modules/assessment/validate.ts`: **240 exact master keys,
+40 dimensions, 240 original direct questions, 240 covered features, eight chapters**.
+Every question ID equals its full feature ID (`namespace.suffix`). Each cell below
+therefore names both a registry entry and its direct elicitation question.
+The validator compares all IDs against the unchanged master table, checks chapter
+floors, option references, direct-only effects and prerequisite cycles.
+
+| Chapter | Questions | Master floor |
+|---|---:|---:|
+| What you're looking for | 30 | 16 |
+| The life you imagine | 36 | 20 |
+| Money and meaning | 30 | 16 |
+| When life gets complicated | 42 | 18 |
+| Home and belonging | 24 | 15 |
+| Your everyday world | 42 | 15 |
+| What matters to you | 24 | 12 |
+| The adventures ahead | 12 | 8 |
+
+## Complete mapping
+
+| Namespace | Feature suffixes = direct question suffixes |
+|---|---|
+| rel.intent | objective, commitment_desire, desired_duration, marriage_openness, companionship_priority, intent_certainty |
+| rel.pace | meeting_pace, disclosure_pace, exclusivity_timing, milestone_timing, ambiguity_tolerance, relationship_checkins |
+| rel.structure | preferred_structure, exclusivity_definition, commitment_expectations, boundary_discussion, acceptable_partner_structure, arrangement_certainty |
+| rel.marriage | marriage_intent, timeline, ceremony_scale, ceremony_meaning, family_involvement, decision_independence |
+| rel.children | child_intent, child_timing, adoption_openness, caregiving_split, parenting_approach, parenting_certainty |
+| world.politics | economic_issue_positions, social_issue_positions, civic_participation, discussion_frequency, disagreement_acceptance, issue_importance |
+| world.belief | self_declared_belief, observance, household_practices, interbelief_acceptance, conversion_expectation, celebration_preferences |
+| world.ethics | truthfulness_expectation, fairness_norm, accountability, generosity_priority, loyalty_definition, moral_context |
+| world.social | equality_expectations, decision_power, personal_freedoms, community_duty, diversity_acceptance, public_expression |
+| world.culture | language_comfort, cultural_attachment, traditions, intercultural_openness, continuity_priority, cultural_exchange |
+| world.home | country_attachment, hometown_attachment, community_roots, civic_identity_importance, home_visit_need, belonging_flexibility |
+| career.ambition | advancement_priority, career_identity, income_growth_goal, leadership_interest, entrepreneurship_interest, risk_appetite |
+| career.balance | weekly_hours_band, overtime_tolerance, weekend_work, travel_frequency, protected_time, schedule_predictability |
+| career.education | further_study_intent, study_timeline, exam_preparation, career_switch_intent, learning_priority, education_location |
+| geo.mobility | country_set, city_set, temporary_relocation, permanent_relocation, mobility_frequency, relocation_conditions |
+| geo.distance | distance_acceptance, max_duration, visit_frequency, travel_budget_band, remote_contact_preference, reunion_plan |
+| career.dual | dual_career_priority, partner_relocation, career_break_acceptance, support_transition, sacrifice_expectation, decision_process |
+| money.spending | saving_vs_spending, experience_priority, goods_priority, impulse_tolerance, budget_method, lifestyle_expectation |
+| money.planning | emergency_buffer_priority, debt_tolerance, investment_risk, future_saving_priority, plan_frequency, uncertainty_tolerance |
+| money.independence | separate_finances, joint_account_openness, sharing_method, income_gap_acceptance, financial_transparency, autonomy_priority |
+| money.family | parent_support, sibling_support, joint_family_obligations, parental_aid_acceptance, obligation_boundaries, negotiation_process |
+| home.labour | chore_split, cleanliness_preference, outsource_openness, caregiving_split, household_planning, decision_authority |
+| interact.communication | directness, contact_frequency, reply_expectation, difficult_topic_comfort, listening_preference, communication_medium |
+| interact.conflict | repair_timing, time_to_process, disagreement_style, apology_preference, feedback_response, collaborative_resolution |
+| interact.support | reassurance_need, listening_vs_solutions, stress_response, vulnerability_comfort, support_availability, help_seeking |
+| interact.autonomy | alone_time, solo_activities, privacy_expectation, separate_friendships, independent_decisions, shared_time_balance |
+| interact.trust | device_privacy, jealousy_discussion, disclosure_expectation, friendship_boundaries, trust_building_pace, boundary_enforcement |
+| interact.affection | verbal_affection, physical_affection_comfort, quality_time, appreciation_style, intimacy_expectations, consent_discussion |
+| interact.growth | opinion_revision, novelty_openness, feedback_acceptance, priority_revision, learning_together, negotiation_willingness |
+| family.involvement | visit_frequency, approval_importance, decision_influence, eldercare, extended_family_time, family_boundaries |
+| family.living | independent_home, parental_cohabitation, multigenerational_home, housing_plan, household_privacy, move_out_timeline |
+| social.energy | group_size, gathering_frequency, quiet_time, social_recovery, hosting_preference, nightlife_preference |
+| social.friendships | friendship_maintenance, shared_group_preference, independent_groups, friend_commitments, social_integration, friend_boundaries |
+| life.routine | sleep_schedule, punctuality, meal_schedule, planning_style, routine_flexibility, weekend_pattern |
+| life.habits | smoking_preference, alcohol_preference, exercise_routine, dietary_preference, shared_routine, partner_habit_acceptance |
+| life.leisure | interest_set, entertainment_preference, travel_style, sports_interest, creative_interest, outdoor_interest |
+| life.exploration | novelty_preference, spontaneity, comfort_with_routine, partner_interest_openness, adventure_level, new_experience_frequency |
+| practical.time | meeting_availability, study_commitments, work_commitments, relationship_bandwidth, schedule_change, contact_windows |
+| practical.region | current_city, acceptable_meeting_regions, travel_limit, transport_constraints, accessible_meeting_needs, feasible_schedule_overlap |
+| practical.future | job_offer_certainty, study_plan_certainty, family_plan_uncertainty, anticipated_obligations, contingency_preference, plan_review_date |
+
+## Applicability and independent controls
+
+- Nine child nodes depend on direct marriage/parenthood/distance/study answers.
+  Parent edits deactivate dependent response evidence and corrections, preserving
+  unrelated answers. Restoring the branch revalidates prior answers.
+- Belief, public-issue, touch/intimacy, access and smoking/alcohol disclosures require
+  an explicit optional topic permission. Withdrawal deletes raw restricted history.
+- Every feature has independent direct controls for importance, own flexibility,
+  acceptable partner positions, certainty, non-negotiable and visibility, through
+  the reflection editor. None is guessed from a value choice.
+- The initial recommended path contains 16 non-sensitive choices across relationship,
+  career, geography, money, home, interaction, family and practical topics.
+- This first version uses controlled categorical bands, including approximate
+  timeline bands. Country/city mobility plans are descriptive scope, not specific
+  country/city sets; identity's curated city/preferences remain the hard geographic
+  authority. Multi-select interest inventories, exact timeline intervals, rankings,
+  and richer scenario renderers remain limitations, not implemented formats.
+- Coverage is a content-mapping observation, not evidence that live persistence,
+  cultural review by humans, matching accuracy or database migrations have passed.

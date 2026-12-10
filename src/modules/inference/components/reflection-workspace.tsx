@@ -1,0 +1,137 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { featureById, questionById } from "@/src/modules/assessment";
+import type { Attribute, AssessmentSnapshot, FeatureState } from "@/src/modules/assessment";
+import type { ReflectionCard } from "@/src/modules/inference";
+
+type Story = AssessmentSnapshot & {
+  states: FeatureState[]; reflections: ReflectionCard[];
+  readiness: { ready: boolean; missingEssentials: string[]; coverage: { domain: string; status: string; known: number; applicable: number }[] };
+};
+const button = "min-h-11 rounded-xl border border-border px-4 py-3 hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50";
+
+export function ReflectionWorkspace() {
+  const [story, setStory] = useState<Story | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [pending, setPending] = useState<Record<string, unknown> | null>(null);
+  const load = useCallback(async () => {
+    try {
+      const response = await fetch("/api/v1/assessment", { cache: "no-store" });
+      const result = await response.json();
+      if (!result.ok) throw new Error(result.error.message);
+      setStory(result.data); setPending(null); setError("");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Cannot load your reflection. Check your connection and retry."); }
+  }, []);
+  useEffect(() => {
+    let active = true;
+    void fetch("/api/v1/assessment", { cache: "no-store" }).then(response => response.json()).then(result => {
+      if (!result.ok) throw new Error(result.error.message);
+      if (active) setStory(result.data);
+    }).catch(cause => { if (active) setError(cause instanceof Error ? cause.message : "Your reflection could not be loaded. Check your connection."); });
+    return () => { active = false; };
+  }, []);
+  async function save(input: Record<string, unknown>) {
+    if (!story || busy) return;
+    setBusy(true); setError(""); setSaved(false);
+    const command = pending ?? { ...input, type: "correction", expectedRevision: story.revision, idempotencyKey: crypto.randomUUID() };
+    setPending(command);
+    try {
+      const response = await fetch("/api/v1/features", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(command), cache: "no-store" });
+      const result = await response.json();
+      if (!result.ok) throw new Error(result.error.message);
+      setStory(result.data); setPending(null); setEditId(null); setSaved(true);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Your change is not confirmed saved. Retry the same change or reload."); }
+    finally { setBusy(false); }
+  }
+  return <main className="mx-auto max-w-4xl px-5 py-10">
+    <p className="text-sm uppercase tracking-widest text-muted-foreground">A private reading · not a label</p>
+    <h1 className="mt-3 font-serif text-4xl">Does this sound like you?</h1>
+    <p className="mt-4 max-w-2xl text-muted-foreground">These statements come only from your choices. Confirm what fits, correct what does not, or remove a statement. Notes stay private and are never automatically scored.</p>
+    <Link className="my-6 inline-block underline" prefetch={false} href="/assessment">Continue your chapters</Link>
+    {error && <section role="alert" className="mb-6 rounded-xl border border-destructive p-5"><p>{error}</p>
+      <div className="mt-3 flex gap-3">{pending && <button className={button} disabled={busy} onClick={() => void save(pending)}>Retry same change</button>}
+        <button className={button} disabled={busy} onClick={() => void load()}>Reload saved reflection</button></div></section>}
+    <p aria-live="polite" role="status">{busy ? "Saving your correction…" : saved ? "Saved. Your correction takes priority over later inference." : !story && !error ? "Loading your private reflection…" : ""}</p>
+    {story && <>
+      <section className="my-6 rounded-2xl border border-border bg-card p-6">
+        <h2 className="font-serif text-xl">{story.readiness.ready ? "A starting picture for introductions" : "Still building a starting picture"}</h2>
+        <p className="mt-3 text-sm">Introductions also require your explicit identity essentials, regional feasibility and membership eligibility. This is not a prediction of relationship success.</p>
+        {story.readiness.missingEssentials.length > 0 && <p className="mt-3 text-sm">Confirm your relationship goal, arrangement and children plans below before checking availability.</p>}
+        <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">{story.readiness.coverage.map(item => <li key={item.domain}>{item.domain}: {item.status} · {item.known} topics discussed</li>)}</ul>
+      </section>
+      {story.reflections.length === 0 && <p className="rounded-xl border border-border p-6">Your reflection begins with your first choices. No traits are assumed from missing answers.</p>}
+      <div className="space-y-5">{story.reflections.map(card => {
+        const state = story.states.find(item => item.featureId === card.featureRefs[0])!;
+        return <article key={card.id} className="rounded-2xl border border-border bg-card p-6">
+          <p className="text-sm text-muted-foreground">{card.confirmationState === "confirmed" ? "Confirmed by you" : "For your review"} · private reflection</p>
+          <h2 className="mt-3 font-serif text-xl">{card.explanation}</h2>
+          <p className="mt-3">{card.sentence}</p><p className="mt-3 text-sm text-muted-foreground">{card.uncertainty}</p>
+          <details className="mt-4"><summary className="min-h-11 cursor-pointer py-2 text-sm underline">Why this appears</summary>
+            <ul className="space-y-2 text-sm">{card.evidenceRefs.map(id => {
+              const response = story.responses.find(item => id.startsWith(`${item.id}:`));
+              const question = response && questionById.get(response.questionId);
+              return <li key={id}>{question?.prompt} — {question?.options.find(option => option.id === response?.optionId)?.label ?? "A structured correction"}</li>;
+            })}</ul>
+            {!card.evidenceRefs.length && <p className="text-sm">This comes from your explicit correction or confirmation.</p>}
+          </details>
+          <div className="mt-3 flex flex-wrap gap-3">
+            {state.value !== null && <button className={button} disabled={busy || !!pending} onClick={() => void save({ featureId: state.featureId, attribute: "value", action: "confirm", value: state.value, visibility: state.visibility, nonNegotiable: state.nonNegotiable })}>Yes, this fits</button>}
+            <button className={button} disabled={busy || !!pending} onClick={() => setEditId(editId === state.featureId ? null : state.featureId)}>Not quite / edit controls</button>
+            <button className={button} disabled={busy || !!pending} onClick={() => void save({ featureId: state.featureId, attribute: "value", action: "remove", value: null })}>Remove statement</button>
+          </div>
+          {editId === state.featureId && <FeatureEditor state={state} busy={busy || !!pending} onSave={input => void save(input)} />}
+        </article>;
+      })}</div>
+      {story.states.some(state => state.context.suppressed) && <details className="mt-6 rounded-xl border border-border p-5">
+        <summary className="cursor-pointer">Removed topics · restore only if you choose</summary>
+        {story.states.filter(state => state.context.suppressed).map(state => <section key={state.featureId} className="mt-5">
+          <h2>{featureById.get(state.featureId)?.description}</h2>
+          <FeatureEditor state={state} busy={busy || !!pending} onSave={input => void save(input)} />
+        </section>)}
+      </details>}
+      <p className="mt-8 text-sm text-muted-foreground">Removed statements stay suppressed until you explicitly add a position again. Marking a position shareable permits future use of that position; it does not publish this private reflection or its evidence.</p>
+    </>}
+  </main>;
+}
+function FeatureEditor({ state, busy, onSave }: { state: FeatureState; busy: boolean; onSave: (input: Record<string, unknown>) => void }) {
+  const feature = featureById.get(state.featureId)!;
+  const [attribute, setAttribute] = useState<Attribute>("value");
+  const [value, setValue] = useState(String(state.value ?? feature.options[0]));
+  const [amount, setAmount] = useState(0.5);
+  const [accepted, setAccepted] = useState<string[]>(state.acceptablePartner?.type === "set" ? state.acceptablePartner.values : []);
+  const [visibility, setVisibility] = useState(state.visibility);
+  const [nonNegotiable, setNonNegotiable] = useState(state.nonNegotiable);
+  const [note, setNote] = useState("");
+  return <form className="mt-6 space-y-4 border-t border-border pt-5" onSubmit={event => {
+    event.preventDefault();
+    onSave({ featureId: state.featureId, attribute, action: "correct", value: attribute === "value" ? value : attribute === "acceptablePartner" ? { type: "set", values: accepted } : amount, visibility, nonNegotiable, note });
+  }}>
+    <label className="block">What would you like to edit?
+      <select className="mt-2 block min-h-11 w-full rounded-lg border border-border bg-background p-2" value={attribute} onChange={event => setAttribute(event.target.value as Attribute)}>
+        <option value="value">My own position</option><option value="importance">How important this is to me</option>
+        <option value="flexibility">My willingness to change my own position</option><option value="acceptablePartner">Partner positions I accept</option><option value="certainty">How settled my position feels</option>
+      </select>
+    </label>
+    {attribute === "value" ? <label className="block">My position<select className="mt-2 block min-h-11 w-full rounded-lg border border-border bg-background p-2" value={value} onChange={event => setValue(event.target.value)}>
+      {feature.options.map(option => <option key={option}>{option}</option>)}</select></label>
+      : attribute === "acceptablePartner" ? <fieldset><legend>Choose only positions you genuinely accept; none selected means no accepted positions, not “anything”.</legend>
+        {feature.options.map(option => <label className="mt-2 flex min-h-11 items-center gap-3" key={option}><input type="checkbox" checked={accepted.includes(option)} onChange={event => setAccepted(current => event.target.checked ? [...current, option] : current.filter(item => item !== option))} />{option}</label>)}
+      </fieldset> : <label className="block">{attribute === "flexibility" ? "My own willingness to change; not consent to a partner's plan" : attribute === "importance" ? "Personal importance" : "How settled I feel"}
+        <select className="mt-2 block min-h-11 w-full rounded-lg border border-border bg-background p-2" value={amount} onChange={event => setAmount(Number(event.target.value))}>
+          <option value={0}>Not at all</option><option value={0.25}>A little</option><option value={0.5}>Moderately</option><option value={0.75}>Very</option><option value={1}>Completely</option>
+        </select>
+      </label>}
+    {attribute === "value" && <>
+      <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={visibility === "shareable"} onChange={event => setVisibility(event.target.checked ? "shareable" : "private")} />Allow sharing this position, never its evidence</label>
+      <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={nonNegotiable} onChange={event => setNonNegotiable(event.target.checked)} />Non-negotiable (first save acceptable partner positions)</label>
+    </>}
+    <label className="block">Optional private context (not automatically scored)<textarea maxLength={500} className="mt-2 block w-full rounded-lg border border-border bg-background p-3" value={note} onChange={event => setNote(event.target.value)} /></label>
+    <div className="flex flex-wrap gap-3"><button className={button} type="submit" disabled={busy}>Save this control</button>
+      {attribute !== "value" && <button type="button" className={button} disabled={busy} onClick={() => onSave({ featureId: state.featureId, attribute, action: "remove", value: null })}>Reset this control to unknown</button>}
+    </div>
+  </form>;
+}
