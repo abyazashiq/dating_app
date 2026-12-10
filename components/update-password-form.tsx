@@ -28,15 +28,16 @@ export function UpdatePasswordForm({
     e: React.SubmitEvent<HTMLFormElement>,
   ) => {
     e.preventDefault();
-    const supabase = createClient();
     setIsLoading(true);
     setError(null);
 
     try {
+      if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) throw new Error("The evaluation backend is not configured.");
+      const supabase = createClient();
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
       // Update this route to redirect to an authenticated route. The user already has an active session.
-      router.push("/protected");
+      router.push("/onboarding");
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
     } finally {
@@ -61,6 +62,9 @@ export function UpdatePasswordForm({
                 <Input
                   id="password"
                   type="password"
+                  minLength={12}
+                  maxLength={128}
+                  autoComplete="new-password"
                   placeholder="New password"
                   required
                   value={password}

@@ -1,0 +1,61 @@
+# Identity (M01)
+
+Cookie-bound Supabase Auth and private identity records. This module is evaluation
+only; it makes no identity-verification claim. Apply the platform migration before
+`supabase/migrations/20261211010000_identity.sql`. No migration has been applied by
+this module's agent.
+
+## Database contract
+
+- `accounts`: packet columns, plus `created_at`, `updated_at`.
+- `member_profiles(user_id,display_name,city_id,bio,gender,intention,avatar_seed)`.
+- `partner_preferences(user_id,min_age,max_age,genders,city_ids,intentions)`.
+- `regions(id text,name,country_code,active)`: seven curated Indian regions.
+- `invites(id,code_hash,cohort,expires_at,max_uses,uses,created_at)`.
+- `consents(user_id,purpose,version,granted_at,withdrawn_at)`.
+
+Invitations must be provisioned by a trusted operator/service, with SHA-256 of a
+cryptographically random, case-sensitive code, expiry, and bounded `max_uses`.
+Never commit the raw code. No browser table writes are granted. The Auth BEFORE
+INSERT trigger validates invitation, private DOB (18–120), adult attestation and
+current required consent, atomically consumes one use, and creates the account.
+The Auth FK is deferred until commit to allow this BEFORE trigger. Sensitive
+signup metadata is removed before persistence. Even admin seed Auth creation must
+provide `invite_code`, ISO `dob`, `adult_attestation: true`, and `terms_version` /
+`privacy_version: "2026-12-11"` in `user_metadata`. Roles/cohort/mode metadata is
+ignored; trusted seed SQL may update app role/cohort separately.
+
+Profile/preference edits lock the account and compare `profile_version`, validate
+regions, update the two records atomically, and increment the version. They do not
+grant discovery eligibility or paid access. Two-sided preference checking is an
+eligibility helper, not matching or supply authorization.
+
+## Public interface
+
+Import server functions/types from `@/src/modules/identity` (see progress report).
+Client forms use module-local `schemas.ts`; it contains no credentials/services.
+`projectAllowedProfile` only creates a whitelist: its caller must authorize the
+recommendation/connection, cohort and block state before returning it. No public
+profile browsing endpoint exists here.
+
+## Auth deployment
+
+Set the starter Supabase public URL/key and server `APP_BASE_URL`. Configure Auth
+site URL, allowed `/auth/callback` redirect, email delivery/confirmation, provider
+password policy and abuse limits. PKCE callback and token-hash `/auth/confirm`
+flows support signup/recovery with fixed local destinations, not arbitrary URLs.
+Signup works with confirmation on or off according to provider configuration.
+Recovery depends on configured email delivery. No secrets or fixture passwords
+are included.
+
+`/login`, `/signup`, `/forgot-password`, `/verify`, `/onboarding`, `/profile` are
+implemented. Existing `/auth/login`, `/auth/sign-up`, `/auth/forgot-password`
+use the same replacement forms. Primary must allow new public auth routes in the
+shared starter proxy. Missing configuration and failed saves remain explicit.
+Private server UI uses request-time `connection()` and Suspense (Cache Components
+compatible); API/callback responses use private no-store.
+
+Run `npm run typecheck`. `node src/modules/identity/check-lint.mjs` checks owned
+files with current Next flat configs without altering shared root configuration.
+Full build can use `node node_modules/next/dist/bin/next build --webpack` when
+Turbopack cannot follow the worktree's external node_modules junction.
