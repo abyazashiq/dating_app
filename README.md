@@ -1,110 +1,156 @@
-<a href="https://demo-nextjs-with-supabase.vercel.app/">
-  <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
-  <h1 align="center">Next.js and Supabase Starter Kit</h1>
-</a>
+# Common Ground
 
-<p align="center">
- The fastest way to build apps with Next.js and Supabase
-</p>
+An evaluation-only intentional-dating PWA: free self-discovery, reciprocal
+compatibility, one-time introduction credits, and pair activities about **why**.
+All seeded people are fictional. Payment is simulated, not a real gateway.
+Adult attestation/email confirmation is **not** identity or age verification.
 
-<p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#demo"><strong>Demo</strong></a> ·
-  <a href="#deploy-to-vercel"><strong>Deploy to Vercel</strong></a> ·
-  <a href="#clone-and-run-locally"><strong>Clone and run locally</strong></a> ·
-  <a href="#feedback-and-issues"><strong>Feedback and issues</strong></a>
-  <a href="#more-supabase-examples"><strong>More Examples</strong></a>
-</p>
-<br/>
+**Delivery status:** implementation is being integrated. No application URL,
+repository URL, applied migration, remote seed, or live smoke pass was observed by
+M12. See [deployment](docs/DEPLOYMENT.md), [submission](docs/SUBMISSION.md), and
+module [progress reports](docs/progress/). Do not use a starter demo URL as ours.
 
-## Features
+## Local setup
 
-- Works across the entire [Next.js](https://nextjs.org) stack
-  - App Router
-  - Pages Router
-  - Proxy
-  - Client
-  - Server
-  - It just works!
-- supabase-ssr. A package to configure Supabase Auth to use cookies
-- Password-based authentication block installed via the [Supabase UI Library](https://supabase.com/ui/docs/nextjs/password-based-auth)
-- Styling with [Tailwind CSS](https://tailwindcss.com)
-- Components with [shadcn/ui](https://ui.shadcn.com/)
-- Optional deployment with [Supabase Vercel Integration and Vercel deploy](#deploy-your-own)
-  - Environment variables automatically assigned to Vercel project
+1. Install Node 24 LTS (see `.nvmrc`) and npm.
+2. Run `npm ci` from a normal checkout. One `package-lock.json` is authoritative.
+   Do not run it against the shared development `node_modules` junction.
+3. Copy `.env.example` to an ignored `.env.local`; configure your authorized
+   Supabase project and application URL privately. Keep `APP_MODE=evaluation`,
+   `PAYMENT_MODE=demo`, `ALLOW_REAL_PAYMENTS=false`, `ALLOW_LIVE_SIGNUPS=false`.
+   Never use a service-role key in a `NEXT_PUBLIC_*` variable.
+4. Have the primary review/integrate migrations under `supabase/migrations` in
+   filename order, including cross-module integration migrations, then apply them
+   using the authorized Supabase workflow. Never remote-reset the database.
+5. Run `npm run dev` and open `http://localhost:3000`.
 
-## Demo
+Existing commands:
 
-You can view a fully working demo at [demo-nextjs-with-supabase.vercel.app](https://demo-nextjs-with-supabase.vercel.app/).
-
-## Deploy to Vercel
-
-Vercel deployment will guide you through creating a Supabase account and project.
-
-After installation of the Supabase integration, all relevant environment variables will be assigned to the project so the deployment is fully functioning.
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png)
-
-The above will also clone the Starter kit to your GitHub, you can clone that locally and develop locally.
-
-If you wish to just develop locally and not deploy to Vercel, [follow the steps below](#clone-and-run-locally).
-
-## Clone and run locally
-
-1. You'll first need a Supabase project which can be made [via the Supabase dashboard](https://database.new)
-
-2. Create a Next.js app using the Supabase Starter template npx command
-
-   ```bash
-   npx create-next-app --example with-supabase with-supabase-app
-   ```
-
-   ```bash
-   yarn create next-app --example with-supabase with-supabase-app
-   ```
-
-   ```bash
-   pnpm create next-app --example with-supabase with-supabase-app
-   ```
-
-3. Use `cd` to change into the app's directory
-
-   ```bash
-   cd with-supabase-app
-   ```
-
-4. Rename `.env.example` to `.env.local` and update the following:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=[INSERT SUPABASE PROJECT API PUBLISHABLE OR ANON KEY]
+```sh
+npm run typecheck
+npm run lint
+npm run build
+npm run start
 ```
 
-> [!NOTE]
-> This example uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which refers to Supabase's new **publishable** key format.
-> Both legacy **anon** keys and new **publishable** keys can be used with this variable name during the transition period. Supabase's dashboard may show `NEXT_PUBLIC_SUPABASE_ANON_KEY`; its value can be used in this example.
-> See the [full announcement](https://github.com/orgs/supabase/discussions/29260) for more information.
+Content validation is a separate assessment-owner integration gate; no passing
+command is claimed until that script exists. A normal Node production host runs
+`npm ci`, `npm run build`, then `npm run start` with securely configured env.
 
-Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
+## Fictional evaluation seed
 
-5. You can now run the Next.js local development server:
+Owner-only; requires applied identity/membership migrations and an actual
+`SUPABASE_SERVICE_ROLE_KEY`. The script **does not load any env file**. Inject the
+required `.env.example` values securely into the shell process; do not paste
+secret-valued commands into shared history or logs. Additionally set:
 
-   ```bash
-   npm run dev
-   ```
+```text
+SEED_CONFIRM=fictional-evaluation-only
+```
 
-   The starter kit should now be running on [localhost:3000](http://localhost:3000/).
+Then, from the repository root:
 
-6. This template comes with the default shadcn/ui style initialized. If you instead want other ui.shadcn styles, delete `components.json` and [re-install shadcn/ui](https://ui.shadcn.com/docs/installation/next)
+```sh
+npm exec -- tsx scripts/seed.ts
+```
 
-> Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
+It uses the actual Auth admin API, confirmed `example.invalid` accounts (no email
+delivery), random 240-bit passwords and an invitation SHA-256 hash. DOB, explicit
+adult attestation and policy versions are supplied to the real identity trigger.
+Plain invitation/DOB metadata is stripped by that trigger.
 
-## Feedback and issues
+Private credentials and the resumable journal live in
+`private/evaluation.credentials.json`, covered by `.gitignore`. Never upload,
+commit, print, or publish this file. POSIX permissions are restricted by the
+script; on Windows the owner must restrict the `private` directory ACL to their
+account before running. Preserve the journal across runs: it prevents password
+rotation, account recreation, and overwriting evaluator progress. Do not run two
+hosts against the same seed namespace. A local exclusive lock blocks concurrent
+runs; after a crash the owner must verify no seed is running before removing
+**only** `private/seed.lock`. No automatic reset or expiry extension is performed.
 
-Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).
+Fixture keys:
 
-## More Supabase examples
+| Key | Initial purpose |
+|---|---|
+| `member-a`, `member-b` | Named Aster/Birch; paid fixtures with mutually acceptable age, city, gender and intent; **not connected** |
+| `community-3` … `community-25` | Remaining paid fictional Bengaluru community |
+| `free` | Confirmed fresh Auth account, no onboarding profile/evidence/membership; test onboarding and real demo checkout |
+| `no-supply` | Kolkata-only preferences; no membership, separate regional supply case |
+| `moderator` | Moderator role, no paid discovery entitlement |
 
-- [Next.js Subscription Payments Starter](https://github.com/vercel/nextjs-subscription-payments)
-- [Cookie-based Auth and the Next.js 13 App Router (free course)](https://youtube.com/playlist?list=PL5S4mPUpp4OtMhpnp93EFSo42iQ40XjbF)
-- [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
+Paid fixtures receive uniquely keyed **bootstrap** memberships/ledger grants with
+no order/payment receipt. This avoids circular “payment needs existing active
+supply” initialization; it does not bypass or prove the checkout flow. Free-user
+checkout must create its own persisted order/payment transaction. Inserts ignore
+existing fixtures, completed initialization is skipped, and deleted Auth accounts
+are not recreated. No timestamps, profile edits, passwords, balances, closed
+connections, consumed credits or revoked memberships are refreshed on rerun.
+Run only in an owner-controlled setup window before evaluators enter; the
+bootstrap is resumable but not one SQL transaction spanning Auth and ledger.
+
+### Assessment and research integration seams
+
+These are **blocked**, not fabricated. Until the actual assessment adapter is
+integrated, there are no seeded answers/evidence/readiness/scores and no guarantee
+that discovery can serve A/B. No recommendations, interests, games or messages
+are manually fabricated. Real scoring must establish compatible suggestions.
+
+`scripts/seed.ts` exports `runSeed`, `SeedContext`, `SeedIntegration`,
+`seedAssessmentFixtures` and `seedResearchFixtures`. The default integrations
+report incomplete without writes. Either import `runSeed({ assessment, research })`
+from an owner-controlled TS runner, or set these optional process variables to
+reviewed local module paths:
+
+```text
+SEED_ASSESSMENT_MODULE=./scripts/seed-assessment.ts
+SEED_RESEARCH_MODULE=./scripts/seed-research.ts
+```
+
+Those paths are **proposed integration modules, not existing files**. They must
+respectively export `seedAssessmentFixtures(context)` and
+`seedResearchFixtures(context)`, each returning
+`Promise<{ complete: boolean; detail: string }>`. Context contains the admin
+client, immutable namespace and `{ key, userId, scenario, cityId, gender }[]`,
+never passwords. Assessment must submit actual versioned original content through
+its public evidence service, skip `free`, preserve edited/deleted answers, then
+refresh real matching projections through matching's public interface. Research
+owns an isolated cohort of at least 60 records, synthetic consent provenance and
+suppression examples; do not create dating accounts or grant those records supply.
+Adapters need immutable per-step keys and resumability. Completed adapters are
+not replayed, incomplete adapters may be retried. CLI exit 2 means identity
+bootstrap completed but integrations remain blocked; exit 1 means stopped/error.
+
+## Architecture and safety
+
+Next.js App Router + React/TypeScript, Tailwind/shadcn primitives, Supabase
+Auth/Postgres and persisted private domain services. See
+[contracts](docs/CONTRACTS.md), [schema](docs/SCHEMA.md), and the unchanged
+[master specification](ReadMeSetupCodebase.md). SQL owns concurrent payment,
+credit, connection and reveal transitions; clients cannot confer entitlement.
+Private responses must be no-store; the PWA must not cache sessions or personal
+data. Evaluation and live/research cohorts must not mix.
+
+## Originality, reuse and limitations
+
+Original product workflow/content is combined with open-source infrastructure,
+not a copied dating application. AI assistance was used in development, including
+M12 by OpenAI GPT-6.1 Sol through OpenCode; there is no runtime LLM requirement.
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) records the exact locked package
+versions, installed license texts, copied-source provenance gaps and AI assistance.
+Regenerate it after dependency integration:
+
+```sh
+npm exec -- tsx scripts/generate-notices.ts
+```
+
+Offline seed-guard check (no Auth/database access, not content validation):
+
+```sh
+npm exec -- tsx scripts/check-seed.ts
+```
+
+No claim of clinical validation, genuine dating supply, verified humans, traction,
+successful relationships, production readiness, or completed live security
+checks is made. [Product rationale](docs/PRODUCT_RATIONALE.md) describes
+acquisition, pricing, privacy and future commercialization boundaries.

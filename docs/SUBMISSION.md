@@ -1,0 +1,76 @@
+# Evaluation submission handoff
+
+**Not submission-ready yet.** This file records real gaps, not a completed launch.
+
+| Required field | Verified value |
+|---|---|
+| Product | Common Ground — fictional, invite-gated evaluation; demo payment only |
+| Live HTTPS URL | Not deployed/observed by M12 |
+| GitHub repository URL | Not provided/verified by M12 |
+| Deployed source revision | Not available |
+| Actual evaluator login results | Not observed; credentials unavailable to M12 |
+| Submission form | Not supplied; no form submitted |
+| Feature evidence | `docs/progress/` and primary-maintained `FEATURE_CHECKLIST.md`; no unchecked requirement implied complete |
+
+## Private evaluator access
+
+After the owner applies migrations and runs the complete integrated seed, share
+only the needed fixture email/passwords and signup invite from
+`private/evaluation.credentials.json` through the assignment's private channel.
+Never paste them here, into issues, Git, screenshots or public README.
+
+- `member-a` / `member-b`: independent browser profiles for a fresh reciprocal
+  introduction. They start **unconnected**, without pre-recorded game answers.
+- `free`: fresh onboarding/assessment/demo-checkout path; no seed entitlement.
+- `no-supply`: incompatible region, no membership; observe honest waitlist.
+- `moderator`: report/admin workflow; access must be role-guarded.
+- Invite code: lets a disposable additional adult synthetic account test signup.
+  Actual use cap/expiry are enforced; no automatic renewal on seed rerun.
+
+The private journal is not produced until an authorized seed is actually run.
+Passwords are randomized, not standard demo passwords. If evaluators changed a
+password or deleted an account, rerunning seed intentionally does not reset it.
+
+## Suggested walkthrough (pending real verification)
+
+1. Read the fictional environment, simulated payment and safety notices.
+2. In the free session, complete essentials and original chapters, pause/resume,
+   correct the private reflection, inspect regional supply, then try demo checkout.
+3. In two independent A/B sessions, use real discovery recommendations and express
+   interest from both sides; observe the same connection and reserved credits.
+4. Invite/accept an activity, answer independently, inspect reveal and optional
+   WHY, send chat, reload, then independently confirm qualification.
+5. Try the no-supply account and a disposable unauthorized account; checkout,
+   private data, pre-reveal answers and cross-cohort access must be denied.
+6. Report a disposable fixture; inspect authorized moderation and the isolated
+   aggregate-only research demo with suppressed small groups.
+7. Check mobile/desktop, keyboard access, install prompt where supported and the
+   generic offline screen. No private pages should be in the service-worker cache.
+
+## Brief alignment and reasoning
+
+This is an end-to-end product hypothesis for adults seeking committed
+relationships, not a swipe clone or marriage guarantee. Free private reflection
+provides value before paid network entry. One-time qualified-introduction credits
+and pair-specific WHY activities align the business with useful connections, not
+attention. See `PRODUCT_RATIONALE.md`, README and `THIRD_PARTY_NOTICES.md` for
+architecture, assumptions, dependency reuse and AI-assisted development.
+
+## Known blockers and honest limitations
+
+- Owner credentials and authorized host/repository access were not available to
+  M12; no deployment, DB seed or live test evidence exists from this module.
+- Assessment schema/content is still being integrated. The seed's explicit
+  adapter must create actual answers/evidence and real matching projections.
+  A/B matching is not proven merely by compatible profile demographics.
+- Research owner must integrate the separate >=60-record synthetic cohort and
+  demonstrate suppression. Dating seed does not invent a cohort/schema.
+- Local build/check outcomes are recorded only in `progress/M12.md`; they do not
+  establish remote RLS, game reveal, checkout concurrency or PWA correctness.
+- Copied starter/shadcn source revisions were not preserved in scaffold
+  provenance; notice inventory makes that gap explicit for primary review.
+- Fictional supply/consent is not real participation. No identity verification,
+  scientifically validated prediction, real gateway, traction or success claim.
+
+Owner must replace URL/revision gaps, finish live gates and verify credentials
+privately before submitting. Do not mark D02–D05 complete from this document.
