@@ -1,0 +1,20 @@
+.page { max-width: 72rem; margin: 0 auto; padding: 3rem 1.25rem 6rem; }
+.eyebrow { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+.title { font-family: Georgia, serif; font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1.04; max-width: 14ch; margin: .75rem 0 1.5rem; font-weight: 400; }
+.intro { max-width: 60ch; line-height: 1.7; margin-bottom: 2rem; }
+.grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.25rem; }
+.card { border: 1px solid hsl(var(--border)); border-radius: 1rem; padding: 1.5rem; background: hsl(var(--card)); min-width: 0; }
+.card h2 { font-size: 1.4rem; font-family: Georgia, serif; margin-bottom: .75rem; }
+.card p { font-size: .9rem; line-height: 1.6; margin-bottom: 1rem; color: hsl(var(--muted-foreground)); }
+.card label { display: block; margin: .9rem 0; line-height: 1.5; }
+.card input:not([type=checkbox]), .card select, .card textarea { width: 100%; border: 1px solid hsl(var(--border)); border-radius: .5rem; padding: .7rem; color: hsl(var(--foreground)); background: hsl(var(--background)); margin-top: .3rem; }
+.card input[type=checkbox] { margin-right: .6rem; width: 1.1rem; height: 1.1rem; vertical-align: middle; }
+.card button, .button { min-height: 44px; border: 1px solid hsl(var(--border)); padding: .65rem 1rem; border-radius: .65rem; margin: .4rem .4rem .4rem 0; background: hsl(var(--secondary)); text-align: center; display: inline-block; }
+.card button:disabled { opacity: .5; cursor: not-allowed; }
+.card :focus-visible, .page a:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
+.status { border-left: 4px solid hsl(var(--primary)); padding: 1rem; margin: 1rem 0 2rem; overflow-wrap: anywhere; background: hsl(var(--secondary)); }
+.list { display: grid; gap: .75rem; margin-top: 1rem; overflow-wrap: anywhere; }
+.list li { border-top: 1px solid hsl(var(--border)); padding-top: .75rem; font-size: .875rem; }
+.nav { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; text-decoration: underline; text-underline-offset: .25em; }
+.danger { border-color: hsl(var(--destructive)); }
+@media(max-width: 720px) { .grid { grid-template-columns: 1fr; } .page { padding-top: 2rem; } }
