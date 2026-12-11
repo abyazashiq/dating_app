@@ -1,17 +1,31 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { clientApi } from "@/src/core/client-api";
-import { ChatPanel } from "@/src/modules/chat/components/chat-panel";
+import { ChatPanel, useVisiblePolling } from "@/src/modules/chat/ui";
 import { GameList, GameDiscoveries } from "@/src/modules/games/ui";
 import type { ConnectionDetail } from "../types";
 
 export function ConnectionSpace({ id }: { id: string }) {
+  return <ConnectionSession key={id} id={id} />;
+}
+function ConnectionSession({ id }: { id: string }) {
   const [connection, setConnection] = useState<ConnectionDetail | null>(null);
+  const [accessValid, setAccessValid] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [section, setSection] = useState<"chat" | "activities" | "discoveries">("chat");
-  useEffect(() => { clientApi<ConnectionDetail>(`/connections/${id}`).then(setConnection).catch(e => setError(e.message)); }, [id]);
+  const polling = useVisiblePolling(async isCurrent => {
+    try {
+      const current = await clientApi<ConnectionDetail>(`/connections/${id}`);
+      if (isCurrent()) { setConnection(current); setAccessValid(true); }
+    } catch (e) {
+      // Disable new actions on failed authorization/read without unmounting chat
+      // and losing pending UUIDs during a transient network interruption.
+      if (isCurrent()) setAccessValid(false);
+      throw e;
+    }
+  });
   async function qualify(confirmed: boolean) {
     setBusy(true); setError("");
     try { setConnection(await clientApi<ConnectionDetail>(`/connections/${id}/qualify`, "POST", { confirmed })); }
@@ -25,16 +39,17 @@ export function ConnectionSpace({ id }: { id: string }) {
     catch (e) { setError(e instanceof Error ? e.message : "Try again."); }
     setBusy(false);
   }
-  const active = connection?.state === "reserved" || connection?.state === "qualified";
+  const active = accessValid && (connection?.state === "reserved" || connection?.state === "qualified");
   async function refreshStatus() {
     setBusy(true); setError("");
-    try { setConnection(await clientApi<ConnectionDetail>(`/connections/${id}`)); }
-    catch (e) { setError(e instanceof Error ? e.message : "Try again."); }
+    try { setConnection(await clientApi<ConnectionDetail>(`/connections/${id}`)); setAccessValid(true); }
+    catch (e) { setAccessValid(false); setError(e instanceof Error ? e.message : "Try again."); }
     setBusy(false);
   }
   return <section className="space-y-6">
-    {error && <p role="alert">{error}</p>}
-    {!connection && !error && <p role="status">Loading your shared space…</p>}
+    {(error || polling.error) && <p role="alert">{error || polling.error}</p>}
+    {!connection && !error && !polling.error && <p role="status">Loading your shared space…</p>}
+    {!connection && polling.error && <button className="underline min-h-11" disabled={polling.refreshing} onClick={() => void polling.refresh()}>Retry shared space</button>}
     {connection && <>
       <header className="space-y-2"><h1 className="text-3xl">You & {connection.display_name}</h1><p>Fictional evaluation connection · {connection.state}</p>
         <button className="underline min-h-11" disabled={busy} onClick={refreshStatus}>Refresh introduction status</button></header>
@@ -43,7 +58,7 @@ export function ConnectionSpace({ id }: { id: string }) {
         <button className="underline min-h-11" aria-pressed={section === "activities"} onClick={() => setSection("activities")}>Activities</button>
         <button className="underline min-h-11" aria-pressed={section === "discoveries"} onClick={() => setSection("discoveries")}>Discoveries</button>
       </nav>
-      {section === "chat" && <div id="conversation"><ChatPanel connectionId={id} active={Boolean(active)} /></div>}
+      <div id="conversation" hidden={section !== "chat"}><ChatPanel connectionId={id} active={Boolean(active)} /></div>
       {section === "activities" && (active ? <GameList connectionId={id} /> : <p>New activities are unavailable in this closed connection.</p>)}
       {section === "discoveries" && (active ? <GameDiscoveries connectionId={id} /> : <p>This connection is closed. Shared activity access is no longer available.</p>)}
       {active && <section className="border rounded-2xl p-5 space-y-4">

@@ -1,2 +1,2 @@
 import "server-only";
-export { getMessages, sendMessage, getNotifications, readNotification } from "./repository";
+export { getMessages, getMessagesAfter, sendMessage, getNotifications, readNotification } from "./repository";
