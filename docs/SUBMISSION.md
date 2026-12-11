@@ -8,7 +8,7 @@ The owner chose local handoff first. Current local gate evidence is
 |---|---|
 | Product | Common Ground — fictional, invite-gated evaluation; demo payment only |
 | Live HTTPS URL | Not deployed; local preview is `http://127.0.0.1:3000`, not a submission URL |
-| GitHub repository URL | Local Git repository only; no remote/push |
+| GitHub repository URL | https://github.com/abyazashiq/dating_app — remote/dry-run access verified; pushed revision unverified |
 | Deployed source revision | Not available |
 | Actual evaluator login results | Not observed; credentials unavailable to M12 |
 | Submission form | Not supplied; no form submitted |
@@ -60,8 +60,9 @@ architecture, assumptions, dependency reuse and AI-assisted development.
 
 ## Known blockers and honest limitations
 
-- Owner credentials and authorized host/repository access were not available to
-  M12; no deployment, DB seed or live test evidence exists from this module.
+- Host/repository/project access is now authorized (superseding M12's original
+  access blocker); runtime secrets, deployment, DB seed and live tests remain
+  separate gates. Track current work in `REMAINING_WORK.md`.
 - Actual assessment graph/evidence/aggregation adapters are now wired by default,
   persist via `commit_assessment`, and check real readiness. Remote seed has not
    run. The matching adapter consumes actual persisted states. Natural A/B fit/top-rank

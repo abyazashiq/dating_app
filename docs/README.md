@@ -14,6 +14,7 @@ These files elaborate implementation, not replacement requirements:
 | `LESSONS.md` | Mistakes, corrections, prevention; primary |
 | `WORK_LOG.md` | Recovery checkpoint, verified gates and next integration tasks; primary |
 | `FEATURE_CHECKLIST.md` | Master section 20 with evidence, never assumed passes; primary |
+| `REMAINING_WORK.md` | Current W01–W22 completion queue, dependencies and acceptance gates; primary |
 | `FEATURE_COVERAGE.md` | Registry-to-question coverage; assessment owner |
 | `DEPLOYMENT.md` | Actual setup and deployment evidence; deployment owner |
 | `SUBMISSION.md` | Verified URLs and private evaluator handoff instructions |
@@ -25,11 +26,12 @@ When code changes, update its module README and progress report in the same comm
 request contract changes instead of silently changing another module's interface.
 
 ## Current status
-Implementation is underway, not merely bootstrap. Identity, assessment/reflection,
-matching, demo checkout/credits, connections, games, chat, trust/research and PWA
-source are integrated. Module refinements and private media are being completed in
-isolated worktrees. See `WORK_LOG.md` for restart recovery and actual gate evidence.
+Integrated local source includes private media and the module refinements recorded
+in `VERIFICATION.md`. The current follow-up queue is `REMAINING_WORK.md`; isolated
+tracks are addressing typed assessment, consent/rights and pending-interest/chat
+gaps. Historical module reports are not the current global blocker list.
 
 Disposable local PostgreSQL migrations and selected transactions have passed.
 No hosted database provisioning, hosted seed, repository push or HTTPS deployment
-has been observed. Authorized external access remains required.
+has been observed. Vercel/Supabase authorization and GitHub dry-run access were
+observed; runtime configuration and actual hosted acceptance remain separate.

@@ -25,6 +25,13 @@ smoke checks. No hosted Supabase application is claimed.
 | 202612111206xx | Media: private bucket/streams |
 | 202612111207xx | Primary: audited demo plan version creation |
 | 202612111208xx | Media/privacy: durable upload intent and erasure barriers |
+| 202612111209xx | Reserved assessment follow-up (isolated implementation; not yet integrated) |
+| 202612111210xx | Reserved consent/rights follow-up (isolated implementation; not yet integrated) |
+| 202612111211xx | Reserved interest/chat follow-up (isolated implementation; not yet integrated) |
+| 202612111212xx | Reserved pair-relation follow-up (isolated implementation; not yet integrated) |
+| 202612111213xx | Primary: typed comparators `mutual-v3`, versioned cache/use-time guards |
+| 202612111214xx | Primary: own profile preview and opt-in whitelisted public story |
+| 202612111215xx | Primary: serialized evaluation allocation and bounded recipient exposure |
 
 Apply only in dependency order after review. UUID keys, explicit delete policies,
 timestamptz, indexes on ownership/FKs, idempotency uniqueness, no negative credits.
@@ -37,5 +44,7 @@ Actual block columns are `blocker_id`/`blocked_id`; assessment state is
 question versions are independently immutable. Credit reservation generations
 support release followed by explicit bilateral requalification without duplicate
 ledger events. Orders snapshot `active_days` as well as paise/credits/plan version.
-Matching cache/recommendation snapshots record `mutual-v2`; both current profile
-versions and model are checked. Official hosted DB type generation remains pending.
+Matching cache/recommendation snapshots now default to `mutual-v3`; both current
+profile versions and model are checked. Older `mutual-v2` decisions remain
+historical and cannot authorize new introductions. Official hosted DB type
+generation remains pending.

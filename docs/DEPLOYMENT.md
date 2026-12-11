@@ -4,17 +4,22 @@
 
 - Integrated source: `D:\Link_from_C\dating_app`, branch `master`; agent worktrees
   and actual handoffs are preserved.
-- Owner selected **local handoff first**. No `.env.local` or Git remote is configured.
+- Historical local handoff is followed by authorized Vercel login, project-scoped
+  Supabase access and GitHub dry-run push to `abyazashiq/dating_app`. Runtime
+  credentials/configuration remain a separate unverified step.
 - Local production preview: `http://127.0.0.1:3000` during this session; restart with
   `npm run build` / `npm run start` when needed. This is not a public deployment.
 - No remote migration, seed, Auth login, hosting deployment, GitHub push or
-  HTTPS journey was performed. No verified host/repository/application URL.
+  HTTPS journey was performed. Repository remote:
+  https://github.com/abyazashiq/dating_app; actual pushed revision remains unverified.
+  Vercel selected; plan suitability and application URL remain unverified.
 - Current local evidence/remaining scope: `VERIFICATION.md` and `FEATURE_CHECKLIST.md`.
   Historical module reports may mention blockers already fixed by integration.
 - Deployment revision, host, region, provider tier/terms check: **not available**.
 
 This is a runbook, not deployment evidence. The primary/owner must replace the
 unobserved entries with actual command, timestamp, revision and redacted result.
+Current implementation/deployment dependencies: `REMAINING_WORK.md` W17–W22.
 
 ## Owner-authorized launch procedure
 

@@ -168,6 +168,39 @@ async function main() {
     await db.query("select public.pay_demo_order($1,$2)", [replacement.id, crypto.randomUUID()]);
     assert.equal((await value<{ available: number }>("select public.membership_balance() as value")).available, 5);
     console.log("PASS: expired historical credits do not block replacement purchase; order delivery terms snapshotted");
+    await db.exec("reset role");
+    await db.query(`insert into public.feature_states(user_id,feature_id,state) values
+      ($1,'life.leisure.interest_set','{"value":["painting","hiking"],"visibility":"shareable","confirmed":true,"conflict":false}'),
+      ($1,'world.belief.self_declared_belief','{"value":"Private belief","visibility":"shareable","confirmed":true}'),
+      ($1,'life.routine.weekend_pattern','{"value":"Private weekend","visibility":"private","confirmed":true}')`, [users[6]]);
+    await actor(users[6]);
+    const preview = await value<{ profileVersion: number; sharedStory: unknown[]; availableStory: unknown[] }>("select public.get_own_profile_preview() as value");
+    assert.deepEqual(preview.sharedStory, [], "Sharing for matching alone is not publishing");
+    assert.deepEqual(preview.availableStory, [{ topic: "Interests", position: ["painting", "hiking"] }], "Restricted/private states never enter preview options");
+    const published = await value<{ profileVersion: number; sharedStory: unknown[] }>("select public.set_public_story(true,$1) as value", [preview.profileVersion]);
+    assert.equal(published.profileVersion, preview.profileVersion + 1);
+    assert.deepEqual(published.sharedStory, preview.availableStory);
+    await assert.rejects(() => db.query("select public.set_public_story(false,$1)", [preview.profileVersion]), /STALE_STATE/);
+    const hidden = await value<{ sharedStory: unknown[] }>("select public.set_public_story(false,$1) as value", [published.profileVersion]);
+    assert.deepEqual(hidden.sharedStory, []);
+    await actor(users[5]);
+    await assert.rejects(() => db.query("select public.internal_public_story($1,true)", [users[6]]), /permission denied/);
+    assert.equal(await value<string>("select public.matching_model_version() as value"), "mutual-v3");
+    console.log("PASS: private/allowed public preview, separate publish consent, stale-version denial and internal-helper isolation");
+    await db.exec("reset role");
+    await db.query("update public.matching_allocation_config set recipient_weekly_cap=5");
+    for (let i = 0; i < 5; i++) {
+      const batch = crypto.randomUUID();
+      await db.query("insert into public.recommendation_batches(id,user_id,profile_version) values($1,$2,1)", [batch, users[0]]);
+      await db.query(`insert into public.recommendations(batch_id,user_id,candidate_id,rank,profile_versions,scores)
+        values($1,$2,$3,1,'{"viewer":1,"candidate":1}','{"mutual":0.9,"coverage":1,"feasibility":1}')`, [batch, users[0], users[4]]);
+    }
+    await db.query("update public.matching_scores set rank_score=.999 where user_id=$1 and candidate_id=$2", [users[5], users[4]]);
+    await actor(users[5]);
+    const limited = await value<Array<{ display_name: string }>>("select public.refresh_discovery() as value");
+    assert.equal(limited.some(card => card.display_name === "Fictional 4"), false, "Recipient exposure cap applies even to strongest score");
+    await assert.rejects(() => db.query("update public.matching_allocation_config set recipient_weekly_cap=1000"), /permission denied/);
+    console.log("PASS: bounded recipient exposure and no browser allocation-config writes");
   } finally { await db.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

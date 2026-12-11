@@ -1,13 +1,14 @@
 import type { MatchingFeature } from "./types";
+import { overlaps, stringSet, timeRange } from "./comparators";
 
-export type FeasibilityResult = { score: number; eligible: boolean; pending: boolean; unresolved: string[] };
+export type FeasibilityResult = { score: number; eligible: boolean; pending: boolean; unresolved: string[]; arrangements?: string[] };
 const predictableWindows: Record<string, readonly string[]> = {
   "Weekday evenings": ["weekday-evening"],
   Weekends: ["weekend-day", "weekend-evening"],
 };
 
 /**
- * Version practical-v1: controlled factual bands, not a distance between category
+ * Version practical-v2: controlled factual bands and actual typed intervals, not a distance between category
  * IDs. Flexible/variable windows remain unknown; own willingness to change never
  * supplies consent to an invented shared calendar.
  */
@@ -18,11 +19,29 @@ export function practicalFeasibility(
   const bTime = b.find(f => f.id === "practical.time.meeting_availability");
   const wa = typeof aTime?.value === "string" ? predictableWindows[aTime.value] : undefined;
   const wb = typeof bTime?.value === "string" ? predictableWindows[bTime.value] : undefined;
+  const sa = stringSet(aTime?.value), sb = stringSet(bTime?.value);
   const city = cityA === cityB ? 1 : .7; // SQL already requires both explicitly accepted cities.
-  if (wa && wb && !wa.some(window => wb.includes(window))) {
+  const windowsA = sa ?? wa, windowsB = sb ?? wb;
+  if (windowsA && windowsB && !windowsA.some(window => windowsB.includes(window))) {
     return { score: 0, eligible: false, pending: true, unresolved: ["meeting_schedule"] };
   }
-  const schedule = wa && wb ? 1 : .5;
-  return { score: .6 * city + .4 * schedule, eligible: true, pending: false,
-    unresolved: wa && wb ? [] : ["meeting_schedule"] };
+  const unresolved = windowsA && windowsB ? [] : ["meeting_schedule"];
+  const arrangements: string[] = [];
+  if (cityA !== cityB) {
+    const distanceA = a.find(f => f.id === "geo.distance.distance_acceptance");
+    const distanceB = b.find(f => f.id === "geo.distance.distance_acceptance");
+    // Only actual explicit acceptance, not own relocation flexibility, permits distance.
+    const distanceChoices = new Set(["Yes", "Only temporarily with a reunion plan"]);
+    const permitsDistance = distanceA?.confirmed && distanceB?.confirmed &&
+      typeof distanceA.value === "string" && distanceChoices.has(distanceA.value) &&
+      typeof distanceB.value === "string" && distanceChoices.has(distanceB.value);
+    const reunionA = timeRange(a.find(f => f.id === "geo.distance.reunion_plan")?.value);
+    const reunionB = timeRange(b.find(f => f.id === "geo.distance.reunion_plan")?.value);
+    if (permitsDistance && reunionA && reunionB) {
+      if (!overlaps(reunionA, reunionB)) return { score: 0, eligible: false, pending: true, unresolved: ["reunion_window"] };
+      arrangements.push("temporary_distance_with_shared_reunion_window");
+    } else unresolved.push("distance_arrangement");
+  }
+  const schedule = windowsA && windowsB ? 1 : .5;
+  return { score: .6 * city + .4 * schedule, eligible: true, pending: false, unresolved, arrangements };
 }

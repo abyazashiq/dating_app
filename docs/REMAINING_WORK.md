@@ -1,0 +1,84 @@
+# Completion queue — master-traceable, evidence-based
+
+Authority: unchanged `../ReadMeSetupCodebase.md`. Updated 2026-12-11.
+This is the current queue; `progress/` preserves historical handoffs.
+`FEATURE_CHECKLIST.md` retains all 47 master acceptance IDs. A local pass is not a
+hosted pass. No task below is accepted merely because an agent is assigned.
+
+## Baseline and status
+
+Baseline `e9599e8`: integrated local implementation, 20 migrations; historical gates
+in `VERIFICATION.md`. Vercel authentication, project-scoped Supabase access and a
+GitHub dry-run push were observed. Application credentials/configuration, migrations,
+Auth seed, actual push and HTTPS walkthrough are separate, unverified gates.
+Repository: https://github.com/abyazashiq/dating_app (remote configured; pushed
+revision not verified). Supabase project: `zmiblgenvquuyvowkruc`.
+
+Statuses: **open**, **implementing**, **local evidence**, **hosted pending**,
+**owner/provider dependency**, **accepted**. Only observed results move a task.
+Do not derive a completion percentage from the checklist's local checkmarks.
+
+## Work packages
+
+| Task | Owner / status | Master / checklist | Scope and acceptance | Dependencies |
+|---|---|---|---|---|
+| W01 Documentation reconciliation | Primary / implementing | §§17,20; D01–D05 | One linked queue, truthful current status, preserved history and evidence for all 47 IDs | None |
+| W02 Typed contracts/versioning | Assessment + primary / implementing | §§3.4,6.2,7–8,15–16; A03,A07,A08 | Typed set/range/timeline/conditional and ranked responses; reject invalid values, preserve old immutable definitions | W01 |
+| W03 Typed elicitation | Assessment / implementing | §§4,6–7; A03–A07,P03 | Accessible actual set/range/date/ranking/spectrum controls; SQL save/edit/retry/resume, exact 240-key coverage | W02 |
+| W04 Adaptive selection/recaps | Assessment / implementing | §§5.2,7; A05,A06,A10 | Deterministic conflict followups, topic budget, microcopy and chapter recap; short real-content path | W02,W03 |
+| W05 Reflection/publishing | Inference + primary / open | §§4.2,6.2,8; A07–A10,T04 | Typed aggregation/correction, public-profile preview, explicit story sharing, changed-plan review; no private evidence | W02–W04 |
+| W06 Typed compatibility | Primary / implementing | §9.1; M01–M03 | Proper directional comparators and bounded mutually permitted practical arrangements; never override hard constraints | W02,W03 |
+| W07 Supply/invalidation | Primary / open | §§3.2,9,15; M01,M03–M06,B03 | Actual-content supply, recipient exposure, stale profile/capacity/payment rechecks; no free identities | W05,W06 |
+| W08 Pending interests | Connections / implementing | §§4.2,9.3,11; M06,C01,C02 | Private listing/withdrawal; race against mutual acceptance creates at most one valid connection/two reservations | W02 |
+| W09 Pair relation graph | Primary/games / open | §§8,12; G01–G05 | Shareable common ground/complementarity/manageable difference with bilateral permission, safe invariant fallback | W05,W06 |
+| W10 Chat/notifications | Chat / implementing | §§4.2,11,13; H01,H02 | Optimistic/retry bubbles, UUID dedup, bounded reconnect catch-up, safe notifications and cross-connection isolation | Stable connection contracts |
+| W11 Consent authority | Identity/trust/research / implementing | §§5,7,14; T03,T04,R01 | Profile/settings use one authoritative research consent/history; per-pack withdrawal honest and effective | W02 |
+| W12 Restricted-account rights | Trust/core / implementing | §§5,14–16; T03–T05 | Suspended own export/withdraw/delete/status through narrow guard and SQL; dating and deleted-JWT access remain denied | W11 |
+| W13 Operations/recovery | Trust/primary / open | §§10,14–15,18; B04,C02,T04,T05 | Bounded deletion retries/retention procedure; operator recovery never expires uncertain upload barriers blindly | W12,W17 |
+| W14 Public seams/DB types | Primary / open | §§3,15–17; D01,T05 | Public imports, server/client split, actual generated DB types integrated; no unused generated artifact | W02,W18 |
+| W15 Authenticated UX | Domain/UI/primary / open | §§4–8,18.1; P02–P04 | Mobile/desktop/dark/keyboard/focus/permission/offline states; measured usability separate from targets | Domain implementations,W19 |
+| W16 Provenance/notices | Primary / open | §§0.1,2,18; D01 | Investigate copied revisions and 14 installed notice gaps; record real disposition, preserve attribution | Final source/lock |
+| W17 Owner/provider setup | Primary + owner / dependency | §§14,18; T02,D02–D05 | Authorized project/team, Vercel plan suitability, support contact, secure runtime secrets and precise Auth redirects | None |
+| W18 Hosted schema/types | Primary / open | §§15,18; T05,D02 | Reinspect remote state/issues, additive reviewed migration workflow, private Storage, official types; no reset | Local gates,W17 |
+| W19 Actual evaluator seed | Primary / open | §18; D02,M04,M06,R01 | Actual fictional Auth logins, private journal, >=25 paid profiles, unconnected A/B, free/no-supply/staff, isolated research | W18 |
+| W20 Provider journeys/races | Primary / open | §18.1; D03 and operational IDs | Two browsers + outsider, actual supply/pay/match/reveal/chat/qualification/export/delete/media/direct REST; inspect ledger results | W19 |
+| W21 Push/deployment | Primary / open | §§17–18; D01–D04 | Final install/content/lint/type/build/security gates, reviewed commit/push, real authorized HTTPS deployment | W14–W20 |
+| W22 Hosted acceptance/handoff | Primary / open | §§4.3,18.1,20–22; D03–D05 | Repeat critical journeys, actual PWA/no-private-cache checks, verified revision/URLs and private credentials | W21 |
+
+## Provider-backed acceptance matrix
+
+- Invite/adult/consent, login/logout/session; confirmation/recovery only if observed.
+- Fresh profile → assessment → edit/resume → reflection/correction/preview → supply →
+  demo receipt → discovery; no-supply waitlist and checkout denial.
+- Independent A/B interest, withdraw/race, mutual connection; exactly two reservations.
+- All six mechanics available; independent answers, no REST pre-reveal leak, mutual
+  reveal, optional WHY, deeper permissions, skip/pause/advance and device resume.
+- Chat history/pending/retry/dedup/catch-up, notifications/mute/read and stale links.
+- Participation plus bilateral qualification, exactly-once consume, close/block/
+  expiry/restoration/focus and chat with exhausted credits.
+- Real concurrent pay/interest/capacity requests; verify stored state, not just HTTP.
+- Free/outsider/cross-cohort/staff direct REST/RPC denial; no ledger/role writes.
+- Reports/audited moderation, research consent consistency/suppression, actual metrics.
+- Disposable export/deletion with real Storage/Auth, suspended rights, safe retries,
+  upload-intent failure barriers and stale-session denial.
+- Actual HTTPS install/SW/offline, no private caches, mobile/desktop/keyboard/logout.
+
+## Documentation and mistake-prevention rule
+
+Each implementation commit updates its domain README and owner progress report.
+Primary integrates shared contracts/schema/checklist/verification/lessons. Record
+cause → impact → fix → regression/prevention for demonstrated mistakes, not invented
+incidents. Keep old command evidence dated; label superseded blockers explicitly.
+Never update the master to conceal an implementation gap.
+
+Current known documentation errors: old no-remote/access statements, chat README's
+missing-media claim, and old pre-integration lint/build/adapter failures. They are
+historical, not reasons to redo completed work. Actual runtime/deployment remains
+unverified until W18–W22.
+
+## Exclusions
+
+OAuth, push, presence/read receipts, chat attachments, >24 scenes, >243 questions,
+runtime AI, a separate staging/test program, real payment/ID verification and
+commercial research are not required fixes. Reliable polling is valid P0.
+Do not replace missing mandatory functionality with a P2 roadmap.

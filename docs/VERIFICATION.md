@@ -1,5 +1,25 @@
 # Observed verification — local handoff
 
+## Completion-wave checkpoint — 2026-12-11
+
+Primary changes (before isolated domain follow-ups are integrated):
+
+| Gate | Observed result |
+|---|---|
+| `npm run validate:docs` | Passed: 47 master IDs, 22 queue rows, local links and handoffs |
+| `npm run smoke:scoring` | Passed boundaries and typed sets/ranges/calendar intervals/unknown conditions |
+| `npm run smoke:content-flow` / `npm run check:seed` | Passed actual-content path and 26 offline fixture plans |
+| `npm run validate:content` | Passed 240 keys / 243 questions / six mechanics / 24 scenes |
+| `npm run smoke:db` | Passed 23 migrations, preview/publish/stale-version/helper denial and exposure cap |
+| `npm run lint` | Passed after validator's reserved `module` variable was renamed |
+| `npm run build` | Webpack production build passed including profile preview |
+
+An initial exposure fixture omitted required `scores`; test setup was corrected
+to the actual schema and the complete database smoke rerun passed. No provider
+result is implied. Rerun all gates after domain-agent integration.
+
+The original report below preserves historical local-handoff evidence/limitations.
+
 **Date:** 2026-12-11. **Scope:** integrated local source, not a live submission.
 The owner selected local handoff first. `FEATURE_CHECKLIST.md` preserves incomplete
 P0 items. Module progress reports are historical handoffs, not current global gates.

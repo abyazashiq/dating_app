@@ -3,6 +3,28 @@
 Log actual mistakes here with date, impact, correction, and prevention. This is not
 a list of hypothetical incidents, and must not contain credentials or private data.
 
+## 2026-12-11 — Documentation drift after integration and authorization
+- Cause: historical module handoffs and local-handoff status were copied into
+  current summaries without dated supersession.
+- Impact: docs incorrectly said no Git remote/access and no media implementation.
+- Correction: one linked `REMAINING_WORK.md` queue and current access statements;
+  keep older handoff evidence, explicitly marked historical.
+- Prevention: each change updates domain README/progress; primary reconciles
+  checklist/verification/current status at integration. Authorization is distinct
+  from runtime configuration and actual hosted acceptance.
+- Regression: `npm run validate:docs` checks all 47 master checklist IDs, all
+  W01–W22 queue rows, local Markdown links and module packet/handoff presence.
+
+## 2026-12-11 — Typed comparator changes must invalidate cached decisions
+- Cause: the previous comparator only handled scalar ranges and declared every
+  conditional unresolved; empty actual sets could vacuously satisfy set acceptance.
+- Impact: richer typed inputs could be incorrectly accepted or silently unusable.
+- Correction: validate nonempty sets/finite intervals/calendar dates, distinguish
+  containment from requested overlap, keep unknown conditions pending, and advance
+  both TS model and SQL use-time guards to `mutual-v3`.
+- Prevention: targeted empty/invalid/overlap/hard-boundary assertions plus full
+  migration smoke. Never change comparator semantics without model invalidation.
+
 ## 2026-12-11 — Starter configuration mismatch
 - Cause: official example retained the legacy ESLint FlatCompat config, a mismatched
   Next ESLint version, and experimental Cache Components despite the stable brief.

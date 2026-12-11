@@ -2,7 +2,8 @@
 
 Authority: master §20. An unchecked item may have implementation in progress;
 it is not accepted until the corresponding functional checks are observed.
-Module handoffs: `progress/Mxx.md`. Deployment/remote checks remain blocked on access.
+Module handoffs: `progress/Mxx.md`. Current queue: `REMAINING_WORK.md`.
+Provider access is authorized; runtime configuration and hosted gates remain pending.
 The owner selected **local handoff first**. Checked items below have local source/
 PostgreSQL/browser evidence, not a claim of hosted acceptance. Unchecked items name
 actual remaining scope or external verification; not all P0 requirements are complete.
@@ -25,6 +26,10 @@ actual remaining scope or external verification; not all P0 requirements are com
 - [x] A08 Evidence aggregation handles unknown/conflict/typed categories and user correction precedence; no forced label or sensitive proxy inference.
 - [x] A09 User-facing private neutral reflection with own evidence, confirm/correct/remove and optional clarification, editable sharing controls.
 - [x] A10 Optional chapters recommended based on information gaps; more responses improve evidence, not guaranteed scores; first useful reflection in short onboarding.
+
+Acceptance follow-up: local checkmarks above do not accept missing typed formats,
+conflict-targeted selection/chapter recaps or public-story preview. W02–W05 track
+those master requirements; hosted save/resume remains unverified.
 
 ## Matching and monetization
 - [x] M01 Hard reciprocal eligibility, explicit boundaries, block/suspension/cohort and activity/capacity enforcement.
@@ -54,6 +59,9 @@ actual remaining scope or external verification; not all P0 requirements are com
 - [x] T01 Real block/report and moderation queue with authorized, audited actions; block stops discovery/send/game immediately.
 - [x] T02 Adult attestation and clear verification limits, safe meeting guidance, support, evaluation isolation and no real payment.
 - [x] T03 Required/versioned consent, optional sensitive packs, separate opt-in research, withdraw without service penalty.
+
+Consent follow-up W11/W12: reconcile profile/settings research authorities and allow
+restricted members their own privacy rights without restoring dating access.
 - [ ] T04 User correction/export/deletion actual workflows, retention and minimal audit; no private chat research export.
 - [ ] T05 RLS and server authorization, secrets server-only, request validation, rate limits, safe storage, no cross-account/cohort leaks.
 - [x] R01 Safe aggregate-only synthetic research dashboard, minimum group/complement, suppression, no raw data export or recruiter sharing.
@@ -94,4 +102,4 @@ observed local gates; no row asserts a successful hosted journey.
 | R01,R02 | M10 research/metrics, product rationale | Isolated authored 120-record cohort, group/complement ≥30, suppression, actual local metrics/unknown exits verified |
 | D01 | M00–M12 packets/reports, notices | Actual subagent commits integrated; copied-source upstream revision and 14 installed root-notice gaps explicitly recorded |
 | D02 | M12 seed/migrations/private journal | 26 offline actual-content plans, minimum 222 responses/eight domains, idempotent guards pass; hosted seed/evaluator passwords not created |
-| D03,D04,D05 | M12 deployment/submission | Local install/build/smokes observed; no hosted access, Git remote/push, HTTPS URL, live credentials or production walkthrough |
+| D03,D04,D05 | M12 deployment/submission | Local install/build/smokes observed; provider auth and GitHub remote/dry-run verified later; no actual push, HTTPS URL, live credentials or production walkthrough |

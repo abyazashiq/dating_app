@@ -1,5 +1,12 @@
 # Decisions
 
+## D009 — Completion wave and access supersession (2026-12-11)
+The owner authorized implementation after the completion audit. D003/D007 record
+the original unavailable-access/local-handoff decision, not current account access.
+Vercel and Supabase authentication and GitHub dry-run access are observed. This
+does not establish runtime setup, migrations, seed, push or hosted acceptance.
+Use `REMAINING_WORK.md` for current work; keep historical command evidence intact.
+
 ## D001 — Preserve supplied master (2026-12-11)
 Keep `ReadMeSetupCodebase.md` as authority rather than duplicate/rename its contents.
 Linked work packets and evidence documents prevent diverging copies.

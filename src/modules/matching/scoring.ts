@@ -1,5 +1,6 @@
 import type { MatchingFeature, MatchResult } from "./types";
-import type { FeatureDefinition, FeatureState } from "@/src/modules/assessment/types";
+import type { FeatureDefinition, FeatureState } from "@/src/modules/assessment";
+import { accepts } from "./comparators";
 
 /** Pure adapter shared by live computation and offline fixture validation. */
 export function toMatchingFeatures(states: FeatureState[], definitions: readonly FeatureDefinition[]): MatchingFeature[] {
@@ -18,26 +19,18 @@ export function toMatchingFeatures(states: FeatureState[], definitions: readonly
 }
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
-export const scoringModel = { version: "mutual-v2", coreDomainTarget: 5, comparableFeaturesPerDomain: 2 } as const;
+export const scoringModel = { version: "mutual-v3", coreDomainTarget: 5, comparableFeaturesPerDomain: 2 } as const;
 function compare(own: MatchingFeature, other: MatchingFeature): { fit: number; known: boolean; hard: boolean } {
   if (own.value == null || other.value == null) return { fit: 0, known: false, hard: false };
-  const acceptance = own.acceptablePartner;
-  let accepted: boolean | undefined;
-  if (acceptance?.type === "any") accepted = true;
-  if (acceptance?.type === "set") {
-    accepted = Array.isArray(other.value)
-      ? other.value.every(x => typeof x === "string" && acceptance.values.includes(x))
-      : typeof other.value === "string" && acceptance.values.includes(other.value);
-  }
-  if (acceptance?.type === "range" && typeof other.value === "number") {
-    accepted = other.value >= acceptance.min && other.value <= acceptance.max;
-  }
-  // Conditions require a separate allowlisted feasibility evaluator, never eval().
-  if (acceptance?.type === "conditional") return { fit: 0, known: false, hard: false };
+  const accepted = accepts(own.acceptablePartner, other.value);
+  // Invalid/unknown declared conditions cannot silently fall back to similarity.
+  if (own.acceptablePartner && accepted === undefined) return { fit: 0, known: false, hard: false };
   if (accepted !== undefined) return { fit: accepted ? 1 : 0, known: true, hard: !accepted && own.confirmed && own.nonNegotiable };
   if (own.nonNegotiable && own.confirmed) return { fit: 0, known: false, hard: false };
   if (own.sensitivity !== "ordinary") return { fit: 0, known: false, hard: false };
-  if (own.kind === "ordinal" && typeof own.value === "number" && typeof other.value === "number") {
+  if (own.kind === "ordinal" && typeof own.value === "number" && typeof other.value === "number" &&
+      Number.isFinite(own.value) && Number.isFinite(other.value) &&
+      own.value >= 0 && own.value <= 1 && other.value >= 0 && other.value <= 1) {
     return { fit: 1 - clamp(Math.abs(own.value - other.value)), known: true, hard: false };
   }
   if (own.kind === "boolean" || own.kind === "category") {

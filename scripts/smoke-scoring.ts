@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { scoreProfiles } from "../src/modules/matching/scoring";
 import type { MatchingFeature } from "../src/modules/matching/types";
 import { practicalFeasibility } from "../src/modules/matching/feasibility";
+import { accepts, timeRange } from "../src/modules/matching/comparators";
 
 const feature = (patch: Partial<MatchingFeature> = {}): MatchingFeature => ({
   id: "life.routine.planning_style", domain: "life", dimension: "routine",
@@ -36,3 +37,28 @@ assert.equal(scoreProfiles(
   [feature({ value: .9, acceptablePartner: { type: "any" } })],
 ).directionalA, 1, "Explicit zero importance is indifference, not an unknown or a penalty");
 console.log("PASS: mutual fit, private reason suppression, hard boundaries, unknowns, restricted exclusions, complementary interests");
+assert.equal(accepts({ type: "set", values: ["painting"] }, []), undefined, "Empty sets are unknown, not vacuous permission");
+assert.equal(accepts({ type: "range", min: 2, max: 5 }, { min: 3, max: 4 }), true);
+assert.equal(accepts({ type: "range", min: 2, max: 5 }, { min: 3, max: 7 }), false, "A partial overlap is not permission for a whole range");
+assert.equal(accepts({ type: "conditional", ruleId: "set_overlap", args: { values: ["hiking"] } }, ["painting", "hiking"]), true);
+assert.equal(accepts({ type: "conditional", ruleId: "range_overlap", args: { min: 2, max: 5 } }, { min: 5, max: 6 }), true);
+const window = { earliest: "2027-01-01", latest: "2027-06-30" };
+assert.equal(accepts({ type: "conditional", ruleId: "timeline_overlap", args: window },
+  { earliest: "2027-03-01", latest: "2027-09-30" }), true);
+assert.equal(accepts({ type: "conditional", ruleId: "timeline_overlap", args: window },
+  { earliest: "2028-01-01", latest: "2028-09-30" }), false);
+assert.equal(timeRange({ earliest: "2027-02-30", latest: "2027-06-30" }), null);
+assert.equal(timeRange({ earliest: "2027-01-01" }), null, "Open-ended dates need clarification");
+assert.equal(accepts({ type: "conditional", ruleId: "arbitrary_sql", args: {} }, window), undefined);
+assert.equal(scoreProfiles([feature({ kind: "timeline", value: window, nonNegotiable: true,
+  acceptablePartner: { type: "conditional", ruleId: "timeline_overlap", args: window } })],
+  [feature({ kind: "timeline", value: { earliest: "2028-01-01", latest: "2028-02-01" } })]).eligible, false);
+assert.equal(scoreProfiles([feature({ nonNegotiable: true, acceptablePartner: {
+  type: "conditional", ruleId: "unknown", args: {},
+} })], [feature()]).pending, true, "Unsupported hard condition remains pending");
+const availability = (values: string[]) => feature({ id: "practical.time.meeting_availability", kind: "set", value: values });
+assert.equal(practicalFeasibility([availability(["weekend-day"])],
+  [availability(["weekday-evening"])], "bengaluru", "bengaluru").pending, true);
+assert.equal(practicalFeasibility([availability(["weekend-day"])],
+  [availability(["weekend-day"])], "bengaluru", "bengaluru").eligible, true);
+console.log("PASS: typed ranges/sets/timelines, allowlisted conditions, invalid dates and practical overlap");

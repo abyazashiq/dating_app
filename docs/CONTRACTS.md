@@ -61,3 +61,24 @@ actual export signatures in progress reports for primary integration.
 - Account activity is explicitly marked by `POST /me/activity`, never a GET effect.
 - Versioned demo plan configuration is admin-only `POST /admin/plans`; previously
   purchased price/credit/delivery snapshots remain unchanged.
+
+## Completion-wave matching contract
+
+- `mutual-v3` adds directed typed set/range/interval acceptance. A numeric range
+  means the whole actual interval must fit; overlap must be explicitly requested.
+- Conditional rule IDs are allowlisted: `set_overlap` (`values`),
+  `range_overlap` (`min`,`max`), `timeline_overlap` (`earliest`,`latest`, ISO dates).
+  Unknown/invalid conditions remain unresolved, never implicit acceptance.
+- Empty sets, invalid/reversed dates and open-ended date bounds cannot establish
+  known overlap. Different leisure interests remain unknown, not incompatibility.
+- `matching_model_version()` is SQL's current model authority; default score/
+  recommendation versions and all use-time guards change together in migration
+  121300. Old v2 records cannot authorize new introductions.
+- `GET /profile-preview` returns the owner's allowed core profile and both current/
+  available story statements. `POST` accepts `{published,version}`, locks the
+  account, rejects stale edits and advances profile version. Publishing is off by
+  default; confirmed/shareable positions alone do not publish. Six fixed ordinary
+  topics are allowed. Discovery exposes them only through authorized paid cards.
+- Allocation caps recipients at 20 recommendations in seven days by default.
+  A private evaluation config row serializes new batches. Fair exposure is only a
+  tie-break after fit; stored ranks use the same ordering as selection.

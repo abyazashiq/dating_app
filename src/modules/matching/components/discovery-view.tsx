@@ -39,6 +39,7 @@ export function DiscoveryView({ selectedId }: { selectedId?: string }) {
         : <div aria-hidden className="text-5xl">◒</div>}
       <p className="text-sm">Fictional evaluation profile</p>
       <h2 className="text-2xl">{card.display_name}, {card.age}</h2><p>{card.city}</p><p>{card.bio}</p>
+      {card.sharedStory?.map(item => <p key={item.topic}><strong>{item.topic}: </strong>{Array.isArray(item.position) ? item.position.join(", ") : item.position}</p>)}
       <h3>{card.label}</h3><ul>{card.explanation.map((reason, i) => <li key={i}>{reason}</li>)}</ul>
       <p>Still learning: a conversation can add context that a profile cannot.</p>
       {!selectedId && <Link className="underline" href={`/discover/${card.id}`}>Read their story</Link>}

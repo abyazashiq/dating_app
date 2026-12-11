@@ -15,7 +15,10 @@ Supabase credentials are not configured: real signup/login, hosted persisted
 journeys, hosted seed and Storage remain unverified. The local app deliberately
 shows setup/unavailable states rather than fake accounts or localStorage data.
 No GitHub push, public HTTPS URL or live evaluation account credentials exist yet.
-The owner selected local handoff first. See [verification](docs/VERIFICATION.md),
+The original local handoff is followed by Vercel/Supabase authorization and a
+GitHub dry-run access check; runtime/hosted setup is still pending.
+See the [completion queue](docs/REMAINING_WORK.md),
+[verification](docs/VERIFICATION.md),
 [checklist](docs/FEATURE_CHECKLIST.md), [deployment](docs/DEPLOYMENT.md), and
 [submission](docs/SUBMISSION.md).
 
