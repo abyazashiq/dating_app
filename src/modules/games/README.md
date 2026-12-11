@@ -48,16 +48,22 @@ Both participants must independently grant `publicTopicsConsent` for this activi
 corrected, `visibility: shareable`, nonconflicting and not suppressed. The adapter reads
 only `feature_states`, never raw responses, notes, evidence or private acceptance rules.
 
-| Allowlisted categorical position | Bounded relation / neutral topic |
+| Allowlisted position | Bounded relation / neutral topic |
 |---|---|
-| `life.leisure.interest_set` | Equal: common ground; different reviewed leisure areas: complementary interests / creative exchange |
+| `life.leisure.interest_set` | Overlapping reviewed leisure sets: common ground; disjoint nonempty reviewed sets: complementary interests / creative exchange |
 | `life.routine.planning_style` | Equal: common ground; only “Plan in advance” vs “Have one anchor and leave room”: manageable difference / fictional flexible planning |
-| `practical.time.meeting_availability` | Equal, fixed reviewed band: practical / shared time; variable or different bands: unknown |
+| `practical.time.meeting_availability` | Overlapping reviewed meeting-window sets: practical / shared time; variable or disjoint windows: unknown |
 
 “Manageable difference” is only a candidate fictional planning experiment, **not**
 inferred acceptance, flexibility, compatibility, motivation or advice to compromise.
-All other differences are unknown. Unsupported/new typed value shapes fail closed to
-generic scenes; the legacy categorical options remain supported. No registry-wide
+All other differences are unknown. Leisure and meeting availability accept nonempty
+`string[]` sets containing only their existing reviewed labels (at most four/three,
+respectively). Empty, duplicate, nested, mixed-type and unknown-label arrays fail closed
+in full; no partial filtering, arbitrary text, object wrapper or option-index decoding.
+Array order has no meaning. Legacy categorical strings interoperate as singleton sets.
+Planning style remains a single reviewed label; arrays are not accepted for it.
+These vocabularies were checked read-only against the proposed typed assessment track.
+Other unsupported/new typed value shapes fail closed to generic scenes. No registry-wide
 dynamic feature discovery: extending this list requires another explicit safety review.
 The pure public interface is `safePairRelations` / `PairRelation` from
 `@/src/modules/games` (server barrel), or `@/src/modules/games/relations` for pure tests.
@@ -87,6 +93,16 @@ Unsafe action attempts can only close/suppress, never submit/reveal/advance; the
 account → connection → game locking, version/key validation and fixed rate limits.
 Position withdrawal does not mutate assessment, connections or credits.
 
+### Graph cleanup and export
+
+`game_relation_authorizations.session_id` references `game_sessions(id) ON DELETE
+CASCADE`. The existing privacy purge deletes all subject/pair game sessions, so their
+authorization rows follow automatically; an isolated SQL test verifies this session
+cascade. No new purge function is needed. Provenance contains only allowlisted
+rule/topic/kind IDs, not selected labels, array members, evidence or private notes.
+It is internal graph metadata, not a new private-response export scope; the existing
+privacy export is unchanged and no new data-export endpoint is required.
+
 The activity UI also offers **Withdraw topic permission and end activity**; this
 independent, versioned/idempotent action revokes the caller's per-game opt-in, closes
 the activity and suppresses personalized snapshots for both participants. Ending via
@@ -94,6 +110,39 @@ the ordinary close button stops gameplay without revoking previously shared choi
 Already delivered content cannot be recalled from another person's memory/browser.
 Server reauthorization applies immediately on subsequent reads; polling/manual refresh
 updates open views. A read whose database snapshot predates withdrawal is not recalled.
+
+### Client authorization-order fence
+
+`get_game` and `list_games` now include `authorization_revision` with three monotone
+axes: `profile_low`, `profile_high` (canonical pair account profile versions), and
+`permission` (the game's session version, incremented on join/permission withdrawal).
+These are revision counters only, not assessment values. Gameplay `state_version`
+alone cannot detect assessment sharing changes; it can remain equal across withdrawal.
+
+The activity, invitation list and Discoveries clients use the same browser-safe
+`client-snapshot.ts` fence. No response may regress any authorization axis or gameplay
+version. Request generations reject superseded equal-revision responses; cleanup
+invalidates requests, polling awaits each fetch, and polling cannot supersede an
+in-flight mutation/recovery. Importantly, strictly newer authorization knowledge wins
+even from an older-issued request: request issuance order need not match database
+snapshot order. A late prerevocation response therefore cannot restore a sanitized
+snapshot, even when both have the same gameplay version. List/history reconciliation
+applies the fence per game and keeps authorization high-water marks even when a game
+leaves the rendered list or an initial request is superseded, so those cases cannot
+reintroduce stale revealed-history payloads.
+Delayed-response tests cover both issuance/snapshot orderings, and SQL smoke feeds
+real before/after-withdrawal projections through this same client fence.
+
+### Primary migration integration
+
+The follow-up updates only the allocated `20261211121200_pair_relations.sql`, not
+earlier migrations. Primary already integrated the initial commit; integrate this
+follow-up's final definitions before a fresh migration application. If the initial
+121200 has already been applied to a database, primary must create a forward migration
+for the new position-normalization helper and authorization-vector helper plus
+`CREATE OR REPLACE` of `internal_game_pair_relations`, `get_game`, and `list_games`.
+Do **not** replay the whole 121200 file or reclone its original RPC implementations.
+Apply the vector-producing SQL before deploying the new client.
 
 ## Storage/security
 
@@ -146,6 +195,7 @@ Existing notification UI already routes connection IDs through the authorized sh
 ```powershell
 npx tsx src/content/games/validate.ts
 npx tsx src/modules/games/relations.test.ts
+npx tsx src/modules/games/client-snapshot.test.ts
 npm run typecheck
 npx eslint src/modules/games src/content/games "app/api/v1/games" "app/api/v1/connections/[id]/activities" "app/(member)/connections/[id]/activities"
 npm run build

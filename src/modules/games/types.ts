@@ -1,9 +1,11 @@
 import type { Mechanic } from "@/src/content/games";
+import type { AuthorizationRevision } from "./client-snapshot";
 export type GameSummary = {
   id: string; connection_id: string; mechanic: Mechanic;
   stage: "invited" | "active" | "completed" | "declined" | "closed";
   state_version: number; current_round: number; created_by: string;
   personalization_source: "generic_pair_seed" | "mutually_shared_positions";
+  authorization_revision: AuthorizationRevision;
 };
 export type GameRound = {
   id: string; ordinal: number; state: "open" | "revealed" | "skipped" | "closed";

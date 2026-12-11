@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { mechanics } from "@/src/content/games";
 import type { GameSnapshot, GameSummary, GameRound } from "../types";
+import { acceptGameResponse, reconcileGameResponses, rememberGameResponses } from "../client-snapshot";
 import styles from "./games.module.css";
 
 async function api<T>(path: string, body?: object): Promise<T> {
@@ -22,18 +23,38 @@ export function GameList({ connectionId }: { connectionId: string }) {
   const [deeper, setDeeper] = useState(false);
   const [publicTopics, setPublicTopics] = useState(false);
   const invitationLock = useRef(false);
+  const requestGeneration = useRef(0);
+  const knownGames = useRef(new Map<string, GameSummary>());
+  const activeConnectionId = useRef<string | null>(null);
+  const invalidateRequests = useCallback(() => { requestGeneration.current++; activeConnectionId.current = null; }, []);
   const refresh = useCallback(async () => {
-    try { setGames(await api<GameSummary[]>(`/connections/${connectionId}/activities`)); setError(""); }
-    catch (e) { setError((e as Error).message); }
+    if (activeConnectionId.current !== connectionId) return;
+    const generation = ++requestGeneration.current;
+    try {
+      const result = await api<GameSummary[]>(`/connections/${connectionId}/activities`);
+      if (activeConnectionId.current !== connectionId) return;
+      const latest = requestGeneration.current;
+      const remembered = rememberGameResponses(knownGames.current, result, generation, latest);
+      setGames(old => reconcileGameResponses(old, remembered, generation, latest));
+      if (generation === latest) setError("");
+    }
+    catch (e) { if (generation === requestGeneration.current) setError((e as Error).message); }
   }, [connectionId]);
   useEffect(() => {
+    activeConnectionId.current = connectionId;
     let cancelled = false;
+    const generation = ++requestGeneration.current;
     void api<GameSummary[]>(`/connections/${connectionId}/activities`).then(
-      result => { if (!cancelled) { setGames(result); setError(""); } },
-      e => { if (!cancelled) setError((e as Error).message); },
+      result => { if (!cancelled) {
+        const latest = requestGeneration.current;
+        const remembered = rememberGameResponses(knownGames.current, result, generation, latest);
+        setGames(old => reconcileGameResponses(old, remembered, generation, latest));
+        if (generation === latest) setError("");
+      } },
+      e => { if (!cancelled && generation === requestGeneration.current) setError((e as Error).message); },
     );
-    return () => { cancelled = true; };
-  }, [connectionId]);
+    return () => { cancelled = true; invalidateRequests(); };
+  }, [connectionId, invalidateRequests]);
   async function invite(mechanic: string) {
     if (invitationLock.current) return;
     invitationLock.current = true;
@@ -83,19 +104,39 @@ export function GameDiscoveries({ connectionId }: { connectionId: string }) {
   const [games, setGames] = useState<GameSnapshot[]>([]);
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const requestGeneration = useRef(0);
+  const knownGames = useRef(new Map<string, GameSnapshot>());
+  const activeConnectionId = useRef<string | null>(null);
+  const invalidateRequests = useCallback(() => { requestGeneration.current++; activeConnectionId.current = null; }, []);
   const load = useCallback(async () => {
     const summaries = await api<GameSummary[]>(`/connections/${connectionId}/activities`);
     return Promise.all(summaries.slice(0, 20).map(g => api<GameSnapshot>(`/games/${g.id}`)));
   }, [connectionId]);
   useEffect(() => {
+    activeConnectionId.current = connectionId;
     let cancelled = false;
-    void load().then(result => { if (!cancelled) { setGames(result); setLoaded(true); } },
-      e => { if (!cancelled) setError((e as Error).message); });
-    return () => { cancelled = true; };
-  }, [load]);
+    const generation = ++requestGeneration.current;
+    void load().then(result => { if (!cancelled) {
+      const latest = requestGeneration.current;
+      const remembered = rememberGameResponses(knownGames.current, result, generation, latest);
+      setGames(old => reconcileGameResponses(old, remembered, generation, latest));
+      if (generation === latest) setLoaded(true);
+    } },
+      e => { if (!cancelled && generation === requestGeneration.current) setError((e as Error).message); });
+    return () => { cancelled = true; invalidateRequests(); };
+  }, [load, invalidateRequests, connectionId]);
   async function refresh() {
-    try { setGames(await load()); setError(""); setLoaded(true); }
-    catch (e) { setError((e as Error).message); }
+    if (activeConnectionId.current !== connectionId) return;
+    const generation = ++requestGeneration.current;
+    try {
+      const result = await load();
+      if (activeConnectionId.current !== connectionId) return;
+      const latest = requestGeneration.current;
+      const remembered = rememberGameResponses(knownGames.current, result, generation, latest);
+      setGames(old => reconcileGameResponses(old, remembered, generation, latest));
+      if (generation === latest) { setError(""); setLoaded(true); }
+    }
+    catch (e) { if (generation === requestGeneration.current) setError((e as Error).message); }
   }
   const revealed = games.flatMap(g => g.rounds.filter(r => r.state === "revealed").map(round => ({ game: g, round })));
   return <section className={styles.space}><p className={styles.eyebrow}>Shared, not inferred</p><h1>Your discoveries</h1>
@@ -118,18 +159,32 @@ export function GameView({ gameId }: { gameId: string }) {
   const [alternative, setAlternative] = useState("");
   const currentId = useRef("");
   const requestLock = useRef(false);
-  const apply = useCallback((snapshot: GameSnapshot) => {
+  const requestGeneration = useRef(0);
+  const activeGameId = useRef<string | null>(null);
+  const invalidateRequests = useCallback(() => { requestGeneration.current++; activeGameId.current = null; }, []);
+  const acceptedSnapshots = useRef(new Map<string, GameSnapshot>());
+  const apply = useCallback((snapshot: GameSnapshot, generation: number) => {
+    if (snapshot.id !== gameId || snapshot.id !== activeGameId.current ||
+      !acceptGameResponse(acceptedSnapshots.current.get(snapshot.id), snapshot, generation, requestGeneration.current)) return;
+    acceptedSnapshots.current.set(snapshot.id, snapshot);
     const id = snapshot.rounds.find(r => r.ordinal === snapshot.current_round)?.id ?? "";
     if (id !== currentId.current) {
       currentId.current = id; setChoice(null); setPrediction(""); setBody(""); setAlternative("");
     }
-    setGame(old => !old || snapshot.state_version >= old.state_version ? snapshot : old);
-  }, []);
+    setGame(snapshot);
+  }, [gameId]);
   const refresh = useCallback(async () => {
-    try { apply(await api<GameSnapshot>(`/games/${gameId}`)); setError(""); }
-    catch (e) { setError((e as Error).message); throw e; }
+    // Polls cannot supersede an in-flight mutation or its recovery fetch.
+    if (requestLock.current) return;
+    const generation = ++requestGeneration.current;
+    try {
+      apply(await api<GameSnapshot>(`/games/${gameId}`), generation);
+      if (generation === requestGeneration.current) setError("");
+    }
+    catch (e) { if (generation === requestGeneration.current) setError((e as Error).message); throw e; }
   }, [gameId, apply]);
   useEffect(() => {
+    activeGameId.current = gameId;
     let stopped = false, attempts = 0, failures = 0;
     let timer: ReturnType<typeof setTimeout>;
     async function poll() {
@@ -141,18 +196,23 @@ export function GameView({ gameId }: { gameId: string }) {
       if (!stopped && failures < 5) timer = setTimeout(poll, Math.min(60000, 8000 * 2 ** failures));
     }
     void poll();
-    return () => { stopped = true; clearTimeout(timer); };
-  }, [refresh]);
+    return () => { stopped = true; clearTimeout(timer); invalidateRequests(); };
+  }, [refresh, invalidateRequests, gameId]);
   async function action(name: string, payload: object = {}, roundId?: string) {
     if (!game || requestLock.current) return;
     requestLock.current = true; setBusy(true); setError("");
+    const generation = ++requestGeneration.current;
     try {
       const path = roundId ? `/games/${gameId}/rounds/${roundId}/${name}` : `/games/${gameId}/${name}`;
-      apply(await api<GameSnapshot>(path, { ...payload, version: game.state_version, requestId: crypto.randomUUID() }));
+      const snapshot = await api<GameSnapshot>(path, { ...payload, version: game.state_version, requestId: crypto.randomUUID() });
+      if (generation !== requestGeneration.current) return;
+      apply(snapshot, generation);
       if (name === "reflect" || name === "arrange") setBody("");
     } catch (e) {
+      if (generation !== requestGeneration.current) return;
       setError((e as Error).message);
-      try { apply(await api<GameSnapshot>(`/games/${gameId}`)); } catch { /* Keep the actionable mutation error. */ }
+      const recoveryGeneration = ++requestGeneration.current;
+      try { apply(await api<GameSnapshot>(`/games/${gameId}`), recoveryGeneration); } catch { /* Keep the actionable mutation error. */ }
     } finally { requestLock.current = false; setBusy(false); }
   }
   if (!game) return <section className={styles.space}><h1>Your activity</h1>
