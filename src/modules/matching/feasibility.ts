@@ -1,5 +1,5 @@
 import type { MatchingFeature } from "./types";
-import { overlaps, stringSet, timeRange } from "./comparators";
+import { accepts, overlaps, stringSet, timeRange } from "./comparators";
 
 export type FeasibilityResult = { score: number; eligible: boolean; pending: boolean; unresolved: string[]; arrangements?: string[] };
 const predictableWindows: Record<string, readonly string[]> = {
@@ -30,17 +30,23 @@ export function practicalFeasibility(
   if (cityA !== cityB) {
     const distanceA = a.find(f => f.id === "geo.distance.distance_acceptance");
     const distanceB = b.find(f => f.id === "geo.distance.distance_acceptance");
+    if ((distanceA?.confirmed && distanceA.value === "No") || (distanceB?.confirmed && distanceB.value === "No")) {
+      return { score: 0, eligible: false, pending: false, unresolved: ["distance_arrangement"] };
+    }
     // Only actual explicit acceptance, not own relocation flexibility, permits distance.
     const distanceChoices = new Set(["Yes", "Only temporarily with a reunion plan"]);
     const permitsDistance = distanceA?.confirmed && distanceB?.confirmed &&
       typeof distanceA.value === "string" && distanceChoices.has(distanceA.value) &&
       typeof distanceB.value === "string" && distanceChoices.has(distanceB.value);
-    const reunionA = timeRange(a.find(f => f.id === "geo.distance.reunion_plan")?.value);
-    const reunionB = timeRange(b.find(f => f.id === "geo.distance.reunion_plan")?.value);
-    if (permitsDistance && reunionA && reunionB) {
+    const planA = a.find(f => f.id === "geo.distance.reunion_plan");
+    const planB = b.find(f => f.id === "geo.distance.reunion_plan");
+    const reunionA = timeRange(planA?.value), reunionB = timeRange(planB?.value);
+    if (permitsDistance && reunionA && reunionB &&
+        accepts(planA?.acceptablePartner ?? null, planB?.value) === true &&
+        accepts(planB?.acceptablePartner ?? null, planA?.value) === true) {
       if (!overlaps(reunionA, reunionB)) return { score: 0, eligible: false, pending: true, unresolved: ["reunion_window"] };
       arrangements.push("temporary_distance_with_shared_reunion_window");
-    } else unresolved.push("distance_arrangement");
+    } else return { score: .6 * city, eligible: false, pending: true, unresolved: [...unresolved, "distance_arrangement"] };
   }
   const schedule = windowsA && windowsB ? 1 : .5;
   return { score: .6 * city + .4 * schedule, eligible: true, pending: false, unresolved, arrangements };

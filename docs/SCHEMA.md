@@ -27,7 +27,7 @@ smoke checks. No hosted Supabase application is claimed.
 | 202612111208xx | Media/privacy: durable upload intent and erasure barriers |
 | 202612111209xx | Reserved assessment follow-up (isolated implementation; not yet integrated) |
 | 202612111210xx | Reserved consent/rights follow-up (isolated implementation; not yet integrated) |
-| 202612111211xx | Reserved interest/chat follow-up (isolated implementation; not yet integrated) |
+| 202612111211xx | Integrated outgoing-interest withdrawal and ascending chat cursor |
 | 202612111212xx | Reserved pair-relation follow-up (isolated implementation; not yet integrated) |
 | 202612111213xx | Primary: typed comparators `mutual-v3`, versioned cache/use-time guards |
 | 202612111214xx | Primary: own profile preview and opt-in whitelisted public story |

@@ -38,6 +38,9 @@ assert.equal(scoreProfiles(
 ).directionalA, 1, "Explicit zero importance is indifference, not an unknown or a penalty");
 console.log("PASS: mutual fit, private reason suppression, hard boundaries, unknowns, restricted exclusions, complementary interests");
 assert.equal(accepts({ type: "set", values: ["painting"] }, []), undefined, "Empty sets are unknown, not vacuous permission");
+assert.equal(accepts({ type: "set", values: [] }, "painting"), false, "Explicitly accepting no positions is rejection, not missing data");
+assert.equal(scoreProfiles([feature({ kind: "category", value: "painting", nonNegotiable: true, acceptablePartner: { type: "set", values: [] } })],
+  [feature({ kind: "category", value: "painting" })]).eligible, false);
 assert.equal(accepts({ type: "range", min: 2, max: 5 }, { min: 3, max: 4 }), true);
 assert.equal(accepts({ type: "range", min: 2, max: 5 }, { min: 3, max: 7 }), false, "A partial overlap is not permission for a whole range");
 assert.equal(accepts({ type: "conditional", ruleId: "set_overlap", args: { values: ["hiking"] } }, ["painting", "hiking"]), true);
@@ -62,3 +65,12 @@ assert.equal(practicalFeasibility([availability(["weekend-day"])],
 assert.equal(practicalFeasibility([availability(["weekend-day"])],
   [availability(["weekend-day"])], "bengaluru", "bengaluru").eligible, true);
 console.log("PASS: typed ranges/sets/timelines, allowlisted conditions, invalid dates and practical overlap");
+const noDistance = feature({ id: "geo.distance.distance_acceptance", value: "No", confirmed: true });
+assert.equal(practicalFeasibility([noDistance], [], "bengaluru", "kolkata").eligible, false, "Accepted cities are not permission for a distance relationship");
+assert.equal(practicalFeasibility([], [], "bengaluru", "kolkata").pending, true, "Unknown distance arrangement requires clarification");
+const distance = feature({ id: "geo.distance.distance_acceptance", value: "Only temporarily with a reunion plan", confirmed: true });
+const reunion = feature({ id: "geo.distance.reunion_plan", kind: "timeline", value: window,
+  acceptablePartner: { type: "conditional", ruleId: "timeline_overlap", args: window } });
+assert.equal(practicalFeasibility([distance, reunion], [distance, reunion], "bengaluru", "kolkata").eligible, true);
+assert.equal(practicalFeasibility([distance, { ...reunion, acceptablePartner: null }], [distance, reunion],
+  "bengaluru", "kolkata").pending, true, "Factual overlap is not bilateral arrangement acceptance");

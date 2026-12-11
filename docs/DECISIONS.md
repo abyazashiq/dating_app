@@ -7,6 +7,18 @@ Vercel and Supabase authentication and GitHub dry-run access are observed. This
 does not establish runtime setup, migrations, seed, push or hosted acceptance.
 Use `REMAINING_WORK.md` for current work; keep historical command evidence intact.
 
+## D010 — Private outgoing interests, independent discovery (2026-12-11)
+List the sender's own pending/stale/expired/withdrawn interests; do not introduce an
+incoming admirer feed. Both members must independently choose a current eligible
+recommendation. Withdrawal checks recommendation identity as well as pair interest
+identity so delayed retries cannot undo a newer interest.
+
+## D011 — Separate story publication from matching shareability (2026-12-11)
+Own preview and paid discovery use one fixed safe statement projection. Explicit
+profile publishing is off by default in addition to position-level shareability/
+confirmation; private evidence, acceptance and restricted topics never publish.
+Profile version increments on publication/revocation, invalidating stale cards.
+
 ## D001 — Preserve supplied master (2026-12-11)
 Keep `ReadMeSetupCodebase.md` as authority rather than duplicate/rename its contents.
 Linked work packets and evidence documents prevent diverging copies.

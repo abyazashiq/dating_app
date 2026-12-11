@@ -10,13 +10,14 @@ alter table public.recommendations alter column model_version set default 'mutua
 
 -- Preserve the latest reviewed bodies (including the interest-withdrawal migration)
 -- while replacing only the exact historical model literal. This is migration-only
--- catalog code over four fixed signatures, never application/user dynamic SQL.
+-- catalog code over fixed signatures, never application/user dynamic SQL.
 do $$
 declare signature text; oid regprocedure; definition text;
 begin
   foreach signature in array array[
     'public.internal_supply(uuid)', 'public.get_discovery()',
-    'public.refresh_discovery()', 'public.respond_recommendation(uuid,text)'
+    'public.refresh_discovery()', 'public.respond_recommendation(uuid,text)',
+    'public.list_outgoing_interests()'
   ] loop
     oid := to_regprocedure(signature);
     if oid is null then raise exception 'Required matching function missing: %',signature; end if;

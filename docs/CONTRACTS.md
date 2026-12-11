@@ -82,3 +82,10 @@ actual export signatures in progress reports for primary integration.
 - Allocation caps recipients at 20 recommendations in seven days by default.
   A private evaluation config row serializes new batches. Fair exposure is only a
   tie-break after fit; stored ranks use the same ordering as selection.
+- `GET /connections/interests` exposes only the owner's latest 100 outgoing
+  records. Incoming interests remain invisible to preserve independent consent.
+  Withdraw requires both opaque interest ID and current recommendation ID, so a
+  delayed retry cannot withdraw a later interest reusing the pair row.
+- Chat adds ascending `afterTime`/`afterId` catch-up (50 per page, 500 per visible
+  tick), separate from backwards pagination. Send responses never advance the
+  history cursor. Client UUID pending/failed drafts stay in memory only.

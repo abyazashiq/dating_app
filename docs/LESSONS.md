@@ -25,6 +25,29 @@ a list of hypothetical incidents, and must not contain credentials or private da
 - Prevention: targeted empty/invalid/overlap/hard-boundary assertions plus full
   migration smoke. Never change comparator semantics without model invalidation.
 
+## 2026-12-11 — Reused interest identity and chat reconnect cursors
+- Cause: an interest row is reused for a later recommendation, and latest-page
+  chat polling cannot recover more than 50 messages missed during disconnection.
+- Impact: an ID-only delayed withdrawal could undo a later interest; a latest-page
+  merge could silently skip messages.
+- Correction: withdrawal verifies recommendation identity under sorted locks;
+  independent ascending catch-up drains bounded pages after a read-only cursor.
+  Optimistic echoes reconcile only the current actor's UUID.
+- Prevention: test both acceptance/withdrawal orderings, stale retries, outsider
+  denial and >50-message catch-up. Local SQL ordering is not live contention proof.
+- Fixture lesson: include schema-required `scores` in added recommendation fixtures;
+  a setup failure is not a failed product invariant or a passing test.
+
+## 2026-12-11 — Local upload allowance exceeded selected host limit
+- Cause: local photo validation allowed 5 MiB plus multipart overhead, above
+  Vercel's documented default 4.5 MB function request limit.
+- Impact: an otherwise valid large photo would be rejected by hosting before the
+  application could validate it. No hosted failure was observed.
+- Correction: shared UI/server/body constants allow 4 MiB plus 64 KiB overhead;
+  no paid or beta large-request feature is enabled.
+- Prevention: `check:host-limits` measures a maximum-size multipart request and
+  verifies it fits both application and documented host limits.
+
 ## 2026-12-11 — Starter configuration mismatch
 - Cause: official example retained the legacy ESLint FlatCompat config, a mismatched
   Next ESLint version, and experimental Cache Components despite the stable brief.

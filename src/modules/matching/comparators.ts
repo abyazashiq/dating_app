@@ -36,7 +36,9 @@ export function accepts(rule: AcceptanceRule | null, value: unknown): boolean | 
   if (value === null || value === undefined || !rule) return undefined;
   if (rule.type === "any") return true;
   if (rule.type === "set") {
-    const allowed = stringSet(rule.values);
+    // Empty explicitly allowed positions means "none", unlike an empty actual
+    // answer (unknown). The editor deliberately supports this user boundary.
+    const allowed = Array.isArray(rule.values) && rule.values.length === 0 ? [] : stringSet(rule.values);
     if (!allowed) return undefined;
     if (typeof value === "string") return allowed.includes(value);
     const actual = stringSet(value);

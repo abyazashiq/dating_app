@@ -17,6 +17,7 @@
     "smoke:browser": "tsx scripts/smoke-browser.ts",
     "validate:content": "tsx src/modules/assessment/validate.ts && tsx src/content/games/validate.ts",
     "validate:docs": "tsx scripts/validate-docs.ts",
+    "check:host-limits": "tsx scripts/check-host-limits.ts",
     "seed": "tsx scripts/seed.ts",
     "check:seed": "tsx scripts/check-seed.ts",
     "notices": "tsx scripts/generate-notices.ts"

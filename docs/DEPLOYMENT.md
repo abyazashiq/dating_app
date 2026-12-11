@@ -21,6 +21,13 @@ This is a runbook, not deployment evidence. The primary/owner must replace the
 unobserved entries with actual command, timestamp, revision and redacted result.
 Current implementation/deployment dependencies: `REMAINING_WORK.md` W17–W22.
 
+Host compatibility check (official docs read 2026-12-11): Vercel's default function
+request body is 4.5 MB; the 20 MiB option needs a Pro/Enterprise 4 GB beta opt-in.
+The app therefore caps profile files at 4 MiB plus 64 KiB multipart overhead,
+shared across UI/handler/normalizer. No paid feature is required or enabled.
+Run `npm run check:host-limits`. This is a local size check, not hosted upload proof.
+Reference: https://vercel.com/docs/functions/limitations#request-body-size.
+
 ## Owner-authorized launch procedure
 
 1. Source integration is complete for this local handoff. Finish remaining P0 scope

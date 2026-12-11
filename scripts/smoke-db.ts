@@ -189,11 +189,12 @@ async function main() {
     console.log("PASS: private/allowed public preview, separate publish consent, stale-version denial and internal-helper isolation");
     await db.exec("reset role");
     await db.query("update public.matching_allocation_config set recipient_weekly_cap=5");
-    for (let i = 0; i < 5; i++) {
+    const exposedViewers = [users[0], users[1], users[2], users[3], users[6]];
+    for (const viewer of exposedViewers) {
       const batch = crypto.randomUUID();
-      await db.query("insert into public.recommendation_batches(id,user_id,profile_version) values($1,$2,1)", [batch, users[0]]);
+      await db.query("insert into public.recommendation_batches(id,user_id,profile_version) values($1,$2,1)", [batch, viewer]);
       await db.query(`insert into public.recommendations(batch_id,user_id,candidate_id,rank,profile_versions,scores)
-        values($1,$2,$3,1,'{"viewer":1,"candidate":1}','{"mutual":0.9,"coverage":1,"feasibility":1}')`, [batch, users[0], users[4]]);
+        values($1,$2,$3,1,'{"viewer":1,"candidate":1}','{"mutual":0.9,"coverage":1,"feasibility":1}')`, [batch, viewer, users[4]]);
     }
     await db.query("update public.matching_scores set rank_score=.999 where user_id=$1 and candidate_id=$2", [users[5], users[4]]);
     await actor(users[5]);
@@ -201,6 +202,25 @@ async function main() {
     assert.equal(limited.some(card => card.display_name === "Fictional 4"), false, "Recipient exposure cap applies even to strongest score");
     await assert.rejects(() => db.query("update public.matching_allocation_config set recipient_weekly_cap=1000"), /permission denied/);
     console.log("PASS: bounded recipient exposure and no browser allocation-config writes");
+    await db.exec("reset role");
+    assert.equal(await value("select public.internal_candidate_allocatable($1,$2) as value", [users[5], users[4]]), false);
+    assert.equal(await value("select public.internal_candidate_allocatable($1,$2) as value", [users[0], users[4]]), true, "Previously exposed viewer is not new reach");
+    const oldModel = crypto.randomUUID(), oldBatch = crypto.randomUUID();
+    await db.query("insert into public.recommendation_batches(id,user_id,profile_version) values($1,$2,1)", [oldBatch, users[5]]);
+    await db.query(`insert into public.recommendations(id,batch_id,user_id,candidate_id,rank,profile_versions,scores,model_version)
+      values($1,$2,$3,$4,1,'{"viewer":1,"candidate":1}','{"mutual":0.9,"coverage":1,"feasibility":1}','mutual-v2')`,
+      [oldModel, oldBatch, users[5], users[4]]);
+    await actor(users[5]);
+    assert.equal(await value("select public.can_view_profile_media($1) as value", [users[4]]), false, "Old scoring model cannot authorize a known photo ID");
+    await db.exec("reset role");
+    await db.query("update public.recommendations set model_version=public.matching_model_version() where id=$1", [oldModel]);
+    await actor(users[5]);
+    assert.equal(await value("select public.can_view_profile_media($1) as value", [users[4]]), true, "Current authorized recommendation allows media");
+    await db.exec("reset role");
+    await db.query("update public.recommendations set status='interested' where id=$1", [oldModel]);
+    await db.query("insert into public.interests(user_id,target_id,recommendation_id,status) values($1,$2,$3,'pending')", [users[5], users[4], oldModel]);
+    assert.equal(await value("select public.internal_candidate_allocatable($1,$2) as value", [users[5], users[4]]), false, "Current pending interest is not reallocated");
+    console.log("PASS: distinct-viewer caps, shared allocatability and old-model photo denial");
   } finally { await db.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

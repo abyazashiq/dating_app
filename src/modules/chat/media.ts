@@ -4,9 +4,10 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { requireActor } from "@/src/core/auth";
 import { AppError } from "@/src/core/errors";
+import { PROFILE_IMAGE_MAX_BYTES, PROFILE_IMAGE_SIZE_LABEL } from "@/src/core/media-limits";
 
 const BUCKET = "profile-media";
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = PROFILE_IMAGE_MAX_BYTES;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function adminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -44,7 +45,7 @@ export async function listProfileMedia() {
 
 async function normalizePhoto(file: File) {
   if (!file.size || file.size > MAX_BYTES) {
-    throw new AppError("INVALID_IMAGE", "Choose a JPEG, PNG or WebP photo up to 5 MB.", 400);
+    throw new AppError("INVALID_IMAGE", `Choose a JPEG, PNG or WebP photo up to ${PROFILE_IMAGE_SIZE_LABEL}.`, 400);
   }
   const input = Buffer.from(await file.arrayBuffer());
   const format = input.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) ? "jpeg"

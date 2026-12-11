@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
+import { PROFILE_IMAGE_MAX_BYTES, PROFILE_IMAGE_SIZE_LABEL } from "@/src/core/media-limits";
 
 type Photo = { id: string; created_at: string; deletion_pending: boolean };
 async function api<T>(url: string, options?: RequestInit): Promise<T> {
@@ -35,8 +36,8 @@ export function ProfileMediaEditor() {
     const form = event.currentTarget;
     const data = new FormData(form);
     const file = data.get("file");
-    if (!(file instanceof File) || !file.size || file.size > 5242880) {
-      setError("Choose one JPEG, PNG or WebP photo up to 5 MB."); return;
+    if (!(file instanceof File) || !file.size || file.size > PROFILE_IMAGE_MAX_BYTES) {
+      setError(`Choose one JPEG, PNG or WebP photo up to ${PROFILE_IMAGE_SIZE_LABEL}.`); return;
     }
     setBusy(true); setError(""); setMessage("");
     try {
@@ -60,7 +61,7 @@ export function ProfileMediaEditor() {
   }
   return <section aria-labelledby="profile-photos-title" className="space-y-4 rounded-xl border p-5">
     <h2 id="profile-photos-title" className="text-xl font-semibold">Optional profile photos</h2>
-    <p className="text-sm text-muted-foreground">Use fictional evaluation images only. Your abstract avatar works without a photo. Up to six JPEG, PNG or WebP images, 5 MB each. Metadata is removed and images are resized.</p>
+    <p className="text-sm text-muted-foreground">Use fictional evaluation images only. Your abstract avatar works without a photo. Up to six JPEG, PNG or WebP images, {PROFILE_IMAGE_SIZE_LABEL} each. Metadata is removed and images are resized.</p>
     {loading && <p role="status">Loading your photos…</p>}
     {error && <div role="alert"><p>{error}</p><button type="button" disabled={busy} onClick={() => {
       setError(""); void refresh().catch(err => setError(err instanceof Error ? err.message : "Could not load photos."));
