@@ -16,6 +16,7 @@
     "smoke:content-flow": "tsx scripts/smoke-content-flow.ts",
     "smoke:db": "tsx scripts/smoke-db.ts",
     "smoke:browser": "tsx scripts/smoke-browser.ts",
+    "smoke:hosted-auth": "tsx scripts/smoke-hosted-auth.ts",
     "smoke:communication": "tsx src/modules/chat/message-state.test.ts && tsx src/modules/connections/interest-chat.test.ts",
     "smoke:games": "tsx src/modules/games/relations.test.ts && tsx src/modules/games/client-snapshot.test.ts && node src/modules/games/smoke.mjs",
     "smoke:rights": "tsx src/modules/trust/checks/rights-smoke.ts",

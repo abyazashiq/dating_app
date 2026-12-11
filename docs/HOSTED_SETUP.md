@@ -3,6 +3,19 @@
 Project: `zmiblgenvquuyvowkruc`. Source base: `2857cac`.
 This records database provisioning, **not** a deployed working application.
 
+## Runtime setup continuation
+
+The owner configured the modern secret key and support email locally. Secure
+preflight verified actual database access and Auth admin access using
+`SUPABASE_SECRET_KEY`; no values were printed. Support email passes a basic
+format check only (mailbox delivery/monitoring not independently verified).
+Windows inheritance was removed from `.env.local` and `private`; access is
+limited to the current user and SYSTEM before credential generation.
+
+The actual seed was launched with the evaluation-only confirmation and ignored
+local env. Its completion is not yet observed. Do not start a concurrent seed or
+remove its lock. The observations below predate this active seed.
+
 ## Observed
 
 - Before mutation: no public tables or migration history. Security, performance
@@ -91,9 +104,9 @@ complete, but this is **not** a clean overall advisor result:
 
 ## Secure owner prerequisites
 
-1. In the ignored root `.env.local`, set `SUPABASE_SECRET_KEY` (`sb_secret_…`) from
-   this project's API keys dashboard. Never paste it into chat or commit it.
-2. Set `SUPPORT_EMAIL` to an actual monitored support contact.
-3. Continue with private-journal ACL setup, actual fictional Auth seed and hosted
+1. Modern secret and support contact are now configured privately; never paste
+   them into chat or commit them. Actual secret Auth/database preflight passed.
+2. Private-journal directory ACL setup passed; await the active seed's result.
+3. Continue with actual fictional Auth seed verification and hosted
    journey checks in `DEPLOYMENT.md`. Auth URL/mail configuration, Vercel plan
    eligibility and actual HTTPS deployment remain unverified.

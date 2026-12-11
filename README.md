@@ -65,6 +65,12 @@ npm run smoke:rights
 ```
 
 `smoke:db` uses disposable in-memory PostgreSQL, never your hosted database.
+Owner-only `npm run smoke:hosted-auth` uses the ignored completed seed journal
+against a running production app and the actual Supabase project. Inject
+`.env.local` into the process privately, set `SMOKE_BASE_URL` to that local app,
+and configure Playwright Chromium. It verifies independent logins, supply,
+recommendations, session persistence and denial; it refreshes matching/allocation
+but does not express interests, spend credits or prove full HTTPS acceptance.
 Public browser smoke is `npm run smoke:browser` after starting the app and installing
 Playwright Chromium (`npx playwright install chromium`). `SMOKE_BASE_URL` and
 `PLAYWRIGHT_BROWSERS_PATH` may override the URL/browser location. Windows scripted
