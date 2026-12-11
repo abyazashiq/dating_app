@@ -1,7 +1,7 @@
 /**
  * Reviewed pair-safe projection, not a compatibility score. Never pass this input
  * to a client. Deliberately independent of inference and evolving registry types.
- * SQL authority: 20261211121200_pair_relations.sql; parity tested by smoke.mjs.
+ * SQL authority: 20261211121800_pair_authorization.sql; parity tested by smoke.mjs.
  */
 export type PairRelation = {
   ruleId: string;

@@ -50,6 +50,12 @@ const entryOids = (await db.query(`select 'public.get_game(uuid)'::regprocedure:
  'public.game_action(uuid,text,integer,uuid,jsonb)'::regprocedure::oid as action`)).rows[0];
 await db.exec("prepare before_upgrade_get(uuid) as select public.get_game($1) as result");
 await db.exec(sql("20261211121200_pair_relations.sql"));
+const initialClones = (await db.query(`select pg_get_functiondef('public.internal_game_snapshot_v1(uuid)'::regprocedure) as snapshot,
+ pg_get_functiondef('public.internal_game_action_v1(uuid,text,integer,uuid,jsonb)'::regprocedure) as action`)).rows[0];
+await db.exec(sql("20261211121800_pair_authorization.sql"));
+assert.deepEqual((await db.query(`select pg_get_functiondef('public.internal_game_snapshot_v1(uuid)'::regprocedure) as snapshot,
+ pg_get_functiondef('public.internal_game_action_v1(uuid,text,integer,uuid,jsonb)'::regprocedure) as action`)).rows[0], initialClones,
+ "forward migration must not re-clone/wrap legacy implementations");
 assert.deepEqual((await db.query(`select 'public.get_game(uuid)'::regprocedure::oid as snapshot,
  'public.game_action(uuid,text,integer,uuid,jsonb)'::regprocedure::oid as action`)).rows[0], entryOids,
  "public entry point OIDs preserved for already-prepared callers");

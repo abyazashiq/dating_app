@@ -135,14 +135,14 @@ real before/after-withdrawal projections through this same client fence.
 
 ### Primary migration integration
 
-The follow-up updates only the allocated `20261211121200_pair_relations.sql`, not
-earlier migrations. Primary already integrated the initial commit; integrate this
-follow-up's final definitions before a fresh migration application. If the initial
-121200 has already been applied to a database, primary must create a forward migration
-for the new position-normalization helper and authorization-vector helper plus
-`CREATE OR REPLACE` of `internal_game_pair_relations`, `get_game`, and `list_games`.
-Do **not** replay the whole 121200 file or reclone its original RPC implementations.
-Apply the vector-producing SQL before deploying the new client.
+`20261211121200_pair_relations.sql` is restored exactly to initial `5140f3c`.
+Apply new **forward migration** `20261211121800_pair_authorization.sql` after it:
+this creates only the position-normalization and authorization-vector helpers and
+uses `CREATE OR REPLACE` for `internal_game_pair_relations`, `get_game`, and
+`list_games`. It does not re-clone RPC implementations, recreate tables/policies or
+repeat template updates. The smoke verifies the original internal clone definitions
+remain unchanged across this upgrade. This order works for both a fresh database
+and an already-applied initial 121200. Apply 121800 before deploying the new client.
 
 ## Storage/security
 
