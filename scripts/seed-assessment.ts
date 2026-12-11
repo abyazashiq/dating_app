@@ -45,11 +45,11 @@ export function buildFixtureCommands(profile: SeedProfile): FixtureCommand[] {
     // Start with the real adaptive core, then cover the remaining authored bank
     // in stable order using the same branch/consent predicate evaluator. Avoid
     // repeatedly ranking the entire bank for a deliberately comprehensive seed.
-    const question = count < 16 ? nextQuestion(snapshot) :
+    const question = count < 18 ? nextQuestion(snapshot) :
       questions.find(item => !answered.has(item.id) && isEligible(item, snapshot));
     if (!question) break;
-    const feature = featureById.get(question.id)!;
-    const index = feature.essential ? 0 :
+    const essential = question.featureIds.some(id => featureById.get(id)?.essential);
+    const index = essential ? 0 :
       Number.parseInt(digest(`${variant}:${question.id}`).slice(0, 8), 16) % Math.min(3, question.options.length);
     const command: FixtureCommand = { type: "answer", questionId: question.id, optionId: question.options[index].id };
     commands.push(command);
@@ -57,8 +57,9 @@ export function buildFixtureCommands(profile: SeedProfile): FixtureCommand[] {
   }
   // These are explicit fixture declarations of partner acceptance, not inferred
   // tolerance, invented question effects or hidden scoring overrides.
-  for (const response of snapshot.responses) {
-    const definition = featureById.get(response.questionId)!;
+  for (const definition of featureDefinitions) {
+    const response = snapshot.responses.find(item => item.questionId === definition.id);
+    if (!response) continue;
     if (!["scored", "gating"].includes(definition.role)) continue;
     const selected = questionById.get(response.questionId)!.options.find(option => option.id === response.optionId)!;
     commands.push({

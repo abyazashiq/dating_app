@@ -12,7 +12,13 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "smoke:scoring": "tsx scripts/smoke-scoring.ts",
-    "smoke:db": "tsx scripts/smoke-db.ts"
+    "smoke:content-flow": "tsx scripts/smoke-content-flow.ts",
+    "smoke:db": "tsx scripts/smoke-db.ts",
+    "smoke:browser": "tsx scripts/smoke-browser.ts",
+    "validate:content": "tsx src/modules/assessment/validate.ts && tsx src/content/games/validate.ts",
+    "seed": "tsx scripts/seed.ts",
+    "check:seed": "tsx scripts/check-seed.ts",
+    "notices": "tsx scripts/generate-notices.ts"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "1.4.4",
@@ -29,6 +35,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
+    "sharp": "0.35.6",
     "tailwind-merge": "3.7.3",
     "zod": "4.6.7"
   },
@@ -41,6 +48,7 @@
     "autoprefixer": "10.7.1",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.1",
+    "playwright": "1.66.0",
     "postcss": "8.5.34",
     "tailwindcss": "3.4.19",
     "tailwindcss-animate": "1.0.7",

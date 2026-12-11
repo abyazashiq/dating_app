@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { clientApi } from "@/src/core/client-api";
 import type { Recommendation } from "../types";
@@ -33,7 +34,10 @@ export function DiscoveryView({ selectedId }: { selectedId?: string }) {
     {busy && <p role="status">Loading your saved introductions…</p>}
     {!busy && !shown.length && <p>No open cards right now. Check your preferences or refresh when you’re ready.</p>}
     <div className="grid gap-5 md:grid-cols-2">{shown.map(card => <article className="border rounded-2xl p-6 space-y-4" key={card.id}>
-      <div aria-hidden className="text-5xl">◒</div><p className="text-sm">Fictional evaluation profile</p>
+      {card.avatar_media_id
+        ? <Image src={`/api/v1/media/${card.avatar_media_id}`} alt={`${card.display_name}'s self-published fictional profile image`} width={320} height={320} unoptimized className="rounded-2xl object-cover" />
+        : <div aria-hidden className="text-5xl">◒</div>}
+      <p className="text-sm">Fictional evaluation profile</p>
       <h2 className="text-2xl">{card.display_name}, {card.age}</h2><p>{card.city}</p><p>{card.bio}</p>
       <h3>{card.label}</h3><ul>{card.explanation.map((reason, i) => <li key={i}>{reason}</li>)}</ul>
       <p>Still learning: a conversation can add context that a profile cannot.</p>

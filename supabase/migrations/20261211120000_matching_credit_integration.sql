@@ -27,6 +27,13 @@ revoke all on public.matching_readiness,public.matching_scores from anon,authent
 grant all on public.matching_readiness,public.matching_scores to service_role;
 create index matching_scores_rank_idx on public.matching_scores(user_id,expires_at,rank_score desc);
 
+create function public.internal_account_active(p_user_id uuid)
+returns boolean language sql stable security definer set search_path='' as $$
+ select exists(select 1 from public.accounts where id=p_user_id and status='active'
+ and mode='evaluation' and cohort='evaluation');
+$$;
+revoke all on function public.internal_account_active(uuid) from public,anon,authenticated;
+
 create function public.internal_balance(p_user_id uuid)
 returns jsonb language sql stable security definer set search_path='' as $$
   select jsonb_build_object(
@@ -44,14 +51,14 @@ returns jsonb language sql stable security definer set search_path='' as $$
     join public.memberships m on m.id=e.membership_id
     where e.user_id=auth.uid() and m.status in ('active','paused','exited')
     and m.active_seconds+coalesce(extract(epoch from now()-m.clock_started_at),0)<m.active_days*86400),0))
-  where auth.uid() is not null;
+  where public.internal_account_active(auth.uid());
 $$;
 revoke all on function public.membership_balance() from public;
 grant execute on function public.membership_balance() to authenticated;
 
 create function public.internal_active_membership(p_user_id uuid)
 returns boolean language sql stable security definer set search_path='' as $$
- select exists(select 1 from public.memberships m where m.user_id=p_user_id and m.status='active'
+ select public.internal_account_active(p_user_id) and exists(select 1 from public.memberships m where m.user_id=p_user_id and m.status='active'
   and m.active_seconds+coalesce(extract(epoch from now()-m.clock_started_at),0) < m.active_days*86400
   and (select coalesce(sum(e.available_delta),0) from public.credit_entries e where e.membership_id=m.id)>0);
 $$;
@@ -138,7 +145,7 @@ create function public.join_waitlist()
 returns jsonb language plpgsql security definer set search_path='' as $$
 begin
  if not public.check_rate_limit('matching:waitlist',10) then raise exception 'RATE_LIMITED'; end if;
- if auth.uid() is null then raise exception 'NOT_FOUND'; end if;
+ if not public.internal_account_active(auth.uid()) then raise exception 'NOT_FOUND'; end if;
  insert into public.waitlist(user_id) values(auth.uid())
  on conflict(user_id) do update set status='waiting';
  return '{"waiting":true}'::jsonb;
@@ -200,6 +207,7 @@ returns jsonb language plpgsql security definer set search_path='' as $$
 declare o public.orders;
 begin
  if not public.check_rate_limit('membership:cancel',10) then raise exception 'RATE_LIMITED'; end if;
+ if not public.internal_account_active(auth.uid()) then raise exception 'NOT_FOUND'; end if;
  select * into o from public.orders where id=p_order_id and user_id=auth.uid() for update;
  if not found then raise exception 'NOT_FOUND'; end if;
  if o.status='pending' then update public.orders set status='cancelled' where id=o.id returning * into o; end if;

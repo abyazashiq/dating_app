@@ -35,7 +35,8 @@ async function main(): Promise<void> {
     assert.equal(readiness.missingEssentials.length, 0);
     assert.ok(snapshot.responses.length >= 120, "Meaningful broad coverage, not readiness-only filler");
     assert.equal(snapshot.consentPurposes.length, 0);
-    assert.ok(snapshot.responses.every(response => !featureDefinitions.find(feature => feature.id === response.questionId)!.consentPurpose));
+    assert.ok(snapshot.responses.every(response => questionById.get(response.questionId)!.featureIds.every(id =>
+      !featureDefinitions.find(feature => feature.id === id)!.consentPurpose)));
     assert.ok(evidence.every(item => item.source === "direct" && item.attribute === "value"));
     assert.ok(states.filter(state => featureDefinitions.find(feature => feature.id === state.featureId)!.essential)
       .every(state => state.confirmed && state.nonNegotiable && state.acceptablePartner?.type === "set"));

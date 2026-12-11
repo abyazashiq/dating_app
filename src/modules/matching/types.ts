@@ -14,5 +14,5 @@ export type MatchResult = {
 export type Availability = { ready: boolean; sufficient: boolean; label: string; fictional: true; computedAt: string };
 export type Recommendation = {
   id: string; display_name: string; age: number; city: string; bio: string;
-  avatar_seed: string; explanation: string[]; label: string; fictional: true;
+  avatar_seed: string; avatar_media_id: string | null; explanation: string[]; label: string; fictional: true;
 };

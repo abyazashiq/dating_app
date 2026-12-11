@@ -1,7 +1,8 @@
 # Schema coordination
 
 Authority: master section 15. Postgres is the only business-state authority.
-No migrations have been applied yet.
+All integrated migrations have been applied to disposable local PostgreSQL during
+smoke checks. No hosted Supabase application is claimed.
 
 | Range | Owner / tables |
 |---|---|
@@ -16,9 +17,22 @@ No migrations have been applied yet.
 | 202612110900xx | Trust: blocks, reports, moderation, privacy |
 | 202612111000xx | Research: suppressed aggregate releases |
 | 202612111200xx | Primary: cross-module FK/RPC integration |
+| 202612111201xx | Primary: discovery/connection/credit lifecycle RPC |
+| 202612111202xx | Games: late authorized RLS/access |
+| 202612111203xx | Primary: chat/notifications access |
+| 202612111204xx | Trust: cross-domain lifecycle/privacy integration |
+| 202612111205xx | Primary: active-account restrictive RLS and activity |
+| 202612111206xx | Media: private bucket/streams |
+| 202612111207xx | Primary: audited demo plan version creation |
 
 Apply only in dependency order after review. UUID keys, explicit delete policies,
 timestamptz, indexes on ownership/FKs, idempotency uniqueness, no negative credits.
 Authenticated users cannot directly write role/cohort, orders, payments, or ledger.
 Do not expose full profiles or answers in discovery views. Pre-reveal partner answers
 must remain unreadable through REST as well as app APIs.
+
+Actual block columns are `blocker_id`/`blocked_id`; assessment state is
+`feature_states(user_id,feature_id,state jsonb)`. Registry metadata versions and
+question versions are independently immutable. Credit reservation generations
+support release followed by explicit bilateral requalification without duplicate
+ledger events. Orders snapshot `active_days` as well as paise/credits/plan version.

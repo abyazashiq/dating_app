@@ -1,0 +1,45 @@
+/** Minimal public browser smoke. Authenticated two-person journey still requires Supabase. */
+import { chromium } from "playwright";
+import { mkdir } from "node:fs/promises";
+import assert from "node:assert/strict";
+
+async function main() {
+  const base = process.env.SMOKE_BASE_URL || "http://localhost:3000";
+  const browser = await chromium.launch({
+    channel: process.env.SMOKE_BROWSER_CHANNEL || undefined, headless: true, timeout: 30000,
+  });
+  try {
+    await mkdir("private/screenshots", { recursive: true });
+    for (const [name, width, height] of [["mobile", 390, 844], ["desktop", 1440, 1000]] as const) {
+      const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
+      const page = await context.newPage();
+      const errors: string[] = [];
+      page.on("pageerror", error => errors.push(error.message));
+      const response = await page.goto(base, { waitUntil: "networkidle" });
+      assert.equal(response?.status(), 200);
+      assert.ok(await page.locator("h1").isVisible());
+      assert.ok(await page.getByText(/fictional/i).count());
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, `${name}: horizontal overflow`);
+      await page.keyboard.press("Tab");
+      assert.notEqual(await page.evaluate(() => document.activeElement?.tagName), "BODY");
+      await page.screenshot({ path: `private/screenshots/${name}.png`, fullPage: true });
+      const manifest = await (await context.request.get(`${base}/manifest.webmanifest`)).json();
+      assert.equal(manifest.display, "standalone");
+      assert.ok(manifest.icons.some((icon: { sizes: string }) => icon.sizes === "512x512"));
+      for (const route of ["/login", "/signup", "/faq", "/legal/privacy", "/legal/terms", "/safety"]) {
+        const result = await page.goto(`${base}${route}`, { waitUntil: "networkidle" });
+        assert.equal(result?.status(), 200, route);
+        assert.ok(await page.locator("h1").isVisible(), `${route}: heading`);
+      }
+      assert.deepEqual(errors, [], `${name}: browser runtime errors`);
+      const cacheUrls = await page.evaluate(async () => {
+        const names = await caches.keys();
+        return (await Promise.all(names.map(async name => (await (await caches.open(name)).keys()).map(r => new URL(r.url).pathname)))).flat();
+      });
+      assert.ok(cacheUrls.every(path => ["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png"].includes(path)), "Only public allowlisted assets may be cached");
+      console.log(`PASS ${name}: public routes, no overflow/runtime errors, keyboard focus, manifest, allowlisted SW cache`);
+      await context.close();
+    }
+  } finally { await browser.close(); }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

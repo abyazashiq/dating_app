@@ -41,3 +41,12 @@ a list of hypothetical incidents, and must not contain credentials or private da
   lifecycle transitions, not only the happy-path first payment/match.
 - Matching adapter was correctly identified as unfinished integration, not accepted
   working functionality; it remains a blocking task until assessment handoff.
+
+## 2026-12-11 — Multi-feature scenarios broke seed ID assumptions
+- Cause: the seed adapter assumed every question ID was also a registry feature ID.
+  Adding three original multi-feature scenarios made that assumption invalid.
+- Impact: offline seed check stopped before any remote seed write.
+- Correction: inspect `question.featureIds` for essential selection and generate
+  preference corrections by feature definitions/direct response, not question IDs.
+- Prevention: run the integrated seed check whenever content or graph shape changes;
+  question and feature IDs are separate contracts even when many currently match.

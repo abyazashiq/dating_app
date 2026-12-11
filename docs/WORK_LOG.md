@@ -1,0 +1,48 @@
+# Build recovery checkpoint
+
+Authority and document relationships: `README.md` (this directory).
+
+## Saved source
+- Base scaffold: `f1ccb7e` (official Next.js/Supabase example).
+- Integrated identity, PWA, assessment/reflection, membership/matching/connections,
+  chat, games, trust/research and seed/documentation.
+- Latest primary checkpoint before server restart: `ac13c00`, including authoritative
+  bounded matching recomputation and reviewed credit/RPC corrections.
+- Root uncommitted changes at restart: package/lock updates (Sharp, Playwright),
+  browser smoke script and additional npm commands. These were preserved.
+- Agents were asked to continue their same worktrees/sessions after restart, not
+  start duplicate implementations or discard edits.
+
+## Verified before restart
+- Production Webpack build passed before the last round of refinements.
+- Root lint/typecheck passed at earlier integration checkpoints.
+- Pure matching assertions passed, including personal hard-constraint unknowns.
+- Disposable PGlite PostgreSQL migrations and transactions passed: honest fixture
+  supply, free-member discovery denial, exactly-once repeated payment, mutual
+  interest/reservation, chat deduplication, expiry release/requalification, direct
+  profile/ledger RLS, role escalation denial, closed send denial, expired-lot
+  repurchase and immutable purchased delivery terms.
+- HTTP 200 observed for landing, public policies available then, auth pages,
+  manifest, SW and offline page; unconfigured private API correctly returned 503.
+- The disposable DB uses fixed scores solely to isolate SQL invariants. It is NOT
+  hosted Supabase verification or evidence that real content ranking is calibrated.
+
+## Interrupted, not passed
+- Local dev process and public browser smoke were cancelled by server restart.
+- Native Edge screenshot attempt produced no screenshot. No visual-browser pass
+  is claimed. Playwright browser smoke is being retried with a managed Chromium.
+
+## Pending integration owners
+1. Assessment agent: eight macrodomains, appropriate ordinary metadata, reflection/
+   independent preference controls and short core path refinements.
+2. Trust agent: actual cross-domain block/release, export, deletion, focus-clock and
+   operational metrics integration.
+3. Seed agent: actual assessment/research adapters, no fabricated readiness/scores.
+4. Media agent: private raster upload/reencode/download/delete and own editor.
+5. Primary: integrate commits, connect photo UI/projections, refresh notices/docs,
+   run clean install/content/typecheck/lint/build and targeted DB/browser gates.
+
+## External blockers
+Owner selected secure local access configuration. Last observed: no `.env.local`,
+no Git remote/MCP servers, and `vercel whoami` reported invalid saved authorization.
+Do not repeat or expose credentials in documentation. No deployment/URL/push claimed.

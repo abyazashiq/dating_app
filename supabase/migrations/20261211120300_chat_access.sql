@@ -46,6 +46,7 @@ create function public.read_notification(p_notification_id uuid)
 returns jsonb language plpgsql security definer set search_path='' as $$
 begin
  if not public.check_rate_limit('chat:notification',60) then raise exception 'RATE_LIMITED'; end if;
+ if not public.internal_account_active(auth.uid()) then raise exception 'NOT_FOUND'; end if;
  update public.notifications set read_at=coalesce(read_at,now()) where id=p_notification_id and user_id=auth.uid();
  if not found then raise exception 'NOT_FOUND'; end if;
  return '{"read":true}'::jsonb;

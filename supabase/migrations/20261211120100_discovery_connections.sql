@@ -6,6 +6,7 @@ begin
  select coalesce(jsonb_agg(jsonb_build_object(
   'id',r.id,'display_name',p.display_name,'age',extract(year from age(a.dob)),
   'city',p.city_id,'bio',p.bio,'avatar_seed',p.avatar_seed,
+  'avatar_media_id',(select m.id from public.media m where m.user_id=a.id and m.deleted_at is null order by m.created_at desc,m.id limit 1),
   'explanation',r.explanation,'label',case when (r.scores->>'mutual')::double precision>=0.8 then 'Strong alignment' else 'Worth exploring' end,
   'fictional',true) order by r.rank),'[]'::jsonb) into result
  from public.recommendations r join public.accounts a on a.id=r.candidate_id
@@ -202,6 +203,7 @@ returns jsonb language plpgsql security definer set search_path='' as $$
 declare c public.connections;
 begin
  if not public.check_rate_limit('connections:close',20) then raise exception 'RATE_LIMITED'; end if;
+ if not public.internal_account_active(auth.uid()) then raise exception 'NOT_FOUND'; end if;
  select * into c from public.connections where id=p_connection_id;
  if c.id is null or auth.uid() not in(c.user_low,c.user_high) then raise exception 'NOT_FOUND'; end if;
  perform 1 from public.accounts where id in(c.user_low,c.user_high) order by id for update;
@@ -241,7 +243,7 @@ create function public.record_outcome(p_category text)
 returns jsonb language plpgsql security definer set search_path='' as $$
 begin
  if not public.check_rate_limit('connections:outcome',10) then raise exception 'RATE_LIMITED'; end if;
- if auth.uid() is null then raise exception 'NOT_FOUND'; end if;
+ if not public.internal_account_active(auth.uid()) then raise exception 'NOT_FOUND'; end if;
  insert into public.outcomes(user_id,category) values(auth.uid(),p_category);
  return '{"saved":true}'::jsonb;
 end $$;
@@ -250,9 +252,17 @@ grant execute on function public.record_outcome(text) to authenticated;
 
 create function public.reconcile_reservations()
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare c public.connections; n integer:=0;
+declare c public.connections; n integer:=0; lock_ids uuid[]; m public.memberships; balance integer; last_entry uuid;
 begin
  if not public.check_rate_limit('membership:reconcile',10) then raise exception 'RATE_LIMITED'; end if;
+ if not public.internal_account_active(auth.uid()) then raise exception 'NOT_FOUND'; end if;
+ select array_agg(distinct participant) into lock_ids from (
+  select cn.user_low,cn.user_high from public.connections cn
+  where auth.uid() in(cn.user_low,cn.user_high) and exists(
+   select 1 from public.credit_reservations r where r.connection_id=cn.id and r.status='reserved' and r.expires_at<now())
+  order by cn.created_at limit 10
+ ) pairs cross join lateral unnest(array[pairs.user_low,pairs.user_high]) participant;
+ perform 1 from public.accounts where id=any(coalesce(lock_ids,array[auth.uid()])) order by id for update;
  -- Explicit bounded POST, locks follow the same account -> connection ordering.
  for c in select cn.* from public.connections cn where auth.uid() in(cn.user_low,cn.user_high)
   and exists(select 1 from public.credit_reservations r where r.connection_id=cn.id and r.status='reserved' and r.expires_at<now())
@@ -267,6 +277,21 @@ begin
    perform public.internal_release(c.id);
   end if;
   n:=n+1;
+ end loop;
+ -- Historical grants remain auditable; unspent expired lot credits get an explicit
+ -- append-only expiry event, including any later release back into an expired lot.
+ for m in select * from public.memberships where user_id=auth.uid()
+  and (status='expired' or (status='active' and active_seconds+
+   coalesce(extract(epoch from now()-clock_started_at),0)>=active_days*86400))
+  order by created_at limit 20 for update loop
+  select coalesce(sum(available_delta),0)::integer into balance from public.credit_entries where membership_id=m.id;
+  if balance>0 then
+   select id into last_entry from public.credit_entries where membership_id=m.id order by created_at desc,id desc limit 1;
+   insert into public.credit_entries(user_id,membership_id,event_key,kind,available_delta,reserved_delta,consumed_delta)
+   values(m.user_id,m.id,'expire:'||m.id||':'||last_entry,'expire',-balance,0,0) on conflict(event_key) do nothing;
+  end if;
+  update public.memberships set status='expired',clock_started_at=null,
+   active_seconds=greatest(active_seconds,active_days::bigint*86400) where id=m.id;
  end loop;
  return jsonb_build_object('reconciled',n);
 end $$;

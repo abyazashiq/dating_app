@@ -39,8 +39,22 @@ export function scoreProfiles(a: MatchingFeature[], b: MatchingFeature[], feasib
   let eligible = true, pending = false;
   const unresolved: string[] = [], reasons = new Set<string>();
   for (const f of unionA) {
-    if (f.sensitivity === "restricted") continue;
     const other = mapB.get(f.id);
+    if (f.sensitivity === "restricted") {
+      // Never rank sensitive identity/belief data. An explicitly chosen hard
+      // acceptance boundary still cannot silently pass or be overridden.
+      const ownHard = f.nonNegotiable && f.confirmed;
+      const otherHard = other?.nonNegotiable && other.confirmed;
+      if (ownHard || otherHard) {
+        if (!other || f.value == null || other.value == null) pending = true;
+        else {
+          const ab = compare(f, other), ba = compare(other, f);
+          if (ab.hard || ba.hard) eligible = false;
+          if ((ownHard && !ab.known) || (otherHard && !ba.known)) pending = true;
+        }
+      }
+      continue;
+    }
     if (f.sensitivity !== "ordinary" && (f.value == null || other?.value == null)) {
       if ((f.nonNegotiable && f.confirmed) || (other?.nonNegotiable && other.confirmed)) pending = true;
       continue;

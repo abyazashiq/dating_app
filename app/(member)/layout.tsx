@@ -22,8 +22,8 @@ export default async function MemberLayout({ children }: { children: ReactNode }
     <Link className="underline" href="/login">Return to sign in</Link> · <Link className="underline" href="/">About this evaluation</Link>
   </main>;
   const db = await createClient();
-  const { data } = await db.from("accounts").select("discovery_state").single();
-  const activated = ["active", "paused", "exited"].includes(data?.discovery_state ?? "");
+  const { data: packages } = await db.from("memberships").select("id").limit(1);
+  const activated = Boolean(packages?.length);
   const links = activated ? [
     { href: "/discover", label: "Discover" }, { href: "/connections", label: "Connections" },
     { href: "/profile", label: "My story" }, { href: "/settings", label: "Settings" },

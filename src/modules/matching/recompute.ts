@@ -5,6 +5,7 @@ import type { Actor } from "@/src/contracts";
 import { featureDefinitions, type FeatureState } from "@/src/modules/assessment";
 import { assessmentReadiness } from "@/src/modules/inference";
 import { scoreProfiles } from "./scoring";
+import { practicalFeasibility } from "./feasibility";
 import type { MatchingFeature } from "./types";
 
 const byId = new Map(featureDefinitions.map(f => [f.id, f]));
@@ -69,6 +70,9 @@ export async function recomputeMatches(actor: Actor): Promise<void> {
   if (saved.error) throw new AppError("DEPENDENCY_UNAVAILABLE", "Your readiness could not be saved.", 503);
   if (!ready || !candidateIds.length) return;
   const accountById = new Map(accounts.map(a => [a.id, a]));
+  const profileRows = await db.from("member_profiles").select("user_id,city_id").in("user_id", ids).limit(101);
+  if (profileRows.error) throw new AppError("DEPENDENCY_UNAVAILABLE", "Practical preferences could not be checked.", 503);
+  const cityById = new Map((profileRows.data ?? []).map(row => [row.user_id, row.city_id]));
   const ownFeatures = matchingFeatures(ownStates);
   const computedAt = Date.now();
   const scores = candidateIds.flatMap(candidateId => {
@@ -76,9 +80,9 @@ export async function recomputeMatches(actor: Actor): Promise<void> {
     if (!candidate) return [];
     const theirs = states.get(candidateId) ?? [];
     const candidateReady = candidate.onboarding_complete && assessmentReadiness(theirs, purposes.get(candidateId) ?? []).ready;
-    // Accepted city choices already gate practical feasibility in SQL. The profile
-    // comparator separately checks explicit availability/future-plan boundaries.
-    const result = scoreProfiles(ownFeatures, matchingFeatures(theirs));
+    const theirFeatures = matchingFeatures(theirs);
+    const practical = practicalFeasibility(ownFeatures, theirFeatures, cityById.get(actor.id) ?? "", cityById.get(candidateId) ?? "");
+    const result = scoreProfiles(ownFeatures, theirFeatures, practical.score);
     const explanation = result.reasons.map(domain => publicDomainNames[domain]).filter(Boolean)
       .map(name => `${name}: both of you explicitly allowed these starting points to be shared.`);
     if (!explanation.length) explanation.push("Your declared eligibility preferences are reciprocal. Private answers are not shared here.");
@@ -86,7 +90,7 @@ export async function recomputeMatches(actor: Actor): Promise<void> {
       user_id: actor.id, candidate_id: candidateId, profile_version: owner.profile_version,
       candidate_version: candidate.profile_version, directional_a: result.directionalA,
       directional_b: result.directionalB, mutual: result.mutual, coverage: result.coverage,
-      feasibility: result.feasibility, rank_score: result.rank, eligible: result.eligible && candidateReady,
+      feasibility: result.feasibility, rank_score: result.rank, eligible: result.eligible && candidateReady && practical.eligible,
       explanation, expires_at: new Date(computedAt + 120000).toISOString(),
     }];
   });

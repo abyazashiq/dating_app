@@ -2,11 +2,9 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export function LogoutButton() {
-  const router = useRouter();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -17,8 +15,13 @@ export function LogoutButton() {
       const supabase = createClient();
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      router.replace("/auth/login");
-      router.refresh();
+      if ("caches" in window) {
+        const names = await caches.keys();
+        await Promise.all(names.filter(name => name.startsWith("common-ground-public-")).map(name => caches.delete(name)));
+      }
+      navigator.serviceWorker?.controller?.postMessage({ type: "CLEAR_APP_CACHES" });
+      // A document reload destroys private React/router state between accounts.
+      window.location.replace(new URL("/login", window.location.origin).href);
     } catch {
       setMessage("Could not sign out. Please retry.");
     } finally { setBusy(false); }

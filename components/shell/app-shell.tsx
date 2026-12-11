@@ -25,7 +25,7 @@ export function AppShell({ children, links, title, actions }: AppShellProps) {
       <aside className="member-sidebar">
         <Link href="/" className="wordmark"><BrandMark /><span>{brand.name}</span></Link>
         <nav aria-label="Member navigation">{links.map((link) => (
-          <Link key={link.href} href={link.href} aria-current={link.current ? "page" : undefined}>
+          <Link key={link.href} href={link.href} prefetch={false} aria-current={link.current ? "page" : undefined}>
             {link.icon && <span aria-hidden="true">{link.icon}</span>}<span>{link.label}</span>
           </Link>
         ))}</nav>

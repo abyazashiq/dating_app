@@ -36,3 +36,28 @@ Primary resolves seams rather than agents creating duplicate tables.
 
 No interface is frozen as implemented merely by this document. Agents must report
 actual export signatures in progress reports for primary integration.
+
+## Integrated transport decisions
+- Assessment uses `GET/POST /api/v1/assessment` with a validated discriminated
+  command (`answer`, `reopen`, `consent`, `correction`) and optimistic revision/
+  idempotency key. Reflection uses `/reflection` and `/features`. These replace
+  the proposed separate session/action paths while retaining persisted semantics.
+- Game actions use `/games/{id}/{action}` and
+  `/games/{id}/rounds/{roundId}/{answer|skip}`; public game service is
+  `src/modules/games/index.ts`, client UI barrel is `src/modules/games/ui`.
+- Matching recomputation accepts only the server-derived `Actor`, revalidates the
+  account and uses a bounded service-role shortlist. Raw candidate feature states
+  never leave the server. Cache entries carry both profile versions; SQL rechecks
+  versions, age/cohort/status/preferences/block/capacity on each use.
+- `POST /availability/refresh`, order creation/payment and discovery refresh invoke
+  recomputation. GET does not create batches, grant credits or reconcile state.
+- `/media/profile` lists own safe metadata and accepts bounded multipart upload;
+  `/media/{id}` GET is an authorized JPEG binary stream (not a Result JSON payload),
+  and DELETE is a Result envelope. No public/signed URL or Next image-cache path.
+- `handleApi(handler, { maxBodyBytes? })` defaults to 64 KiB and checks actual
+  streamed bytes; media alone permits 5 MiB plus multipart overhead.
+- Mutating cookie requests require matching Origin. Direct Supabase mutation RPCs
+  also enforce fixed rate scopes internally; HTTP guards are not the only boundary.
+- Account activity is explicitly marked by `POST /me/activity`, never a GET effect.
+- Versioned demo plan configuration is admin-only `POST /admin/plans`; previously
+  purchased price/credit/delivery snapshots remain unchanged.
