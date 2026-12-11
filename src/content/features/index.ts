@@ -1,5 +1,6 @@
 import { authoredItems } from "@/src/content/questions";
 import type { FeatureDefinition } from "@/src/modules/assessment/types";
+import { typedFeatureMetadata } from "./typed";
 
 const restrictedIds = new Set([
   "interact.affection.physical_affection_comfort", "interact.affection.intimacy_expectations",
@@ -91,7 +92,7 @@ const dimensionPurpose: Record<string, string> = {
 };
 
 /** Original categorical bands, never numeric distances between option indices. */
-export const featureDefinitions: FeatureDefinition[] = authoredItems.map(item => {
+export const legacyFeatureDefinitions: FeatureDefinition[] = authoredItems.map(item => {
   const restricted = item.dimension === "world.politics" || item.dimension === "world.belief" || restrictedIds.has(item.id);
   const essential = essentials.has(item.id);
   const suffix = item.id.split(".").at(-1)!;
@@ -108,4 +109,11 @@ export const featureDefinitions: FeatureDefinition[] = authoredItems.map(item =>
     relatedFeatureIds: authoredItems.filter(other => other.dimension === item.dimension && other.id !== item.id).map(other => other.id),
   };
 });
+export const featureDefinitions: FeatureDefinition[] = legacyFeatureDefinitions.map(feature =>
+  typedFeatureMetadata[feature.id] ? { ...feature, ...typedFeatureMetadata[feature.id], version: 3 } : feature);
+export const legacyFeatureById = new Map(legacyFeatureDefinitions.map(feature => [feature.id, feature]));
+export const allFeatureVersions = [...legacyFeatureDefinitions, ...featureDefinitions.filter(feature => feature.version === 3)];
+export function getFeatureDefinition(id: string, version: number): FeatureDefinition | undefined {
+  return allFeatureVersions.find(feature => feature.id === id && feature.version === version);
+}
 export const featureById = new Map(featureDefinitions.map(feature => [feature.id, feature]));

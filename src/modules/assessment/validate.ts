@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { activeResponses, chapters, deriveEvidence, featureDefinitions, isEligible, macroDomains, nextQuestion, questionById, questions, validateContent } from "./index";
-import { aggregateFeature, aggregateProfile, assessmentReadiness, buildReflections } from "@/src/modules/inference";
+import { activeResponses, allQuestionVersions, answerValue, chapters, deriveEvidence, featureById, featureDefinitions, getQuestion, isEligible, legacyQuestions, macroDomains, nextQuestion, questionById, questions, validateAcceptance, validateAnswer, validateContent, validateFeatureValue } from "./index";
+import { aggregateFeature, aggregateProfile, assessmentReadiness, buildReflections, staleTimelineReviews } from "@/src/modules/inference";
 import type { AssessmentSnapshot, Correction, Evidence, Response } from "./types";
 
 assert.deepEqual(validateContent(), []);
@@ -67,7 +67,9 @@ const reflections = buildReflections([corrected], 2);
 assert.equal(reflections[0].visibility, "private");
 assert.equal(reflections[0].profileVersion, 2);
 assert.ok(!JSON.stringify(reflections).includes(correction.note));
-assert.equal(questionById.size, 243);
+assert.equal(questionById.size, 244);
+assert.equal(legacyQuestions.length, 243);
+assert.equal(allQuestionVersions.length, 260);
 const opening = snapshot();
 for (let index = 0; index < 18; index++) {
   const question = nextQuestion(opening)!;
@@ -83,7 +85,7 @@ const readyStates = aggregateProfile(openingEvidence, settled, 2, now);
 assert.ok(assessmentReadiness(readyStates, []).ready, "18 moments and explicit essential confirmations give a starting picture");
 assert.ok(assessmentReadiness(readyStates, ["assessment:world.belief"]).ready, "unanswered optional sensitive topics cannot lower readiness");
 assert.ok(new Set(openingStates.map(state => featureDefinitions.find(feature => feature.id === state.featureId)!.domain)).size >= 5);
-for (const question of questions.filter(question => question.id.startsWith("moment."))) {
+for (const question of questions.filter(question => ["scenario", "tradeoff"].includes(question.format))) {
   assert.equal(question.featureIds.length, 2);
   for (const option of question.options) assert.ok(option.effects.every(effect =>
     featureDefinitions.find(feature => feature.id === effect.featureId)?.sensitivity === "ordinary" &&
@@ -91,6 +93,89 @@ for (const question of questions.filter(question => question.id.startsWith("mome
 }
 assert.ok(reflections[0].sentence.includes("handling disagreement"));
 assert.ok(!reflections[0].sentence.includes("Your stated choice:"));
+// Typed versions never reinterpret an old option as a set, number or date.
+const typedSnapshot = snapshot();
+const hours = questionById.get("career.balance.weekly_hours_band")!;
+assert.equal(hours.version, 2);
+typedSnapshot.responses = [answer(hours.id, "o2")];
+assert.equal(deriveEvidence(typedSnapshot)[0].observation, "30–45 hours");
+const typedResponse = (questionId: string, answer: NonNullable<Response["answer"]>): Response => ({
+  id: `typed-${++sequence}`, questionId, questionVersion: questionById.get(questionId)!.version, optionId: null,
+  answer, status: "answered", active: true, createdAt: now, presentedOrder: questionById.get(questionId)!.options.map(option => option.id),
+});
+typedSnapshot.responses = [typedResponse(hours.id, { type: "range", value: { min: 30, max: 42 } })];
+assert.deepEqual(deriveEvidence(typedSnapshot)[0].observation, { min: 30, max: 42 });
+const typedStates = aggregateProfile(deriveEvidence(typedSnapshot), [], 1, now);
+assert.equal(typedStates[0].valueDefinitionVersion, 3);
+assert.equal(typedStates[0].importance, null);
+assert.equal(typedStates[0].flexibility, null);
+assert.equal(typedStates[0].acceptablePartner, null);
+assert.ok(buildReflections(typedStates, 1)[0].sentence.includes("30–42"));
+assert.throws(() => validateAnswer(hours, "o2"));
+assert.throws(() => validateAnswer(hours, null, { type: "range", value: { min: 50, max: 20 } }));
+assert.throws(() => validateAnswer(hours, null, { type: "range", value: { min: 0, max: 101 } }));
+const leisure = questionById.get("life.leisure.interest_set")!;
+const setResponse = typedResponse(leisure.id, { type: "set", optionIds: ["o1", "o3"] });
+validateAnswer(leisure, null, setResponse.answer);
+assert.deepEqual(answerValue(leisure, setResponse), ["Arts and making", "Books and ideas"]);
+assert.throws(() => validateAnswer(leisure, null, { type: "set", optionIds: ["o1", "o1"] }));
+assert.throws(() => validateFeatureValue(featureById.get(leisure.id)!, []));
+const rank = questionById.get("moment.leisure-priorities")!;
+const ranking = typedResponse(rank.id, { type: "ranking", optionIds: ["o3", "o1", "o4", "o2"] });
+validateAnswer(rank, null, ranking.answer);
+assert.deepEqual(ranking.answer, { type: "ranking", optionIds: ["o3", "o1", "o4", "o2"] });
+assert.throws(() => validateAnswer(rank, null, { type: "ranking", optionIds: ["o1", "o2"] }));
+assert.throws(() => validateAnswer(rank, null, { type: "set", optionIds: ["o1", "o2", "o3", "o4"] }));
+const timeline = featureById.get("rel.marriage.timeline")!;
+assert.deepEqual(validateFeatureValue(timeline, { earliest: "2027-01-01", latest: "2028-12-31" }), { earliest: "2027-01-01", latest: "2028-12-31" });
+assert.throws(() => validateFeatureValue(timeline, { earliest: "2027-02-29" }));
+assert.throws(() => validateFeatureValue(timeline, { earliest: "2028-01-01", latest: "2027-01-01" }));
+assert.throws(() => validateFeatureValue(timeline, {}));
+assert.throws(() => validateAcceptance(timeline, { type: "conditional", ruleId: "timeline_overlap", args: { earliest: "2028-01-01" } }));
+validateAcceptance(timeline, { type: "conditional", ruleId: "timeline_overlap", args: { earliest: "2027-01-01", latest: "2028-12-31" } });
+validateAcceptance(featureById.get(hours.id)!, { type: "range", min: 20, max: 60 });
+assert.throws(() => validateAcceptance(featureById.get(hours.id)!, { type: "range", min: -1, max: 60 }));
+assert.throws(() => validateAcceptance(timeline, { type: "conditional", ruleId: "run_sql", args: {} }));
+const reunion = featureById.get("geo.distance.reunion_plan")!;
+validateFeatureValue(reunion, { ruleId: "regular_review", args: { everyMonths: 3 } });
+assert.throws(() => validateFeatureValue(reunion, { ruleId: "regular_review", args: { everyMonths: 0 } }));
+assert.throws(() => validateFeatureValue(reunion, { ruleId: "regular_review", args: { everyMonths: 3, execute: "anything" } }));
+assert.equal(getQuestion(hours.id, 1)?.options[1].label, "30–45 hours");
+// Changing a parent invalidates typed dependent evidence but not unrelated values.
+typedSnapshot.responses = [
+  answer("rel.marriage.marriage_intent", "o1"),
+  typedResponse("rel.marriage.timeline", { type: "timeline", value: { earliest: "2028-01-01", latest: "2030-01-01" } }),
+  setResponse,
+];
+assert.ok(deriveEvidence(typedSnapshot).some(item => item.featureId === timeline.id));
+typedSnapshot.responses[0] = answer("rel.marriage.marriage_intent", "o3");
+assert.ok(!deriveEvidence(typedSnapshot).some(item => item.featureId === timeline.id));
+assert.ok(deriveEvidence(typedSnapshot).some(item => item.featureId === leisure.id));
+// Conflicts request the unasked direct topic before unrelated optional inventory.
+const conflictSnapshot = snapshot();
+conflictSnapshot.responses = [
+  ...featureDefinitions.filter(feature => feature.essential).map(feature => answer(feature.id, "o1")),
+  answer("social.energy.group_size", "o1"), answer("moment.friends-for-dinner", "o1"),
+];
+const conflictEvidence = deriveEvidence(conflictSnapshot);
+const conflictedIds = aggregateProfile(conflictEvidence, [], 1, now).filter(state => state.conflict).map(state => state.featureId);
+assert.ok(conflictedIds.length > 0);
+// A third topic avoids exhausting the consecutive-topic budget during clarification.
+conflictSnapshot.responses.push(answer("life.routine.sleep_schedule", "o1"));
+assert.ok(nextQuestion(conflictSnapshot)!.featureIds.some(id => conflictedIds.includes(id)));
+assert.equal(nextQuestion(conflictSnapshot)?.clarification, true);
+conflictSnapshot.corrections = [{ ...correction, featureId: "social.energy.group_size", value: "One-to-one" }];
+assert.notEqual(nextQuestion(conflictSnapshot)?.clarification, true);
+const stale = { ...corrected, featureId: "rel.marriage.timeline", value: { earliest: "2025-01-01", latest: "2026-01-01" }, confirmed: true, visibility: "shareable" as const };
+assert.deepEqual(staleTimelineReviews([stale], "2026-12-11"), ["rel.marriage.timeline"]);
+assert.equal(stale.confirmed, true);
+assert.equal(stale.visibility, "shareable");
+assert.deepEqual(stale.value, { earliest: "2025-01-01", latest: "2026-01-01" });
+assert.deepEqual(staleTimelineReviews([{ ...stale, value: { earliest: "2027-01-01", latest: "2028-01-01" } }], "2026-12-11"), []);
+assert.deepEqual(staleTimelineReviews([{ ...stale, featureId: "practical.future.plan_review_date", value: { earliest: "2026-12-11" } }], "2026-12-11"), ["practical.future.plan_review_date"]);
+const topicSnapshot = snapshot();
+topicSnapshot.responses = [answer("money.spending.saving_vs_spending", "o1"), answer("money.spending.experience_priority", "o1")];
+assert.ok(!nextQuestion(topicSnapshot, "money-meaning")?.featureIds.some(id => id.startsWith("money.spending.")));
 console.log(JSON.stringify({
   features: featureDefinitions.length, dimensions: 40, macroDomains: macroDomains.length, questions: questions.length,
   sensitivity: Object.fromEntries(["ordinary", "personal", "restricted"].map(sensitivity => [sensitivity, featureDefinitions.filter(feature => feature.sensitivity === sensitivity).length])),

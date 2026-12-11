@@ -2,7 +2,8 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { AppError } from "@/src/core/errors";
-import { featureDefinitions, questions } from "./content";
+import { allQuestionVersions } from "./content";
+import { allFeatureVersions } from "@/src/content/features";
 import type { AssessmentSnapshot, Correction, Evidence, FeatureState, Response } from "./types";
 
 export async function loadAssessment(userId: string): Promise<{ snapshot: AssessmentSnapshot; states: FeatureState[]; profileVersion: number }> {
@@ -36,7 +37,7 @@ export async function commitAssessment(input: {
     p_user_id: input.userId, p_expected_revision: input.expectedRevision, p_key: input.key,
     p_command: { sha256: input.commandHash }, p_snapshot: input.snapshot, p_response: input.response,
     p_correction: input.correction, p_evidence: input.evidence, p_states: input.states,
-    p_features: featureDefinitions, p_questions: questions, p_withdraw_features: input.withdrawn,
+    p_features: allFeatureVersions, p_questions: allQuestionVersions, p_withdraw_features: input.withdrawn,
   });
   if (error) {
     if (error.code === "40001") throw new AppError("STATE_CONFLICT", "Your story changed in another tab. Reload before editing again.", 409);

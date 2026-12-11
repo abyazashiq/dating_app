@@ -1,4 +1,4 @@
-import { featureDefinitions, macroDomains } from "@/src/modules/assessment";
+import { featureDefinitions, formatFeatureValue, macroDomains, validateAcceptance, validateFeatureValue } from "@/src/modules/assessment";
 import type { Attribute, Correction, Evidence, FeatureDefinition, FeatureState } from "@/src/modules/assessment";
 import type { ReflectionCard } from "./types";
 
@@ -14,12 +14,19 @@ function describeChoice(state: FeatureState): string {
   }
   if (state.featureId === "rel.structure.preferred_structure") return `Your preferred relationship arrangement is “${String(state.value)}”.`;
   if (state.featureId === "rel.children.child_intent") return `Asked whether you want to raise children, you chose “${String(state.value)}”.`;
-  return `For ${definition.reflectionContext}, you chose “${String(state.value)}”.`;
+  return `For ${definition.reflectionContext}, you chose “${formatFeatureValue(state.value)}”${definition.unit ? ` (${definition.unit})` : ""}.`;
 }
 /** Coverage is a heuristic, not a probability of accuracy. Repeated question versions are correlated. */
 export function aggregateFeature(definition: FeatureDefinition, evidence: Evidence[], corrections: Correction[], version: number, now: string): FeatureState {
-  const relevant = evidence.filter(item => item.active && item.featureId === definition.id &&
-    !(definition.elicitation === "direct_only" && item.source !== "direct"));
+  const relevant = evidence.filter(item => {
+    if (!item.active || item.featureId !== definition.id || (definition.elicitation === "direct_only" && item.source !== "direct")) return false;
+    try {
+      if (item.attribute === "value") validateFeatureValue(definition, item.observation, item.definitionVersion ?? (typeof item.observation === "string" ? 2 : definition.version));
+      else if (item.attribute === "acceptablePartner") validateAcceptance(definition, item.observation);
+      else if (typeof item.observation !== "number" || !Number.isFinite(item.observation) || item.observation < 0 || item.observation > 1) return false;
+      return item.weight > 0 && item.weight <= 1;
+    } catch { return false; }
+  });
   const state: FeatureState = {
     featureId: definition.id, version, value: null, importance: null, flexibility: null, acceptablePartner: null,
     certainty: null, evidenceStrength: 0, source: "inferred", evidenceIds: [], context: {},
@@ -35,11 +42,13 @@ export function aggregateFeature(definition: FeatureDefinition, evidence: Eviden
         state.source = correction.action === "confirm" ? "confirmed" : "corrected";
         state.visibility = correction.visibility;
         state.nonNegotiable = correction.action !== "remove" && correction.nonNegotiable;
-        state.context = { note: correction.note, suppressed: correction.action === "remove" };
+       state.context = { note: correction.note, suppressed: correction.action === "remove" };
+       state.valueDefinitionVersion = correction.definitionVersion ?? 2;
       }
       continue;
     }
-    let entries = relevant.filter(item => item.attribute === attribute);
+    // Non-value attributes are never inferred from incidental behavior.
+    let entries = relevant.filter(item => item.attribute === attribute && (attribute === "value" || item.source === "direct"));
     if (entries.some(item => item.source === "direct")) entries = entries.filter(item => item.source === "direct");
     // One contribution per question group, regardless of answer revisions.
     entries = [...new Map(entries.sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(item => [item.questionId, item])).values()];
@@ -47,6 +56,7 @@ export function aggregateFeature(definition: FeatureDefinition, evidence: Eviden
     state.evidenceIds.push(...entries.map(item => item.id));
     if (attribute === "value") {
       state.source = entries[0].source;
+      state.valueDefinitionVersion = entries.at(-1)?.definitionVersion ?? 2;
       state.evidenceStrength = Math.min(1, entries.reduce((sum, item) => sum + item.weight, 0) / 2);
     }
     const contexts = new Set(entries.map(item => item.context));
@@ -55,6 +65,8 @@ export function aggregateFeature(definition: FeatureDefinition, evidence: Eviden
       state.conflict = true;
       continue;
     }
+    // Mixed legacy categorical and typed numeric evidence is a clarification,
+    // never an option-index conversion.
     const numeric = attribute !== "value" && attribute !== "acceptablePartner" || definition.kind === "ordinal";
     if (numeric && entries.every(item => typeof item.observation === "number")) {
       const weight = entries.reduce((sum, item) => sum + item.weight, 0);
@@ -62,7 +74,7 @@ export function aggregateFeature(definition: FeatureDefinition, evidence: Eviden
     } else {
       const tallies = new Map<string, { value: unknown; weight: number }>();
       for (const entry of entries) {
-        const key = stable(entry.observation);
+        const key = stable(definition.kind === "set" && Array.isArray(entry.observation) ? [...entry.observation].sort() : entry.observation);
         tallies.set(key, { value: entry.observation, weight: (tallies.get(key)?.weight ?? 0) + entry.weight });
       }
       const ranked = [...tallies.values()].sort((a, b) => b.weight - a.weight);
@@ -72,6 +84,7 @@ export function aggregateFeature(definition: FeatureDefinition, evidence: Eviden
     }
   }
   if (state.confirmed && state.value !== null) state.evidenceStrength = Math.max(state.evidenceStrength, 0.5);
+  if (state.acceptablePartner === null) state.nonNegotiable = false;
   return state;
 }
 export function aggregateProfile(evidence: Evidence[], corrections: Correction[], version: number, now: string): FeatureState[] {
@@ -113,4 +126,14 @@ export function assessmentReadiness(states: FeatureState[], consentPurposes: str
   const coverage = profileCoverage(states, consentPurposes);
   const coveredDomains = coverage.filter(item => item.status === "A starting picture").length;
   return { ready: missingEssentials.length === 0 && coveredDomains >= 5, missingEssentials, coveredDomains, coverage };
+}
+
+/** Review reminders only: never changes a value, confirmation or visibility. */
+export function staleTimelineReviews(states: FeatureState[], today: string): string[] {
+  return states.filter(state => {
+    if (state.value === null || typeof state.value !== "object" || Array.isArray(state.value)) return false;
+    const value = state.value as { earliest?: unknown; latest?: unknown };
+    return (typeof value.latest === "string" && value.latest < today) ||
+      (state.featureId === "practical.future.plan_review_date" && typeof value.earliest === "string" && value.earliest <= today);
+  }).map(state => state.featureId);
 }

@@ -1,7 +1,7 @@
-# Feature-to-question coverage · registry v2, original questions v1
+# Feature-to-question coverage · version-aware typed assessment
 
 Observed with `npx tsx src/modules/assessment/validate.ts`: **240 exact master keys,
-40 dimensions, eight macrodomains, 243 original questions, 240 covered features,
+40 dimensions, eight macrodomains, 244 current questions, 240 covered features,
 eight chapters**. The original 240 direct question IDs equal their full feature IDs
 (`namespace.suffix`). Three additional explicit multi-evidence moments are listed
 below. Each cell below
@@ -16,9 +16,37 @@ floors, option references, direct-only effects and prerequisite cycles.
 | Money and meaning | 30 | 16 |
 | When life gets complicated | 42 | 18 |
 | Home and belonging | 24 | 15 |
-| Your everyday world | 44 | 15 |
+| Your everyday world | 45 | 15 |
 | What matters to you | 24 | 12 |
 | The adventures ahead | 13 | 8 |
+
+## Typed versions and compatibility
+
+All 243 earlier question definitions remain available unchanged. Sixteen direct
+questions now have v2 structured controls; registry metadata for those features is
+v3 (other metadata remains v2). `allQuestionVersions` has 260 definitions;
+`questions` has 244 current IDs, including one new original leisure ranking moment.
+V1 options remain categorical facts, never coerced into typed values.
+
+| Current typed format | Exact feature/question IDs |
+|---|---|
+| Multi-select set | `life.leisure.interest_set`, `practical.time.meeting_availability`, `practical.time.contact_windows`, `geo.mobility.relocation_conditions`, `practical.region.accessible_meeting_needs` |
+| Numeric range | `career.balance.weekly_hours_band` (hours/week, 0–100), `practical.region.travel_limit` (one-way minutes, 0–360) |
+| Date window / duration | `rel.marriage.timeline`, `rel.children.child_timing`, `career.education.study_timeline`, `geo.distance.max_duration` (months), `practical.future.plan_review_date` |
+| Five-step spectrum | `rel.intent.commitment_desire`, `rel.intent.intent_certainty`, `interact.growth.novelty_openness` |
+| Allowlisted conditional agreement | `geo.distance.reunion_plan` |
+| Accessible tap-order/up-down ranking | `moment.leisure-priorities` → `life.leisure.interest_set`; ordered IDs retained in response; no inferred importance or acceptance |
+
+Sets contain controlled strings; ranges contain numeric min/max; timeline dates
+are ISO calendar dates. Open/unknown windows do not imply unlimited acceptance.
+Geographic scope bands remain contextual descriptions, not invented country/city
+IDs: primary's identity/preferences remain the geographic feasibility authority.
+No unchanged categorical feature acquires ordinal option-index distances.
+
+Every feature still has its direct ID in the table below. Independent reflection
+controls explicitly elicit importance, flexibility, certainty and directed partner
+acceptance; none is an incidental question effect. Conditional acceptance only
+allows `set_overlap`, `range_overlap`, `timeline_overlap` with validated arguments.
 
 ## Macrodomains and supplemental moments
 

@@ -6,10 +6,14 @@ first with one-click confirmation, linked correction/restoration and independent
 importance/acceptance/flexibility buttons. Three explicitly paired hypothetical
 moments add direct ordinary evidence at half-weight without hidden attribute
 inference. Actual SQL transaction/RLS behavior has passed disposable PGlite checks;
-hosted Supabase remains unverified. Typed sets/exact timelines are still not done.
+hosted Supabase remains unverified. Typed sets, numeric ranges, ISO date windows,
+duration windows, normalized meaningful spectra and controlled conditions now
+preserve structured values end to end. Ranking response order remains explicit
+context, never an inferred importance or partner-acceptance score.
 
 Pure public seam: `index.ts` exports `aggregateFeature`, `aggregateProfile`,
-`buildReflections`, `profileCoverage`, `assessmentReadiness`, `ReflectionCard`.
+`buildReflections`, `profileCoverage`, `assessmentReadiness`,
+`staleTimelineReviews(states,today)`, `ReflectionCard`.
 Server seam: `server.ts` exports `getReflection`, `correctFeature`.
 Only assessment's public seams are imported.
 
@@ -19,8 +23,13 @@ Repeated question groups count once; numeric ordinal observations use weighted
 means; categorical/structured values use a 0.65 winning-weight threshold.
 Contradictory contexts remain a conflict, not an averaged assertion. Structured
 values are preserved, never converted to arbitrary category-index distances.
-All current content uses direct categorical evidence; the numeric path is checked
-with a synthetic ordinal definition in the pure validation script.
+`FeatureState.valueDefinitionVersion` identifies the definition that validates the
+value; absent historical markers mean legacy metadata v2. Existing `version`
+continues to identify profile recomputation, not content schema. Legacy category
+strings remain valid with v2; they are not normalized from option indices.
+Sets compare unordered membership; structured ranges/windows are not averaged.
+Numeric averaging applies only to meaningful ordinary ordinals. Non-value
+attributes reject inferred evidence. Removing acceptance clears a hard boundary.
 
 Private reflections include own evidence references and neutral direct-choice
 templates, no personality diagnosis. Notes are stored privately but not parsed,
@@ -29,6 +38,20 @@ Each attribute has its own explicit editor; flexibility is not partner acceptanc
 Shareability applies only to the selected position; no public reflection feed is
 provided. Consumers must whitelist permitted shared positions and never serialize
 owner state wholesale.
+
+Reflection renders typed values and original version-specific evidence. Separate
+acceptance controls support set, numeric range, explicit any, and closed date
+overlap windows; unknown stays unknown until deliberately saved. The allowlisted
+conditional acceptance rules are `set_overlap {values}`, `range_overlap {min,max}`,
+`timeline_overlap {earliest,latest}`. Actual reunion conditions separately allow
+`firm_reunion_date {date}`, `target_reunion_window {earliest?,latest?,durationMonths?,certainty?}`,
+`regular_review {everyMonths}`, `no_reunion_requirement {}`.
+
+Expired latest dates and reached review dates show private review reminders.
+Edit, reconfirm, remove and reset-to-private are explicit actions; no date or
+confirmed position changes automatically. Reconfirming does not extend an expired
+window. The page links to primary-owned `/profile/preview`; this module does not
+implement or claim public publishing.
 
 Database shape: `feature_states(user_id uuid, feature_id text, state jsonb)`.
 Owner-only SELECT; no authenticated INSERT/UPDATE/DELETE or commit-RPC execution.

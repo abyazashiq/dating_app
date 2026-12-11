@@ -2,7 +2,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
-import { activeResponses, deriveEvidence, featureDefinitions, questionById, questions } from "./index";
+import { activeResponses, allFeatureVersions, allQuestionVersions, deriveEvidence, featureDefinitions, legacyQuestionById, questionById } from "./index";
 import { aggregateProfile } from "@/src/modules/inference";
 import type { AssessmentSnapshot, Correction, Response } from "./types";
 
@@ -34,11 +34,11 @@ async function main() {
       const states = aggregateProfile(evidence, snapshot.corrections, expected + 1, now);
       const parameters = [user, expected, key, JSON.stringify({ sha256: hash }), JSON.stringify(snapshot),
         response && JSON.stringify(response), correction && JSON.stringify(correction), JSON.stringify(evidence),
-        JSON.stringify(states), JSON.stringify(featureDefinitions), JSON.stringify(questions), withdrawn];
+        JSON.stringify(states), JSON.stringify(allFeatureVersions), JSON.stringify(allQuestionVersions), withdrawn];
       return (await db.query<{ revision: number }>("select public.commit_assessment($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) as revision", parameters)).rows[0].revision;
     };
     const save = async (questionId: string, optionId: string) => {
-      const question = questionById.get(questionId)!;
+      const question = legacyQuestionById.get(questionId)!;
       const response: Response = { id: crypto.randomUUID(), questionId, questionVersion: question.version, optionId,
         active: true, status: "answered", createdAt: now, presentedOrder: question.options.map(option => option.id) };
       snapshot.responses = activeResponses({ ...snapshot, responses: [...snapshot.responses.filter(item => item.questionId !== questionId), response] });
@@ -53,6 +53,21 @@ async function main() {
     snapshot.revision = 1;
     await save("rel.marriage.marriage_intent", "o1");
     await save("rel.marriage.timeline", "o1");
+    await db.exec("reset role");
+    const legacyTimeline = (await db.query<{ state: { value: unknown } }>("select state from public.feature_states where user_id=$1 and feature_id='rel.marriage.timeline'", [user])).rows[0].state;
+    assert.equal(legacyTimeline.value, "Within two years");
+    const typedTimeline: Response = { id: crypto.randomUUID(), questionId: "rel.marriage.timeline", questionVersion: 2,
+      optionId: null, answer: { type: "timeline", value: { earliest: "2028-01-01", latest: "2030-01-01" } },
+      status: "answered", active: true, createdAt: now, presentedOrder: questionById.get("rel.marriage.timeline")!.options.map(option => option.id) };
+    snapshot.responses = [...snapshot.responses.filter(response => response.questionId !== typedTimeline.questionId), typedTimeline];
+    await db.exec("set role service_role");
+    snapshot.revision = await commit(typedTimeline);
+    await db.exec("reset role");
+    assert.deepEqual((await db.query<{ state: { value: unknown } }>("select state from public.feature_states where user_id=$1 and feature_id='rel.marriage.timeline'", [user])).rows[0].state.value,
+      { earliest: "2028-01-01", latest: "2030-01-01" });
+    const versions = await db.query<{ question_version: number }>("select question_version from public.assessment_response_revisions where user_id=$1 and question_id='rel.marriage.timeline' order by question_version", [user]);
+    assert.deepEqual(versions.rows.map(row => row.question_version), [1, 2]);
+    await db.exec("set role service_role");
     await save("moment.friends-for-dinner", "o1");
     await save("rel.marriage.marriage_intent", "o3");
     await db.exec("reset role");
@@ -90,7 +105,7 @@ async function main() {
     const consent = (await db.query<{ withdrawn_at: string | null }>("select * from public.assessment_topic_consents where user_id=$1", [user])).rows[0];
     assert.ok(consent.withdrawn_at);
     assert.equal((await db.query<{ profile_version: number }>("select profile_version from public.accounts where id=$1", [user])).rows[0].profile_version, snapshot.revision);
-    console.log("PASS: actual 0200/0300 migrations; service-only RPC; idempotency/hash conflict; stale revision; branch invalidation; multi-evidence; owner RLS; direct-write/forged-actor denial; restricted history withdrawal; profile version.");
+    console.log("PASS: actual 0200/0300 migrations; immutable v1 and typed v2 response history; typed interval persistence; service-only RPC; idempotency/hash conflict; stale revision; branch invalidation; multi-evidence; owner RLS; direct-write/forged-actor denial; restricted history withdrawal; profile version.");
   } finally { await db.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

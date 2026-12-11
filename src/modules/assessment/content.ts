@@ -2,6 +2,7 @@ import { authoredItems, chapters } from "@/src/content/questions";
 import { featureById, featureDefinitions } from "@/src/content/features";
 import type { Predicate, Question } from "./types";
 import { scenarioQuestions } from "@/src/content/questions/scenarios";
+import { typedQuestions } from "@/src/content/questions/typed";
 
 // Conditional nodes are not asked unless the direct parent makes them applicable.
 const branches: Record<string, { parent: string; options: string[] }> = {
@@ -15,7 +16,7 @@ const branches: Record<string, { parent: string; options: string[] }> = {
   "geo.distance.reunion_plan": { parent: "geo.distance.distance_acceptance", options: ["o1", "o2", "o3"] },
   "career.education.study_timeline": { parent: "career.education.further_study_intent", options: ["o1", "o2", "o4"] },
 };
-export const questions: Question[] = [...authoredItems.map((item): Question => {
+export const legacyQuestions: Question[] = [...authoredItems.map((item): Question => {
   const feature = featureById.get(item.id)!;
   const branch = branches[item.id];
   const prerequisites: Predicate[] = [];
@@ -38,5 +39,12 @@ export const questions: Question[] = [...authoredItems.map((item): Question => {
     skipAllowed: !feature.essential, revealPolicy: "owner_only", locale: "en",
   };
 }), ...scenarioQuestions];
+export const legacyQuestionById = new Map(legacyQuestions.map(question => [question.id, question]));
+const upgrades = typedQuestions(legacyQuestions);
+export const questions: Question[] = [...legacyQuestions.filter(question => !upgrades.some(item => item.id === question.id)), ...upgrades];
+export const allQuestionVersions = [...legacyQuestions, ...upgrades];
+export function getQuestion(id: string, version: number): Question | undefined {
+  return allQuestionVersions.find(question => question.id === id && question.version === version);
+}
 export { chapters, featureDefinitions, featureById };
 export const questionById = new Map(questions.map(question => [question.id, question]));

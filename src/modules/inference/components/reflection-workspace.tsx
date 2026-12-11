@@ -1,12 +1,15 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { featureById, questionById } from "@/src/modules/assessment";
+import { answerValue, featureById, formatFeatureValue, getQuestion, questionById } from "@/src/modules/assessment";
 import type { Attribute, AssessmentSnapshot, FeatureState } from "@/src/modules/assessment";
+import { TypedAnswerControl } from "@/src/modules/assessment/ui";
 import type { ReflectionCard } from "@/src/modules/inference";
+import { staleTimelineReviews } from "@/src/modules/inference";
 
 type Story = AssessmentSnapshot & {
   states: FeatureState[]; reflections: ReflectionCard[];
+  reviewDate?: string;
   readiness: { ready: boolean; missingEssentials: string[]; coverage: { domain: string; label: string; status: string; known: number; applicable: number }[] };
 };
 const button = "min-h-11 rounded-xl border border-border px-4 py-3 hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50";
@@ -19,6 +22,7 @@ export function ReflectionWorkspace() {
   const [editId, setEditId] = useState<string | null>(null);
   const [editAttribute, setEditAttribute] = useState<Attribute>("value");
   const [pending, setPending] = useState<Record<string, unknown> | null>(null);
+  const today = story?.reviewDate;
   const load = useCallback(async () => {
     try {
       const response = await fetch("/api/v1/assessment", { cache: "no-store" });
@@ -52,7 +56,10 @@ export function ReflectionWorkspace() {
     <p className="text-sm uppercase tracking-widest text-muted-foreground">A private reading · not a label</p>
     <h1 className="mt-3 font-serif text-4xl">Does this sound like you?</h1>
     <p className="mt-4 max-w-2xl text-muted-foreground">These statements come only from your choices. Confirm what fits, correct what does not, or remove a statement. Notes stay private and are never automatically scored.</p>
-    <Link className="my-6 inline-block underline" prefetch={false} href="/assessment">Continue your chapters</Link>
+    <nav className="my-6 flex flex-wrap gap-5" aria-label="Reflection navigation">
+      <Link className="underline" prefetch={false} href="/assessment">Continue your chapters</Link>
+      <Link className="underline" prefetch={false} href="/profile/preview">Review your public profile preview</Link>
+    </nav>
     {error && <section role="alert" className="mb-6 rounded-xl border border-destructive p-5"><p>{error}</p>
       <div className="mt-3 flex gap-3">{pending && <button className={button} disabled={busy} onClick={() => void save(pending)}>Retry same change</button>}
         <button className={button} disabled={busy} onClick={() => void load()}>Reload saved reflection</button></div></section>}
@@ -73,18 +80,24 @@ export function ReflectionWorkspace() {
           <p className="text-sm text-muted-foreground">{card.confirmationState === "confirmed" ? "Confirmed by you" : "For your review"} · private reflection</p>
           <h2 className="mt-3 font-serif text-xl">{card.explanation}</h2>
           <p className="mt-3">{card.sentence}</p><p className="mt-3 text-sm text-muted-foreground">{card.uncertainty}</p>
+          {today && staleTimelineReviews([state], today).length > 0 && <section className="mt-4 rounded-xl border border-border p-4" aria-label="Timeline review">
+            <h3 className="font-medium">Is this plan still current?</h3>
+            <p className="mt-2 text-sm">This date window has ended, or your chosen review date has arrived. Your confirmed answer has not been changed. Edit the dates below, explicitly reconfirm the original answer, or remove it. Reconfirming does not extend the saved dates.</p>
+            <button className={`${button} mt-3`} disabled={busy || !!pending} onClick={() => { setEditAttribute("value"); setEditId(state.featureId); }}>Review or update this timeline</button>
+          </section>}
           <details className="mt-4"><summary className="min-h-11 cursor-pointer py-2 text-sm underline">Why this appears</summary>
             <ul className="space-y-2 text-sm">{card.evidenceRefs.map(id => {
               const response = story.responses.find(item => id.startsWith(`${item.id}:`));
-              const question = response && questionById.get(response.questionId);
-              return <li key={id}>{question?.prompt} — {question?.options.find(option => option.id === response?.optionId)?.label ?? "A structured correction"}</li>;
+              const question = response && getQuestion(response.questionId, response.questionVersion);
+              return <li key={id}>{question?.prompt} — {question && response ? formatFeatureValue(answerValue(question, response)) : "A structured correction"}</li>;
             })}</ul>
             {!card.evidenceRefs.length && <p className="text-sm">This comes from your explicit correction or confirmation.</p>}
           </details>
           <div className="mt-3 flex flex-wrap gap-3">
-            {state.value !== null && <button className={button} disabled={busy || !!pending} onClick={() => void save({ featureId: state.featureId, attribute: "value", action: "confirm", value: state.value, visibility: state.visibility, nonNegotiable: state.nonNegotiable, note: typeof state.context.note === "string" ? state.context.note : "" })}>Yes, this fits</button>}
+            {state.value !== null && <button className={button} disabled={busy || !!pending} onClick={() => void save({ featureId: state.featureId, attribute: "value", action: "confirm", value: state.value, definitionVersion: state.valueDefinitionVersion ?? 2, visibility: state.visibility, nonNegotiable: state.nonNegotiable, note: typeof state.context.note === "string" ? state.context.note : "" })}>Yes, this fits</button>}
             <button className={button} disabled={busy || !!pending} onClick={() => { setEditAttribute("value"); setEditId(editId === state.featureId ? null : state.featureId); }}>Correct my position</button>
             <button className={button} disabled={busy || !!pending} onClick={() => void save({ featureId: state.featureId, attribute: "value", action: "remove", value: null })}>Remove statement</button>
+            {state.visibility === "shareable" && state.value !== null && <button className={button} disabled={busy || !!pending} onClick={() => void save({ featureId: state.featureId, attribute: "value", action: "confirm", value: state.value, definitionVersion: state.valueDefinitionVersion ?? 2, visibility: "private", nonNegotiable: state.nonNegotiable, note: typeof state.context.note === "string" ? state.context.note : "" })}>Reset this position to private</button>}
           </div>
           <div className="mt-3 flex flex-wrap gap-3" aria-label="Independent preference controls">
             {(["importance", "acceptablePartner", "flexibility"] as const).map(attribute => <button key={attribute} className={`${button} text-sm`} disabled={busy || !!pending}
@@ -114,20 +127,41 @@ function FeatureEditor({ state, busy, onSave, initialAttribute = "value" }: { st
   const [visibility, setVisibility] = useState(state.visibility);
   const [nonNegotiable, setNonNegotiable] = useState(state.nonNegotiable);
   const [note, setNote] = useState(typeof state.context.note === "string" ? state.context.note : "");
-  return <form className="mt-6 space-y-4 border-t border-border pt-5" onSubmit={event => {
-    event.preventDefault();
-    onSave({ featureId: state.featureId, attribute, action: "correct", value: attribute === "value" ? value : attribute === "acceptablePartner" ? { type: "set", values: accepted } : amount, visibility, nonNegotiable: canBeBoundary && nonNegotiable, note });
-  }}>
+  const [acceptanceType, setAcceptanceType] = useState(state.acceptablePartner?.type ?? "");
+  const [rangeMin, setRangeMin] = useState(state.acceptablePartner?.type === "range" ? String(state.acceptablePartner.min) : "");
+  const [rangeMax, setRangeMax] = useState(state.acceptablePartner?.type === "range" ? String(state.acceptablePartner.max) : "");
+  const [acceptEarliest, setAcceptEarliest] = useState("");
+  const [acceptLatest, setAcceptLatest] = useState("");
+  const question = questionById.get(feature.id)!;
+  const typed = !["choice", "scenario", "tradeoff"].includes(question.format);
+  const save = (value: unknown) => onSave({ featureId: state.featureId, attribute, action: "correct", value, definitionVersion: feature.version, visibility, nonNegotiable: canBeBoundary && nonNegotiable, note });
+  const special = attribute === "value" && typed;
+  return <div className="mt-6 space-y-4 border-t border-border pt-5">
     <label className="block">What would you like to edit?
       <select className="mt-2 block min-h-11 w-full rounded-lg border border-border bg-background p-2" value={attribute} onChange={event => setAttribute(event.target.value as Attribute)}>
         <option value="value">My own position</option><option value="importance">How important this is to me</option>
         <option value="flexibility">My willingness to change my own position</option><option value="acceptablePartner">Partner positions I accept</option><option value="certainty">How settled my position feels</option>
       </select>
     </label>
-    {attribute === "value" ? <label className="block">My position<select className="mt-2 block min-h-11 w-full rounded-lg border border-border bg-background p-2" value={value} onChange={event => setValue(event.target.value)}>
+    {attribute === "value" ? typed ? <p className="text-sm">Use the structured control below to state a new position. Earlier categorical answers remain unchanged until you save a replacement.</p>
+      : <label className="block">My position<select className="mt-2 block min-h-11 w-full rounded-lg border border-border bg-background p-2" value={value} onChange={event => setValue(event.target.value)}>
       {feature.options.map(option => <option key={option}>{option}</option>)}</select></label>
-      : attribute === "acceptablePartner" ? <fieldset><legend>Choose only positions you genuinely accept; none selected means no accepted positions, not “anything”.</legend>
-        {feature.options.map(option => <label className="mt-2 flex min-h-11 items-center gap-3" key={option}><input type="checkbox" checked={accepted.includes(option)} onChange={event => setAccepted(current => event.target.checked ? [...current, option] : current.filter(item => item !== option))} />{option}</label>)}
+      : attribute === "acceptablePartner" ? <fieldset><legend>State acceptance separately; it is never inferred from your own position.</legend>
+        <label className="block">Acceptance rule<select className="mt-2 block min-h-11 w-full rounded-lg border border-border bg-background p-2" value={acceptanceType} onChange={event => setAcceptanceType(event.target.value)}>
+          <option value="">Unknown · choose only if you want to state acceptance</option><option value="any">Any position on this topic</option>
+          {["category", "set"].includes(feature.kind) && <option value="set">Only selected positions</option>}
+          {["ordinal", "range"].includes(feature.kind) && <option value="range">Only this numeric range</option>}
+          {feature.kind === "timeline" && <option value="conditional">An overlapping closed date window</option>}
+        </select></label>
+        {acceptanceType === "set" && <><p className="mt-3 text-sm">None selected explicitly means no accepted positions, not “anything”.</p>{feature.options.map(option => <label className="mt-2 flex min-h-11 items-center gap-3" key={option}><input type="checkbox" checked={accepted.includes(option)} onChange={event => setAccepted(current => event.target.checked ? [...current, option] : current.filter(item => item !== option))} />{option}</label>)}</>}
+        {acceptanceType === "range" && <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label>Accepted minimum<input className="mt-2 block min-h-11 w-full rounded-lg border border-border bg-background p-2" type="number" min={feature.allowedMin} max={feature.allowedMax} step={feature.kind === "ordinal" ? 0.25 : 1} value={rangeMin} onChange={event => setRangeMin(event.target.value)} /></label>
+          <label>Accepted maximum<input className="mt-2 block min-h-11 w-full rounded-lg border border-border bg-background p-2" type="number" min={feature.allowedMin} max={feature.allowedMax} step={feature.kind === "ordinal" ? 0.25 : 1} value={rangeMax} onChange={event => setRangeMax(event.target.value)} /></label>
+        </div>}
+        {acceptanceType === "conditional" && feature.kind === "timeline" && <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label>Accepted earliest<input className="mt-2 block min-h-11 w-full rounded-lg border border-border bg-background p-2" type="date" value={acceptEarliest} onChange={event => setAcceptEarliest(event.target.value)} /></label>
+          <label>Accepted latest<input className="mt-2 block min-h-11 w-full rounded-lg border border-border bg-background p-2" type="date" value={acceptLatest} onChange={event => setAcceptLatest(event.target.value)} /></label>
+        </div>}
       </fieldset> : <label className="block">{attribute === "flexibility" ? "My own willingness to change; not consent to a partner's plan" : attribute === "importance" ? "Personal importance" : "How settled I feel"}
         <select className="mt-2 block min-h-11 w-full rounded-lg border border-border bg-background p-2" value={amount} onChange={event => setAmount(Number(event.target.value))}>
           <option value={0}>Not at all</option><option value={0.25}>A little</option><option value={0.5}>Moderately</option><option value={0.75}>Very</option><option value={1}>Completely</option>
@@ -139,8 +173,13 @@ function FeatureEditor({ state, busy, onSave, initialAttribute = "value" }: { st
         : <p>This is context only, not a partner filter. Consent and protected identity are never negotiable scores.</p>}
     </>}
     <label className="block">Optional private context (not automatically scored)<textarea maxLength={500} className="mt-2 block w-full rounded-lg border border-border bg-background p-3" value={note} onChange={event => setNote(event.target.value)} /></label>
-    <div className="flex flex-wrap gap-3"><button className={button} type="submit" disabled={busy}>Save this control</button>
+    {special && <TypedAnswerControl key={`${feature.id}:${attribute}`} question={question} busy={busy} saveLabel="Save this control"
+      onSave={answer => save(answerValue(question, { optionId: null, answer }))} />}
+    <div className="flex flex-wrap gap-3">{!special && <button className={button} type="button"
+      disabled={busy || (attribute === "acceptablePartner" && (!acceptanceType || (acceptanceType === "range" && (!rangeMin || !rangeMax)) || (acceptanceType === "conditional" && (!acceptEarliest || !acceptLatest))))}
+      onClick={() => save(attribute === "value" ? value : attribute === "acceptablePartner" ?
+        acceptanceType === "range" ? { type: "range", min: Number(rangeMin), max: Number(rangeMax) } : acceptanceType === "conditional" ? { type: "conditional", ruleId: "timeline_overlap", args: { earliest: acceptEarliest, latest: acceptLatest } } : acceptanceType === "any" ? { type: "any" } : { type: "set", values: accepted } : amount)}>Save this control</button>}
       {attribute !== "value" && <button type="button" className={button} disabled={busy} onClick={() => onSave({ featureId: state.featureId, attribute, action: "remove", value: null })}>Reset this control to unknown</button>}
     </div>
-  </form>;
+  </div>;
 }
