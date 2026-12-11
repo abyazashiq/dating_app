@@ -50,10 +50,14 @@ npm run lint
 npm run build
 npm run start
 npm run validate:content
+npm run validate:docs
+npm run check:host-limits
 npm run check:seed
 npm run smoke:scoring
 npm run smoke:content-flow
 npm run smoke:db
+npm run smoke:communication
+npm run smoke:games
 ```
 
 `smoke:db` uses disposable in-memory PostgreSQL, never your hosted database.

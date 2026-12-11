@@ -185,7 +185,7 @@ async function main() {
     assert.deepEqual(hidden.sharedStory, []);
     await actor(users[5]);
     await assert.rejects(() => db.query("select public.internal_public_story($1,true)", [users[6]]), /permission denied/);
-    assert.equal(await value<string>("select public.matching_model_version() as value"), "mutual-v3");
+    assert.equal(await value<string>("select public.matching_model_version() as value"), "mutual-v4");
     console.log("PASS: private/allowed public preview, separate publish consent, stale-version denial and internal-helper isolation");
     await db.exec("reset role");
     await db.query("update public.matching_allocation_config set recipient_weekly_cap=5");
@@ -208,7 +208,7 @@ async function main() {
     const oldModel = crypto.randomUUID(), oldBatch = crypto.randomUUID();
     await db.query("insert into public.recommendation_batches(id,user_id,profile_version) values($1,$2,1)", [oldBatch, users[5]]);
     await db.query(`insert into public.recommendations(id,batch_id,user_id,candidate_id,rank,profile_versions,scores,model_version)
-      values($1,$2,$3,$4,1,'{"viewer":1,"candidate":1}','{"mutual":0.9,"coverage":1,"feasibility":1}','mutual-v2')`,
+      values($1,$2,$3,$4,1,'{"viewer":1,"candidate":1}','{"mutual":0.9,"coverage":1,"feasibility":1}','mutual-v3')`,
       [oldModel, oldBatch, users[5], users[4]]);
     await actor(users[5]);
     assert.equal(await value("select public.can_view_profile_media($1) as value", [users[4]]), false, "Old scoring model cannot authorize a known photo ID");

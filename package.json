@@ -15,6 +15,8 @@
     "smoke:content-flow": "tsx scripts/smoke-content-flow.ts",
     "smoke:db": "tsx scripts/smoke-db.ts",
     "smoke:browser": "tsx scripts/smoke-browser.ts",
+    "smoke:communication": "tsx src/modules/chat/message-state.test.ts && tsx src/modules/connections/interest-chat.test.ts",
+    "smoke:games": "tsx src/modules/games/relations.test.ts && node src/modules/games/smoke.mjs",
     "validate:content": "tsx src/modules/assessment/validate.ts && tsx src/content/games/validate.ts",
     "validate:docs": "tsx scripts/validate-docs.ts",
     "check:host-limits": "tsx scripts/check-host-limits.ts",

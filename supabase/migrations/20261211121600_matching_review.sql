@@ -1,3 +1,10 @@
+-- Corrected distance/explicit-empty-acceptance semantics invalidate even v3
+-- decisions. All authorization helpers reference this single current version.
+create or replace function public.matching_model_version()
+returns text language sql immutable set search_path='' as $$ select 'mutual-v4'::text $$;
+alter table public.matching_scores alter column model_version set default 'mutual-v4';
+alter table public.recommendations alter column model_version set default 'mutual-v4';
+
 -- Allocation and prepayment must use the same exposure/pending-interest rule.
 -- Repeated presentation to one viewer counts as one reach, not multiple people.
 create function public.internal_candidate_allocatable(p_viewer uuid,p_candidate uuid)

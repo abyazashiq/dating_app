@@ -4,8 +4,10 @@ Generated offline by `npm exec -- tsx scripts/generate-notices.ts`.
 Lockfile SHA-256: `25e64b95c77b0123e4925fd24ac3862f6d602ab2c40edca18feecae7584fc078`.
 This is an inventory of this lockfile, not a claim that every optional package is
 installed or shipped to browsers. Runtime/dev/nested packages are all included.
-Rerun after primary integrates dependency changes. 14 exact-installed packages
-had no readable root LICENSE/COPYING/NOTICE; this is a disclosure gap, not permission.
+Rerun after primary integrates dependency changes. 11 exact-installed packages
+had neither a readable root LICENSE/COPYING/NOTICE nor a reviewed exact-version
+supplement; this is a disclosure gap, not permission. Complete embedded notices and
+the pinned esbuild supplement are retained; bare README license labels do not count.
 
 The bundled Next.js distribution may contain additional compiled dependencies;
 retain its upstream package and all notices when redistributing, not just this summary.
@@ -109,7 +111,7 @@ Reviewer: M12 automated offline register; release owner reviews unresolved entri
 | node_modules/@esbuild/sunos-x64 | 0.28.2 | MIT | https://registry.npmjs.org/@esbuild/sunos-x64/-/sunos-x64-0.28.2.tgz | not installed at locked version | No installed root notice; inspect package source before redistribution |
 | node_modules/@esbuild/win32-arm64 | 0.28.2 | MIT | https://registry.npmjs.org/@esbuild/win32-arm64/-/win32-arm64-0.28.2.tgz | not installed at locked version | No installed root notice; inspect package source before redistribution |
 | node_modules/@esbuild/win32-ia32 | 0.28.2 | MIT | https://registry.npmjs.org/@esbuild/win32-ia32/-/win32-ia32-0.28.2.tgz | not installed at locked version | No installed root notice; inspect package source before redistribution |
-| node_modules/@esbuild/win32-x64 | 0.28.2 | MIT | https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.28.2.tgz; git+https://github.com/evanw/esbuild.git | exact installed | No installed root notice; inspect package source before redistribution |
+| node_modules/@esbuild/win32-x64 | 0.28.2 | MIT | https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.28.2.tgz; git+https://github.com/evanw/esbuild.git | exact installed | `docs/licenses/esbuild-0.28.2.txt — https://raw.githubusercontent.com/evanw/esbuild/609683d892977362a0f99026cb74b96263d728a9/LICENSE.md (npm 0.28.2 gitHead; retrieved 2026-12-11)` |
 | node_modules/@eslint-community/eslint-utils | 4.10.1 | MIT | https://registry.npmjs.org/@eslint-community/eslint-utils/-/eslint-utils-4.10.1.tgz; https://github.com/eslint-community/eslint-utils | exact installed | `node_modules/@eslint-community/eslint-utils/LICENSE` |
 | node_modules/@eslint-community/eslint-utils/node_modules/eslint-visitor-keys | 3.4.3 | Apache-2.0 | https://registry.npmjs.org/eslint-visitor-keys/-/eslint-visitor-keys-3.4.3.tgz; eslint/eslint-visitor-keys | exact installed | `node_modules/@eslint-community/eslint-utils/node_modules/eslint-visitor-keys/LICENSE` |
 | node_modules/@eslint-community/regexpp | 4.12.4 | MIT | https://registry.npmjs.org/@eslint-community/regexpp/-/regexpp-4.12.4.tgz; https://github.com/eslint-community/regexpp | exact installed | `node_modules/@eslint-community/regexpp/LICENSE` |
@@ -364,7 +366,7 @@ Reviewer: M12 automated offline register; release owner reviews unresolved entri
 | node_modules/eslint-visitor-keys | 4.2.1 | Apache-2.0 | https://registry.npmjs.org/eslint-visitor-keys/-/eslint-visitor-keys-4.2.1.tgz; https://github.com/eslint/js.git | exact installed | `node_modules/eslint-visitor-keys/LICENSE` |
 | node_modules/espree | 10.4.0 | BSD-2-Clause | https://registry.npmjs.org/espree/-/espree-10.4.0.tgz; https://github.com/eslint/js.git | exact installed | `node_modules/espree/LICENSE` |
 | node_modules/esquery | 1.7.0 | BSD-3-Clause | https://registry.npmjs.org/esquery/-/esquery-1.7.0.tgz; https://github.com/estools/esquery.git | exact installed | `node_modules/esquery/license.txt` |
-| node_modules/esrecurse | 4.3.0 | BSD-2-Clause | https://registry.npmjs.org/esrecurse/-/esrecurse-4.3.0.tgz; https://github.com/estools/esrecurse.git | exact installed | No installed root notice; inspect package source before redistribution |
+| node_modules/esrecurse | 4.3.0 | BSD-2-Clause | https://registry.npmjs.org/esrecurse/-/esrecurse-4.3.0.tgz; https://github.com/estools/esrecurse.git | exact installed | `node_modules/esrecurse/esrecurse.js — Exact installed esrecurse@4.3.0 leading copyright/BSD notice` |
 | node_modules/estraverse | 5.3.0 | BSD-2-Clause | https://registry.npmjs.org/estraverse/-/estraverse-5.3.0.tgz; http://github.com/estools/estraverse.git | exact installed | `node_modules/estraverse/LICENSE.BSD` |
 | node_modules/esutils | 2.0.3 | BSD-2-Clause | https://registry.npmjs.org/esutils/-/esutils-2.0.3.tgz; http://github.com/estools/esutils.git | exact installed | `node_modules/esutils/LICENSE.BSD` |
 | node_modules/fast-deep-equal | 3.1.3 | MIT | https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz; git+https://github.com/epoberezkin/fast-deep-equal.git | exact installed | `node_modules/fast-deep-equal/LICENSE` |
@@ -407,7 +409,7 @@ Reviewer: M12 automated offline register; release owner reviews unresolved entri
 | node_modules/iceberg-js | 0.8.1 | MIT | https://registry.npmjs.org/iceberg-js/-/iceberg-js-0.8.1.tgz; https://github.com/supabase/iceberg-js | exact installed | `node_modules/iceberg-js/LICENSE` |
 | node_modules/ignore | 5.3.2 | MIT | https://registry.npmjs.org/ignore/-/ignore-5.3.2.tgz; git@github.com:kaelzhang/node-ignore.git | exact installed | `node_modules/ignore/LICENSE-MIT` |
 | node_modules/import-fresh | 3.3.1 | MIT | https://registry.npmjs.org/import-fresh/-/import-fresh-3.3.1.tgz; sindresorhus/import-fresh | exact installed | `node_modules/import-fresh/license` |
-| node_modules/imurmurhash | 0.1.4 | MIT | https://registry.npmjs.org/imurmurhash/-/imurmurhash-0.1.4.tgz; https://github.com/jensyt/imurmurhash-js | exact installed | No installed root notice; inspect package source before redistribution |
+| node_modules/imurmurhash | 0.1.4 | MIT | https://registry.npmjs.org/imurmurhash/-/imurmurhash-0.1.4.tgz; https://github.com/jensyt/imurmurhash-js | exact installed | `node_modules/imurmurhash/README.md — Exact installed imurmurhash@0.1.4 README embedded complete MIT notice` |
 | node_modules/internal-slot | 1.1.0 | MIT | https://registry.npmjs.org/internal-slot/-/internal-slot-1.1.0.tgz; git+https://github.com/ljharb/internal-slot.git | exact installed | `node_modules/internal-slot/LICENSE` |
 | node_modules/is-array-buffer | 3.0.5 | MIT | https://registry.npmjs.org/is-array-buffer/-/is-array-buffer-3.0.5.tgz; git+https://github.com/inspect-js/is-array-buffer.git | exact installed | `node_modules/is-array-buffer/LICENSE` |
 | node_modules/is-async-function | 2.1.1 | MIT | https://registry.npmjs.org/is-async-function/-/is-async-function-2.1.1.tgz; git://github.com/inspect-js/is-async-function.git | exact installed | `node_modules/is-async-function/LICENSE` |
@@ -969,6 +971,34 @@ SOFTWARE.
 
 ### Notice 9
 
+Sources: `docs/licenses/esbuild-0.28.2.txt — https://raw.githubusercontent.com/evanw/esbuild/609683d892977362a0f99026cb74b96263d728a9/LICENSE.md (npm 0.28.2 gitHead; retrieved 2026-12-11)`, `node_modules/esbuild/LICENSE.md`
+
+~~~~text
+MIT License
+
+Copyright (c) 2020 Evan Wallace
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~~
+
+### Notice 10
+
 Sources: `node_modules/@eslint-community/eslint-utils/LICENSE`, `node_modules/@eslint-community/regexpp/LICENSE`, `node_modules/@next/eslint-plugin-next/node_modules/@eslint-community/eslint-utils/LICENSE`
 
 ~~~~text
@@ -995,7 +1025,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 10
+### Notice 11
 
 Sources: `node_modules/@eslint-community/eslint-utils/node_modules/eslint-visitor-keys/LICENSE`, `node_modules/@next/eslint-plugin-next/node_modules/eslint-visitor-keys/LICENSE`, `node_modules/@typescript-eslint/visitor-keys/node_modules/eslint-visitor-keys/LICENSE`, `node_modules/eslint-visitor-keys/LICENSE`
 
@@ -1203,7 +1233,7 @@ Sources: `node_modules/@eslint-community/eslint-utils/node_modules/eslint-visito
    limitations under the License.
 ~~~~
 
-### Notice 11
+### Notice 12
 
 Sources: `node_modules/@eslint/config-array/LICENSE`, `node_modules/@eslint/config-helpers/LICENSE`, `node_modules/@eslint/core/LICENSE`, `node_modules/@eslint/object-schema/LICENSE`, `node_modules/@eslint/plugin-kit/LICENSE`, `node_modules/@humanfs/core/LICENSE`, `node_modules/@humanfs/node/LICENSE`, `node_modules/@humanwhocodes/module-importer/LICENSE`, `node_modules/@humanwhocodes/retry/LICENSE`, `node_modules/baseline-browser-mapping/LICENSE.txt`
 
@@ -1411,7 +1441,7 @@ Sources: `node_modules/@eslint/config-array/LICENSE`, `node_modules/@eslint/conf
    limitations under the License.
 ~~~~
 
-### Notice 12
+### Notice 13
 
 Sources: `node_modules/@eslint/eslintrc/LICENSE`, `node_modules/@eslint/js/LICENSE`, `node_modules/eslint/LICENSE`
 
@@ -1437,7 +1467,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 13
+### Notice 14
 
 Sources: `node_modules/@floating-ui/core/LICENSE`, `node_modules/@floating-ui/dom/LICENSE`, `node_modules/@floating-ui/react-dom/LICENSE`, `node_modules/@floating-ui/utils/LICENSE`
 
@@ -1464,7 +1494,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 14
+### Notice 15
 
 Sources: `node_modules/@img/colour/LICENSE.md`
 
@@ -1553,7 +1583,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 15
+### Notice 16
 
 Sources: `node_modules/@img/sharp-wasm32/LICENSE`, `node_modules/sharp/LICENSE`
 
@@ -1751,7 +1781,7 @@ third-party archives.
    limitations under the License.
 ~~~~
 
-### Notice 16
+### Notice 17
 
 Sources: `node_modules/@img/sharp-win32-x64/LICENSE`
 
@@ -1949,7 +1979,7 @@ third-party archives.
    limitations under the License.
 ~~~~
 
-### Notice 17
+### Notice 18
 
 Sources: `node_modules/@isaacs/nonrecursive-glob-match/LICENSE.md`
 
@@ -2011,7 +2041,7 @@ will be liable to anyone for any damages related to this
 software or this license, under any kind of legal claim.***
 ~~~~
 
-### Notice 18
+### Notice 19
 
 Sources: `node_modules/@jridgewell/gen-mapping/LICENSE`, `node_modules/@jridgewell/remapping/LICENSE`, `node_modules/@jridgewell/sourcemap-codec/LICENSE`, `node_modules/@jridgewell/trace-mapping/LICENSE`
 
@@ -2037,7 +2067,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 19
+### Notice 20
 
 Sources: `node_modules/@jridgewell/resolve-uri/LICENSE`
 
@@ -2063,7 +2093,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 20
+### Notice 21
 
 Sources: `node_modules/@next/env/license.md`, `node_modules/@next/eslint-plugin-next/license.md`, `node_modules/@next/swc-win32-x64-msvc/license.md`, `node_modules/eslint-config-next/license.md`, `node_modules/next/license.md`
 
@@ -2091,7 +2121,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 21
+### Notice 22
 
 Sources: `node_modules/@next/safe-image-optimization/license.md`, `node_modules/@next/safe-image-optimization-win32-x64-msvc/license.md`
 
@@ -2119,7 +2149,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 22
+### Notice 23
 
 Sources: `node_modules/@nodelib/fs.scandir/LICENSE`, `node_modules/@nodelib/fs.stat/LICENSE`, `node_modules/@nodelib/fs.walk/LICENSE`, `node_modules/fast-glob/LICENSE`, `node_modules/tailwindcss/node_modules/fast-glob/LICENSE`
 
@@ -2147,7 +2177,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 23
+### Notice 24
 
 Sources: `node_modules/@nolyfill/is-core-module/LICENSE`
 
@@ -2175,7 +2205,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 24
+### Notice 25
 
 Sources: `node_modules/@radix-ui/react-arrow/LICENSE`, `node_modules/@radix-ui/react-checkbox/LICENSE`, `node_modules/@radix-ui/react-collection/LICENSE`, `node_modules/@radix-ui/react-compose-refs/LICENSE`, `node_modules/@radix-ui/react-context/LICENSE`, `node_modules/@radix-ui/react-direction/LICENSE`, `node_modules/@radix-ui/react-dismissable-layer/LICENSE`, `node_modules/@radix-ui/react-dropdown-menu/LICENSE`, `node_modules/@radix-ui/react-focus-guards/LICENSE`, `node_modules/@radix-ui/react-focus-scope/LICENSE`, `node_modules/@radix-ui/react-id/LICENSE`, `node_modules/@radix-ui/react-label/LICENSE`, `node_modules/@radix-ui/react-menu/LICENSE`, `node_modules/@radix-ui/react-popper/LICENSE`, `node_modules/@radix-ui/react-portal/LICENSE`, `node_modules/@radix-ui/react-presence/LICENSE`, `node_modules/@radix-ui/react-primitive/LICENSE`, `node_modules/@radix-ui/react-roving-focus/LICENSE`, `node_modules/@radix-ui/react-slot/LICENSE`, `node_modules/@radix-ui/react-use-callback-ref/LICENSE`, `node_modules/@radix-ui/react-use-controllable-state/LICENSE`, `node_modules/@radix-ui/react-use-effect-event/LICENSE`, `node_modules/@radix-ui/react-use-is-hydrated/LICENSE`, `node_modules/@radix-ui/react-use-layout-effect/LICENSE`, `node_modules/@radix-ui/react-use-size/LICENSE`, `node_modules/@radix-ui/utils/LICENSE`
 
@@ -2203,7 +2233,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 25
+### Notice 26
 
 Sources: `node_modules/@rtsao/scc/LICENSE`
 
@@ -2231,7 +2261,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 26
+### Notice 27
 
 Sources: `node_modules/@supabase/auth-js/LICENSE`, `node_modules/@supabase/functions-js/LICENSE`, `node_modules/@supabase/postgrest-js/LICENSE`, `node_modules/@supabase/realtime-js/LICENSE`, `node_modules/@supabase/storage-js/LICENSE`, `node_modules/@supabase/supabase-js/LICENSE`
 
@@ -2259,7 +2289,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 27
+### Notice 28
 
 Sources: `node_modules/@supabase/phoenix/LICENSE.md`
 
@@ -2288,7 +2318,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 28
+### Notice 29
 
 Sources: `node_modules/@supabase/ssr/LICENSE`
 
@@ -2316,7 +2346,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 29
+### Notice 30
 
 Sources: `node_modules/@swc/helpers/LICENSE`
 
@@ -2524,7 +2554,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Notice 30
+### Notice 31
 
 Sources: `node_modules/@types/estree/LICENSE`, `node_modules/@types/json-schema/LICENSE`, `node_modules/@types/node/LICENSE`, `node_modules/@types/react/LICENSE`, `node_modules/@types/react-dom/LICENSE`
 
@@ -2552,7 +2582,7 @@ Sources: `node_modules/@types/estree/LICENSE`, `node_modules/@types/json-schema/
     SOFTWARE
 ~~~~
 
-### Notice 31
+### Notice 32
 
 Sources: `node_modules/@typescript-eslint/eslint-plugin/LICENSE`, `node_modules/@typescript-eslint/parser/LICENSE`, `node_modules/@typescript-eslint/scope-manager/LICENSE`, `node_modules/@typescript-eslint/types/LICENSE`, `node_modules/@typescript-eslint/typescript-estree/LICENSE`, `node_modules/@typescript-eslint/utils/LICENSE`, `node_modules/@typescript-eslint/visitor-keys/LICENSE`, `node_modules/typescript-eslint/LICENSE`
 
@@ -2580,7 +2610,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 32
+### Notice 33
 
 Sources: `node_modules/@typescript-eslint/eslint-plugin/node_modules/ignore/LICENSE-MIT`, `node_modules/ignore/LICENSE-MIT`
 
@@ -2608,7 +2638,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 33
+### Notice 34
 
 Sources: `node_modules/@typescript-eslint/project-service/LICENSE`, `node_modules/@typescript-eslint/tsconfig-utils/LICENSE`
 
@@ -2636,7 +2666,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 34
+### Notice 35
 
 Sources: `node_modules/@typescript-eslint/type-utils/LICENSE`
 
@@ -2664,7 +2694,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 35
+### Notice 36
 
 Sources: `node_modules/@typescript-eslint/typescript-estree/node_modules/balanced-match/LICENSE.md`
 
@@ -2694,7 +2724,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 36
+### Notice 37
 
 Sources: `node_modules/@typescript-eslint/typescript-estree/node_modules/brace-expansion/LICENSE`
 
@@ -2724,7 +2754,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 37
+### Notice 38
 
 Sources: `node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch/LICENSE.md`
 
@@ -2786,7 +2816,7 @@ will be liable to anyone for any damages related to this
 software or this license, under any kind of legal claim._**
 ~~~~
 
-### Notice 38
+### Notice 39
 
 Sources: `node_modules/acorn/LICENSE`
 
@@ -2814,7 +2844,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 39
+### Notice 40
 
 Sources: `node_modules/acorn-jsx/LICENSE`
 
@@ -2840,7 +2870,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 40
+### Notice 41
 
 Sources: `node_modules/ajv/LICENSE`
 
@@ -2868,7 +2898,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 41
+### Notice 42
 
 Sources: `node_modules/any-promise/LICENSE`
 
@@ -2894,7 +2924,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 42
+### Notice 43
 
 Sources: `node_modules/anymatch/LICENSE`
 
@@ -2916,7 +2946,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Notice 43
+### Notice 44
 
 Sources: `node_modules/arg/LICENSE.md`
 
@@ -2944,7 +2974,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 44
+### Notice 45
 
 Sources: `node_modules/argparse/LICENSE`
 
@@ -3205,7 +3235,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
 OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Notice 45
+### Notice 46
 
 Sources: `node_modules/aria-query/LICENSE`, `node_modules/axobject-query/LICENSE`
 
@@ -3413,7 +3443,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Notice 46
+### Notice 47
 
 Sources: `node_modules/array-buffer-byte-length/LICENSE`
 
@@ -3441,7 +3471,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 47
+### Notice 48
 
 Sources: `node_modules/array-includes/LICENSE`, `node_modules/define-properties/LICENSE`
 
@@ -3469,7 +3499,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 48
+### Notice 49
 
 Sources: `node_modules/array.prototype.findlast/LICENSE`, `node_modules/array.prototype.findlastindex/LICENSE`, `node_modules/array.prototype.tosorted/LICENSE`, `node_modules/reflect.getprototypeof/LICENSE`
 
@@ -3497,7 +3527,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 49
+### Notice 50
 
 Sources: `node_modules/array.prototype.flat/LICENSE`, `node_modules/array.prototype.flatmap/LICENSE`
 
@@ -3525,7 +3555,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 50
+### Notice 51
 
 Sources: `node_modules/arraybuffer.prototype.slice/LICENSE`, `node_modules/object.groupby/LICENSE`
 
@@ -3553,7 +3583,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 51
+### Notice 52
 
 Sources: `node_modules/ast-types-flow/LICENSE`
 
@@ -3581,7 +3611,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 52
+### Notice 53
 
 Sources: `node_modules/async-function/LICENSE`
 
@@ -3609,7 +3639,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 53
+### Notice 54
 
 Sources: `node_modules/autoprefixer/LICENSE`, `node_modules/next/node_modules/postcss/LICENSE`, `node_modules/postcss/LICENSE`
 
@@ -3636,7 +3666,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 54
+### Notice 55
 
 Sources: `node_modules/available-typed-arrays/LICENSE`, `node_modules/is-finalizationregistry/LICENSE`, `node_modules/is-weakref/LICENSE`, `node_modules/typed-array-byte-length/LICENSE`, `node_modules/typed-array-byte-offset/LICENSE`, `node_modules/typed-array-length/LICENSE`
 
@@ -3664,7 +3694,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 55
+### Notice 56
 
 Sources: `node_modules/axe-core/LICENSE`
 
@@ -4033,7 +4063,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
       the Mozilla Public License, v. 2.0.
 ~~~~
 
-### Notice 56
+### Notice 57
 
 Sources: `node_modules/axe-core/LICENSE-3RD-PARTY.txt`
 
@@ -4106,7 +4136,7 @@ OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Notice 57
+### Notice 58
 
 Sources: `node_modules/balanced-match/LICENSE.md`
 
@@ -4134,7 +4164,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 58
+### Notice 59
 
 Sources: `node_modules/binary-extensions/license`
 
@@ -4151,7 +4181,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 59
+### Notice 60
 
 Sources: `node_modules/brace-expansion/LICENSE`, `node_modules/isarray/LICENSE`
 
@@ -4179,7 +4209,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 60
+### Notice 61
 
 Sources: `node_modules/braces/LICENSE`, `node_modules/fill-range/LICENSE`, `node_modules/is-number/LICENSE`, `node_modules/micromatch/LICENSE`
 
@@ -4207,7 +4237,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 61
+### Notice 62
 
 Sources: `node_modules/browserslist/LICENSE`
 
@@ -4234,7 +4264,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 62
+### Notice 63
 
 Sources: `node_modules/call-bind/LICENSE`, `node_modules/get-intrinsic/LICENSE`
 
@@ -4262,7 +4292,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 63
+### Notice 64
 
 Sources: `node_modules/call-bind-apply-helpers/LICENSE`, `node_modules/call-bound/LICENSE`, `node_modules/data-view-byte-length/LICENSE`, `node_modules/data-view-byte-offset/LICENSE`, `node_modules/es-define-property/LICENSE`, `node_modules/es-errors/LICENSE`, `node_modules/es-object-atoms/LICENSE`, `node_modules/own-keys/LICENSE`, `node_modules/possible-typed-array-names/LICENSE`, `node_modules/safe-push-apply/LICENSE`, `node_modules/set-proto/LICENSE`, `node_modules/side-channel-list/LICENSE`, `node_modules/side-channel-map/LICENSE`
 
@@ -4290,7 +4320,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 64
+### Notice 65
 
 Sources: `node_modules/camelcase-css/license`
 
@@ -4318,7 +4348,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 65
+### Notice 66
 
 Sources: `node_modules/caniuse-lite/LICENSE`
 
@@ -4720,7 +4750,7 @@ public licenses.
 Creative Commons may be contacted at creativecommons.org.
 ~~~~
 
-### Notice 66
+### Notice 67
 
 Sources: `node_modules/chokidar/LICENSE`
 
@@ -4748,7 +4778,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 67
+### Notice 68
 
 Sources: `node_modules/chokidar/node_modules/glob-parent/LICENSE`, `node_modules/fast-glob/node_modules/glob-parent/LICENSE`, `node_modules/tailwindcss/node_modules/fast-glob/node_modules/glob-parent/LICENSE`
 
@@ -4770,7 +4800,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Notice 68
+### Notice 69
 
 Sources: `node_modules/class-variance-authority/LICENSE`
 
@@ -4967,7 +4997,7 @@ Sources: `node_modules/class-variance-authority/LICENSE`
    limitations under the License.
 ~~~~
 
-### Notice 69
+### Notice 70
 
 Sources: `node_modules/clsx/license`, `node_modules/escalade/license`
 
@@ -4983,7 +5013,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 70
+### Notice 71
 
 Sources: `node_modules/color-convert/LICENSE`
 
@@ -5010,7 +5040,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 71
+### Notice 72
 
 Sources: `node_modules/color-name/LICENSE`
 
@@ -5025,7 +5055,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 72
+### Notice 73
 
 Sources: `node_modules/commander/LICENSE`
 
@@ -5054,7 +5084,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 73
+### Notice 74
 
 Sources: `node_modules/concat-map/LICENSE`, `node_modules/json-stable-stringify-without-jsonify/LICENSE`, `node_modules/minimist/LICENSE`
 
@@ -5079,7 +5109,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 74
+### Notice 75
 
 Sources: `node_modules/convert-source-map/LICENSE`
 
@@ -5109,7 +5139,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 75
+### Notice 76
 
 Sources: `node_modules/cookie/LICENSE`
 
@@ -5139,7 +5169,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 76
+### Notice 77
 
 Sources: `node_modules/cross-spawn/LICENSE`
 
@@ -5167,7 +5197,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 77
+### Notice 78
 
 Sources: `node_modules/csstype/LICENSE`
 
@@ -5193,7 +5223,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 78
+### Notice 79
 
 Sources: `node_modules/damerau-levenshtein/LICENSE`
 
@@ -5225,7 +5255,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### Notice 79
+### Notice 80
 
 Sources: `node_modules/data-view-buffer/LICENSE`, `node_modules/define-data-property/LICENSE`, `node_modules/safe-array-concat/LICENSE`, `node_modules/stop-iteration-iterator/LICENSE`, `node_modules/typed-array-buffer/LICENSE`
 
@@ -5253,7 +5283,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 80
+### Notice 81
 
 Sources: `node_modules/debug/LICENSE`
 
@@ -5279,7 +5309,7 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN 
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 81
+### Notice 82
 
 Sources: `node_modules/deep-is/LICENSE`
 
@@ -5308,7 +5338,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 82
+### Notice 83
 
 Sources: `node_modules/detect-libc/LICENSE`, `node_modules/ts-interface-checker/LICENSE`
 
@@ -5516,7 +5546,7 @@ Sources: `node_modules/detect-libc/LICENSE`, `node_modules/ts-interface-checker/
    limitations under the License.
 ~~~~
 
-### Notice 83
+### Notice 84
 
 Sources: `node_modules/detect-node-es/LICENSE`
 
@@ -5544,7 +5574,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 84
+### Notice 85
 
 Sources: `node_modules/didyoumean/LICENSE`
 
@@ -5565,7 +5595,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### Notice 85
+### Notice 86
 
 Sources: `node_modules/doctrine/LICENSE`
 
@@ -5749,7 +5779,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 END OF TERMS AND CONDITIONS
 ~~~~
 
-### Notice 86
+### Notice 87
 
 Sources: `node_modules/doctrine/LICENSE.closure-compiler`
 
@@ -5958,7 +5988,7 @@ Sources: `node_modules/doctrine/LICENSE.closure-compiler`
    limitations under the License.
 ~~~~
 
-### Notice 87
+### Notice 88
 
 Sources: `node_modules/doctrine/LICENSE.esprima`, `node_modules/estraverse/LICENSE.BSD`, `node_modules/esutils/LICENSE.BSD`
 
@@ -5984,7 +6014,7 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### Notice 88
+### Notice 89
 
 Sources: `node_modules/dunder-proto/LICENSE`, `node_modules/math-intrinsics/LICENSE`
 
@@ -6012,7 +6042,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 89
+### Notice 90
 
 Sources: `node_modules/electron-to-chromium/LICENSE`
 
@@ -6024,7 +6054,7 @@ Permission to use, copy, modify, and/or distribute this software for any purpose
 THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Notice 90
+### Notice 91
 
 Sources: `node_modules/emoji-regex/LICENSE-MIT.txt`, `node_modules/jsesc/LICENSE-MIT.txt`, `node_modules/punycode/LICENSE-MIT.txt`, `node_modules/string.prototype.includes/LICENSE`, `node_modules/string.prototype.repeat/LICENSE-MIT.txt`
 
@@ -6051,7 +6081,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 91
+### Notice 92
 
 Sources: `node_modules/es-abstract/LICENSE`
 
@@ -6079,7 +6109,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 92
+### Notice 93
 
 Sources: `node_modules/es-abstract-get/LICENSE`
 
@@ -6107,7 +6137,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 93
+### Notice 94
 
 Sources: `node_modules/es-iterator-helpers/LICENSE`, `node_modules/es-set-tostringtag/LICENSE`
 
@@ -6135,7 +6165,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 94
+### Notice 95
 
 Sources: `node_modules/es-shim-unscopables/LICENSE`, `node_modules/gopd/LICENSE`, `node_modules/iterator.prototype/LICENSE`, `node_modules/safe-regex-test/LICENSE`
 
@@ -6163,7 +6193,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 95
+### Notice 96
 
 Sources: `node_modules/es-to-primitive/LICENSE`, `node_modules/is-boolean-object/LICENSE`, `node_modules/is-callable/LICENSE`, `node_modules/is-date-object/LICENSE`, `node_modules/is-number-object/LICENSE`, `node_modules/is-string/LICENSE`, `node_modules/is-symbol/LICENSE`, `node_modules/is-typed-array/LICENSE`, `node_modules/object.entries/LICENSE`, `node_modules/object.values/LICENSE`, `node_modules/string.prototype.matchall/LICENSE`, `node_modules/which-typed-array/LICENSE`
 
@@ -6171,34 +6201,6 @@ Sources: `node_modules/es-to-primitive/LICENSE`, `node_modules/is-boolean-object
 The MIT License (MIT)
 
 Copyright (c) 2015 Jordan Harband
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-~~~~
-
-### Notice 96
-
-Sources: `node_modules/esbuild/LICENSE.md`
-
-~~~~text
-MIT License
-
-Copyright (c) 2020 Evan Wallace
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -6465,6 +6467,36 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ### Notice 107
 
+Sources: `node_modules/esrecurse/esrecurse.js — Exact installed esrecurse@4.3.0 leading copyright/BSD notice`
+
+~~~~text
+/*
+  Copyright (C) 2014 Yusuke Suzuki <utatane.tea@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+  ARE DISCLAIMED. IN NO EVENT SHALL <COPYRIGHT HOLDER> BE LIABLE FOR ANY
+  DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+  THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+*/
+~~~~
+
+### Notice 108
+
 Sources: `node_modules/fast-deep-equal/LICENSE`, `node_modules/json-schema-traverse/LICENSE`
 
 ~~~~text
@@ -6491,7 +6523,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 108
+### Notice 109
 
 Sources: `node_modules/fast-json-stable-stringify/LICENSE`
 
@@ -6519,7 +6551,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 109
+### Notice 110
 
 Sources: `node_modules/fast-levenshtein/LICENSE.md`
 
@@ -6550,7 +6582,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 110
+### Notice 111
 
 Sources: `node_modules/fastq/LICENSE`
 
@@ -6570,7 +6602,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Notice 111
+### Notice 112
 
 Sources: `node_modules/file-entry-cache/LICENSE`
 
@@ -6598,7 +6630,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 112
+### Notice 113
 
 Sources: `node_modules/flat-cache/LICENSE`
 
@@ -6626,7 +6658,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 113
+### Notice 114
 
 Sources: `node_modules/flatted/LICENSE`
 
@@ -6648,7 +6680,7 @@ OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Notice 114
+### Notice 115
 
 Sources: `node_modules/for-each/LICENSE`
 
@@ -6676,7 +6708,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 115
+### Notice 116
 
 Sources: `node_modules/fraction.js/LICENSE`
 
@@ -6704,7 +6736,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 116
+### Notice 117
 
 Sources: `node_modules/function-bind/LICENSE`
 
@@ -6730,7 +6762,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 117
+### Notice 118
 
 Sources: `node_modules/function.prototype.name/LICENSE`, `node_modules/globalthis/LICENSE`
 
@@ -6758,7 +6790,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 118
+### Notice 119
 
 Sources: `node_modules/functions-have-names/LICENSE`, `node_modules/has-bigints/LICENSE`, `node_modules/internal-slot/LICENSE`, `node_modules/side-channel/LICENSE`, `node_modules/side-channel-weakmap/LICENSE`, `node_modules/unbox-primitive/LICENSE`, `node_modules/which-boxed-primitive/LICENSE`
 
@@ -6786,7 +6818,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 119
+### Notice 120
 
 Sources: `node_modules/generator-function/LICENSE.md`
 
@@ -6800,7 +6832,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 120
+### Notice 121
 
 Sources: `node_modules/gensync/LICENSE`
 
@@ -6814,7 +6846,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 121
+### Notice 122
 
 Sources: `node_modules/get-nonce/LICENSE`
 
@@ -6842,7 +6874,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 122
+### Notice 123
 
 Sources: `node_modules/get-proto/LICENSE`
 
@@ -6870,7 +6902,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 123
+### Notice 124
 
 Sources: `node_modules/get-symbol-description/LICENSE`, `node_modules/has-tostringtag/LICENSE`, `node_modules/is-shared-array-buffer/LICENSE`
 
@@ -6898,7 +6930,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 124
+### Notice 125
 
 Sources: `node_modules/get-tsconfig/LICENSE`, `node_modules/resolve-pkg-maps/LICENSE`
 
@@ -6926,7 +6958,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 125
+### Notice 126
 
 Sources: `node_modules/glob-parent/LICENSE`
 
@@ -6948,7 +6980,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Notice 126
+### Notice 127
 
 Sources: `node_modules/has-property-descriptors/LICENSE`, `node_modules/has-proto/LICENSE`, `node_modules/node-exports-info/LICENSE`, `node_modules/supports-preserve-symlinks-flag/LICENSE`
 
@@ -6976,7 +7008,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 127
+### Notice 128
 
 Sources: `node_modules/has-symbols/LICENSE`
 
@@ -7004,7 +7036,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 128
+### Notice 129
 
 Sources: `node_modules/hasown/LICENSE`, `node_modules/set-function-length/LICENSE`, `node_modules/set-function-name/LICENSE`
 
@@ -7032,7 +7064,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 129
+### Notice 130
 
 Sources: `node_modules/iceberg-js/LICENSE`
 
@@ -7060,7 +7092,34 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 130
+### Notice 131
+
+Sources: `node_modules/imurmurhash/README.md — Exact installed imurmurhash@0.1.4 README embedded complete MIT notice`
+
+~~~~text
+License (MIT)
+-------------
+Copyright (c) 2013 Gary Court, Jens Taylor
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+~~~~
+
+### Notice 132
 
 Sources: `node_modules/is-array-buffer/LICENSE`
 
@@ -7088,7 +7147,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 131
+### Notice 133
 
 Sources: `node_modules/is-async-function/LICENSE`
 
@@ -7115,7 +7174,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 132
+### Notice 134
 
 Sources: `node_modules/is-bigint/LICENSE`, `node_modules/object.fromentries/LICENSE`
 
@@ -7143,7 +7202,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 133
+### Notice 135
 
 Sources: `node_modules/is-binary-path/license`
 
@@ -7159,7 +7218,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 134
+### Notice 136
 
 Sources: `node_modules/is-bun-module/LICENSE`
 
@@ -7186,7 +7245,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 135
+### Notice 137
 
 Sources: `node_modules/is-core-module/LICENSE`
 
@@ -7213,7 +7272,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 136
+### Notice 138
 
 Sources: `node_modules/is-data-view/LICENSE`
 
@@ -7241,7 +7300,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 137
+### Notice 139
 
 Sources: `node_modules/is-document.all/LICENSE`
 
@@ -7269,7 +7328,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 138
+### Notice 140
 
 Sources: `node_modules/is-extglob/LICENSE`, `node_modules/word-wrap/LICENSE`
 
@@ -7297,7 +7356,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 139
+### Notice 141
 
 Sources: `node_modules/is-generator-function/LICENSE`, `node_modules/is-negative-zero/LICENSE`, `node_modules/is-regex/LICENSE`
 
@@ -7324,7 +7383,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 140
+### Notice 142
 
 Sources: `node_modules/is-glob/LICENSE`
 
@@ -7352,7 +7411,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 141
+### Notice 143
 
 Sources: `node_modules/is-map/LICENSE`, `node_modules/is-set/LICENSE`, `node_modules/is-weakmap/LICENSE`, `node_modules/is-weakset/LICENSE`, `node_modules/which-collection/LICENSE`
 
@@ -7380,7 +7439,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 142
+### Notice 144
 
 Sources: `node_modules/jiti/LICENSE`
 
@@ -7408,7 +7467,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 143
+### Notice 145
 
 Sources: `node_modules/js-tokens/LICENSE`
 
@@ -7436,7 +7495,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 144
+### Notice 146
 
 Sources: `node_modules/js-yaml/LICENSE`
 
@@ -7464,7 +7523,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 145
+### Notice 147
 
 Sources: `node_modules/json-buffer/LICENSE`
 
@@ -7493,7 +7552,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 146
+### Notice 148
 
 Sources: `node_modules/levn/LICENSE`, `node_modules/optionator/LICENSE`, `node_modules/prelude-ls/LICENSE`, `node_modules/type-check/LICENSE`
 
@@ -7522,7 +7581,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 147
+### Notice 149
 
 Sources: `node_modules/lilconfig/LICENSE`
 
@@ -7550,7 +7609,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 148
+### Notice 150
 
 Sources: `node_modules/lines-and-columns/LICENSE`
 
@@ -7578,7 +7637,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 149
+### Notice 151
 
 Sources: `node_modules/lodash.merge/LICENSE`
 
@@ -7632,7 +7691,7 @@ licenses; we recommend you read them, as their terms may differ from the
 terms above.
 ~~~~
 
-### Notice 150
+### Notice 152
 
 Sources: `node_modules/loose-envify/LICENSE`
 
@@ -7660,7 +7719,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 151
+### Notice 153
 
 Sources: `node_modules/lucide-react/LICENSE`
 
@@ -7682,7 +7741,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Notice 152
+### Notice 154
 
 Sources: `node_modules/merge2/LICENSE`
 
@@ -7710,7 +7769,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 153
+### Notice 155
 
 Sources: `node_modules/ms/license.md`
 
@@ -7738,7 +7797,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 154
+### Notice 156
 
 Sources: `node_modules/mz/LICENSE`
 
@@ -7767,7 +7826,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 155
+### Notice 157
 
 Sources: `node_modules/nanoid/LICENSE`
 
@@ -7794,7 +7853,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 156
+### Notice 158
 
 Sources: `node_modules/napi-postinstall/LICENSE`
 
@@ -7822,7 +7881,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 157
+### Notice 159
 
 Sources: `node_modules/next-themes/license.md`
 
@@ -7850,7 +7909,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 158
+### Notice 160
 
 Sources: `node_modules/node-releases/LICENSE`
 
@@ -7878,7 +7937,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 159
+### Notice 161
 
 Sources: `node_modules/normalize-path/LICENSE`
 
@@ -7906,7 +7965,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 160
+### Notice 162
 
 Sources: `node_modules/object-assign/license`, `node_modules/strip-bom/license`
 
@@ -7934,7 +7993,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 161
+### Notice 163
 
 Sources: `node_modules/object-hash/LICENSE`
 
@@ -7962,7 +8021,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 162
+### Notice 164
 
 Sources: `node_modules/object-inspect/LICENSE`
 
@@ -7990,7 +8049,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 163
+### Notice 165
 
 Sources: `node_modules/object-keys/LICENSE`
 
@@ -8018,7 +8077,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 164
+### Notice 166
 
 Sources: `node_modules/object.assign/LICENSE`
 
@@ -8046,7 +8105,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 165
+### Notice 167
 
 Sources: `node_modules/path-parse/LICENSE`
 
@@ -8074,7 +8133,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 166
+### Notice 168
 
 Sources: `node_modules/picocolors/LICENSE`
 
@@ -8096,7 +8155,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Notice 167
+### Notice 169
 
 Sources: `node_modules/picomatch/LICENSE`, `node_modules/tinyglobby/node_modules/picomatch/LICENSE`
 
@@ -8124,7 +8183,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 168
+### Notice 170
 
 Sources: `node_modules/pirates/LICENSE`
 
@@ -8152,7 +8211,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 169
+### Notice 171
 
 Sources: `node_modules/playwright/LICENSE`, `node_modules/playwright-core/LICENSE`
 
@@ -8361,7 +8420,7 @@ Sources: `node_modules/playwright/LICENSE`, `node_modules/playwright-core/LICENS
    limitations under the License.
 ~~~~
 
-### Notice 170
+### Notice 172
 
 Sources: `node_modules/playwright/NOTICE`, `node_modules/playwright-core/NOTICE`
 
@@ -8373,7 +8432,7 @@ This software contains code derived from the Puppeteer project (https://github.c
 available under the Apache 2.0 license (https://github.com/puppeteer/puppeteer/blob/master/LICENSE).
 ~~~~
 
-### Notice 171
+### Notice 173
 
 Sources: `node_modules/postcss-import/LICENSE`
 
@@ -8400,7 +8459,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 172
+### Notice 174
 
 Sources: `node_modules/postcss-import/node_modules/resolve/LICENSE`, `node_modules/resolve/LICENSE`, `node_modules/tailwindcss/node_modules/resolve/LICENSE`
 
@@ -8428,7 +8487,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 173
+### Notice 175
 
 Sources: `node_modules/postcss-js/LICENSE`
 
@@ -8455,7 +8514,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 174
+### Notice 176
 
 Sources: `node_modules/postcss-load-config/LICENSE`
 
@@ -8482,7 +8541,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 175
+### Notice 177
 
 Sources: `node_modules/postcss-nested/LICENSE`
 
@@ -8509,7 +8568,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 176
+### Notice 178
 
 Sources: `node_modules/postcss-selector-parser/LICENSE-MIT`
 
@@ -8538,7 +8597,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 177
+### Notice 179
 
 Sources: `node_modules/postcss-value-parser/LICENSE`
 
@@ -8567,7 +8626,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 178
+### Notice 180
 
 Sources: `node_modules/prop-types/LICENSE`
 
@@ -8595,7 +8654,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 179
+### Notice 181
 
 Sources: `node_modules/queue-microtask/LICENSE`, `node_modules/run-parallel/LICENSE`
 
@@ -8622,7 +8681,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 180
+### Notice 182
 
 Sources: `node_modules/react-is/LICENSE`
 
@@ -8650,7 +8709,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 181
+### Notice 183
 
 Sources: `node_modules/react-remove-scroll/LICENSE`, `node_modules/react-style-singleton/LICENSE`, `node_modules/use-callback-ref/LICENSE`, `node_modules/use-sidecar/LICENSE`
 
@@ -8678,7 +8737,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 182
+### Notice 184
 
 Sources: `node_modules/react-remove-scroll-bar/LICENSE`
 
@@ -8706,7 +8765,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 183
+### Notice 185
 
 Sources: `node_modules/read-cache/LICENSE`
 
@@ -8733,7 +8792,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 184
+### Notice 186
 
 Sources: `node_modules/readdirp/LICENSE`
 
@@ -8761,7 +8820,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 185
+### Notice 187
 
 Sources: `node_modules/regexp.prototype.flags/LICENSE`
 
@@ -8789,7 +8848,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 186
+### Notice 188
 
 Sources: `node_modules/reusify/LICENSE`
 
@@ -8817,7 +8876,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 187
+### Notice 189
 
 Sources: `node_modules/shebang-command/license`
 
@@ -8833,7 +8892,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 188
+### Notice 190
 
 Sources: `node_modules/source-map-js/LICENSE`
 
@@ -8868,7 +8927,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### Notice 189
+### Notice 191
 
 Sources: `node_modules/string.prototype.trim/LICENSE`
 
@@ -8896,7 +8955,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 190
+### Notice 192
 
 Sources: `node_modules/string.prototype.trimend/LICENSE`, `node_modules/string.prototype.trimstart/LICENSE`
 
@@ -8924,7 +8983,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 191
+### Notice 193
 
 Sources: `node_modules/styled-jsx/license.md`
 
@@ -8952,7 +9011,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 192
+### Notice 194
 
 Sources: `node_modules/sucrase/LICENSE`
 
@@ -8980,7 +9039,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 193
+### Notice 195
 
 Sources: `node_modules/tailwind-merge/LICENSE.md`
 
@@ -9008,7 +9067,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 194
+### Notice 196
 
 Sources: `node_modules/tailwindcss/LICENSE`
 
@@ -9036,7 +9095,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 195
+### Notice 197
 
 Sources: `node_modules/tailwindcss-animate/LICENSE`
 
@@ -9064,7 +9123,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 196
+### Notice 198
 
 Sources: `node_modules/thenify/LICENSE`
 
@@ -9093,7 +9152,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 197
+### Notice 199
 
 Sources: `node_modules/thenify-all/LICENSE`
 
@@ -9122,7 +9181,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 198
+### Notice 200
 
 Sources: `node_modules/tinyglobby/LICENSE`
 
@@ -9150,7 +9209,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 199
+### Notice 201
 
 Sources: `node_modules/tinyglobby/node_modules/fdir/LICENSE`
 
@@ -9164,7 +9223,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 200
+### Notice 202
 
 Sources: `node_modules/to-regex-range/LICENSE`
 
@@ -9192,7 +9251,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 201
+### Notice 203
 
 Sources: `node_modules/ts-api-utils/LICENSE.md`
 
@@ -9219,7 +9278,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 202
+### Notice 204
 
 Sources: `node_modules/tsconfig-paths/LICENSE`
 
@@ -9247,7 +9306,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 203
+### Notice 205
 
 Sources: `node_modules/tslib/LICENSE.txt`
 
@@ -9266,7 +9325,7 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Notice 204
+### Notice 206
 
 Sources: `node_modules/tsx/LICENSE`
 
@@ -9294,7 +9353,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 205
+### Notice 207
 
 Sources: `node_modules/typescript/LICENSE.txt`
 
@@ -9356,7 +9415,7 @@ If the Work includes a "NOTICE" text file as part of its distribution, then any 
 END OF TERMS AND CONDITIONS
 ~~~~
 
-### Notice 206
+### Notice 208
 
 Sources: `node_modules/undici-types/LICENSE`
 
@@ -9384,7 +9443,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 207
+### Notice 209
 
 Sources: `node_modules/unrs-resolver/LICENSE`
 
@@ -9414,7 +9473,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 208
+### Notice 210
 
 Sources: `node_modules/update-browserslist-db/LICENSE`
 
@@ -9441,7 +9500,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 209
+### Notice 211
 
 Sources: `node_modules/uri-js/LICENSE`
 
@@ -9459,7 +9518,7 @@ THIS SOFTWARE IS PROVIDED BY GARY COURT "AS IS" AND ANY EXPRESS OR IMPLIED WARRA
 The views and conclusions contained in the software and documentation are those of the authors and should not be interpreted as representing official policies, either expressed or implied, of Gary Court.
 ~~~~
 
-### Notice 210
+### Notice 212
 
 Sources: `node_modules/util-deprecate/LICENSE`
 
@@ -9490,7 +9549,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 211
+### Notice 213
 
 Sources: `node_modules/which-builtin-type/LICENSE`
 
@@ -9518,7 +9577,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 212
+### Notice 214
 
 Sources: `node_modules/zod/LICENSE`
 
@@ -9546,7 +9605,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 213
+### Notice 215
 
 Sources: `node_modules/zod-validation-error/LICENSE`
 
@@ -9562,7 +9621,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 214
+### Notice 216
 
 Sources: `https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md (retrieved 2026-12-11; upstream file revision not pinned)`
 

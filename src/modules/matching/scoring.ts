@@ -19,7 +19,7 @@ export function toMatchingFeatures(states: FeatureState[], definitions: readonly
 }
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
-export const scoringModel = { version: "mutual-v3", coreDomainTarget: 5, comparableFeaturesPerDomain: 2 } as const;
+export const scoringModel = { version: "mutual-v4", coreDomainTarget: 5, comparableFeaturesPerDomain: 2 } as const;
 function compare(own: MatchingFeature, other: MatchingFeature): { fit: number; known: boolean; hard: boolean } {
   if (own.value == null || other.value == null) return { fit: 0, known: false, hard: false };
   const accepted = accepts(own.acceptablePartner, other.value);

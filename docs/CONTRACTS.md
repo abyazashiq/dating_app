@@ -64,24 +64,28 @@ actual export signatures in progress reports for primary integration.
 
 ## Completion-wave matching contract
 
-- `mutual-v3` adds directed typed set/range/interval acceptance. A numeric range
+- `mutual-v4` adds directed typed set/range/interval acceptance. A numeric range
   means the whole actual interval must fit; overlap must be explicitly requested.
 - Conditional rule IDs are allowlisted: `set_overlap` (`values`),
   `range_overlap` (`min`,`max`), `timeline_overlap` (`earliest`,`latest`, ISO dates).
   Unknown/invalid conditions remain unresolved, never implicit acceptance.
+  Explicit empty allowed sets mean rejection; empty actual sets mean unknown.
 - Empty sets, invalid/reversed dates and open-ended date bounds cannot establish
   known overlap. Different leisure interests remain unknown, not incompatibility.
 - `matching_model_version()` is SQL's current model authority; default score/
   recommendation versions and all use-time guards change together in migration
-  121300. Old v2 records cannot authorize new introductions.
+  121300/121600. Old v2/v3 records cannot authorize introductions or private images.
 - `GET /profile-preview` returns the owner's allowed core profile and both current/
   available story statements. `POST` accepts `{published,version}`, locks the
   account, rejects stale edits and advances profile version. Publishing is off by
   default; confirmed/shareable positions alone do not publish. Six fixed ordinary
   topics are allowed. Discovery exposes them only through authorized paid cards.
-- Allocation caps recipients at 20 recommendations in seven days by default.
+- Allocation caps recipients at 20 distinct viewers in seven days by default.
   A private evaluation config row serializes new batches. Fair exposure is only a
   tie-break after fit; stored ranks use the same ordering as selection.
+  Supply/checkout and allocation share `internal_candidate_allocatable`; valid
+  pending-interest pairs are excluded. Repeated presentations to the same viewer
+  are not counted as new reach.
 - `GET /connections/interests` exposes only the owner's latest 100 outgoing
   records. Incoming interests remain invisible to preserve independent consent.
   Withdraw requires both opaque interest ID and current recommendation ID, so a

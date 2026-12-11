@@ -10,6 +10,24 @@ interface PackageMetadata {
 }
 const root = resolve(__dirname, "..");
 const escape = (text: string): string => text.replaceAll("|", "\\|").replaceAll("\n", " ");
+// Reviewed exact-version fallbacks only. A README saying "MIT" alone is not a
+// substitute for the required complete license/copyright text.
+const noticeSupplements: Record<string, { version: string; file: string; source: string; extract?: (text: string) => string }> = {
+  "node_modules/@esbuild/win32-x64": {
+    version: "0.28.2", file: "docs/licenses/esbuild-0.28.2.txt",
+    source: "https://raw.githubusercontent.com/evanw/esbuild/609683d892977362a0f99026cb74b96263d728a9/LICENSE.md (npm 0.28.2 gitHead; retrieved 2026-12-11)",
+  },
+  "node_modules/imurmurhash": {
+    version: "0.1.4", file: "node_modules/imurmurhash/README.md",
+    source: "Exact installed imurmurhash@0.1.4 README embedded complete MIT notice",
+    extract: text => text.includes("License (MIT)") ? text.slice(text.indexOf("License (MIT)")) : "",
+  },
+  "node_modules/esrecurse": {
+    version: "4.3.0", file: "node_modules/esrecurse/esrecurse.js",
+    source: "Exact installed esrecurse@4.3.0 leading copyright/BSD notice",
+    extract: text => text.match(/^\/\*[\s\S]*?\*\//)?.[0] ?? "",
+  },
+};
 
 async function main(): Promise<void> {
   const lockText = await readFile(resolve(root, "package-lock.json"), "utf8");
@@ -55,7 +73,24 @@ async function main(): Promise<void> {
           else licenses.set(hash, { text, paths: [sourcePath] });
         } catch { /* Some packages use a directory instead of a file. */ }
       }
-      if (!files.length) missing++;
+      if (!files.length) {
+        const supplement = noticeSupplements[path];
+        if (supplement?.version === entry.version) {
+          try {
+            const content = await readFile(resolve(root, supplement.file), "utf8");
+            const text = supplement.extract ? supplement.extract(content) : content;
+            if (text.includes("Copyright") && text.length > 500) {
+              const hash = createHash("sha256").update(text).digest("hex");
+              const sourcePath = `${supplement.file} — ${supplement.source}`;
+              files.push(sourcePath);
+              const previous = licenses.get(hash);
+              if (previous) previous.paths.push(sourcePath);
+              else licenses.set(hash, { text, paths: [sourcePath] });
+            }
+          } catch { /* Remains an explicit unresolved gap, never permission. */ }
+        }
+        if (!files.length) missing++;
+      }
     }
     const evidence = installed ? "exact installed" : "not installed at locked version";
     rows.push(`| ${escape(path)} | ${escape(entry.version)} | ${escape(license)} | ${escape(sources || "No source in lockfile")} | ${lock.packages[path] ? evidence : `integration supplement; ${evidence}`} | ${files.length ? files.map(f => `\`${f}\``).join(", ") : "No installed root notice; inspect package source before redistribution"} |`);
@@ -112,7 +147,9 @@ Lockfile SHA-256: \`${createHash("sha256").update(lockText).digest("hex")}\`.
 This is an inventory of this lockfile, not a claim that every optional package is
 installed or shipped to browsers. Runtime/dev/nested packages are all included.
 Rerun after primary integrates dependency changes. ${missing} exact-installed packages
-had no readable root LICENSE/COPYING/NOTICE; this is a disclosure gap, not permission.
+had neither a readable root LICENSE/COPYING/NOTICE nor a reviewed exact-version
+supplement; this is a disclosure gap, not permission. Complete embedded notices and
+the pinned esbuild supplement are retained; bare README license labels do not count.
 ${integrationNote}
 The bundled Next.js distribution may contain additional compiled dependencies;
 retain its upstream package and all notices when redistributing, not just this summary.

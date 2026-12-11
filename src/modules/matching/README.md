@@ -13,7 +13,7 @@ this state before SQL rechecks. `feasibility.ts` separately compares curated acc
 cities and explicit predictable meeting windows. Variable schedules stay unresolved;
 known disjoint windows require clarification, never invented compromise.
 
-Model `mutual-v3` normalizes fit only across comparable known dimensions. Optional
+Model `mutual-v4` normalizes fit only across comparable known dimensions. Optional
 unasked fields are not zero fit. Core-breadth coverage uses two comparable features
 per domain and a five-domain target, reduced for explicitly high-priority gaps.
 Only ordinary features get default importance; personal scoring needs explicit
@@ -30,7 +30,7 @@ Practical feasibility accepts typed meeting-window sets and mutually confirmed
 distance with overlapping real reunion windows. It never derives consent from own
 flexibility. Broader household/financial/relocation arrangement UI and actual typed
 elicitation integration remain work in progress. SQL version guards/defaults advance
-together via 121300; no v2 cache reuse. `smoke:scoring` and disposable `smoke:db`
+together via 121300/121600; no v2/v3 cache reuse. `smoke:scoring` and disposable `smoke:db`
 passed for this primary change. Hosted content-based matching remains unverified.
 
 Own preview is `/profile/preview` and guarded `/api/v1/profile-preview`. Publishing
@@ -39,7 +39,11 @@ The same statement projection is used for authorized recommendations. Own export
 includes the publishing switch in its existing profile projection. No free
 arbitrary-user endpoint was added.
 
-Migration 121500 fixes selection-vs-stored-rank ordering and caps seven-day
-recipient exposure (20 default). A private allocation row serializes new evaluation
+Migrations 121500/121600 fix selection-vs-stored-rank ordering and cap seven-day
+distinct-viewer exposure (20 default). A private allocation row serializes new evaluation
 batches, not pair transitions; this is not a scale claim. Database smoke covers
 preview/publish consent, stale-version/helper denial, exposure cap and config denial.
+Supply and allocation use the same recipient rule; pending interests are not
+reallocated. Private media requires the current scoring model. Explicit distance
+refusal gates cross-city proposals; missing bilateral arrangement consent stays
+pending. Empty accepted sets are explicit rejection.

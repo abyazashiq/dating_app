@@ -89,7 +89,7 @@ observed local gates; no row asserts a successful hosted journey.
 | M02 | M04 scoring/feasibility | Mutual fit, categorical/ordinal utility, known schedule conflicts and unknowns tested; broader typed comparators/cross-feature arrangements incomplete |
 | M03 | M04 safe explanations/discovery | Private fixture choices produce no private reason payload; public reasons require mutual sharing |
 | M04 | M04 `recompute.ts`, availability | Real state adapter integrated; only fixed-score local supply fixtures and pure content pipeline observed, not hosted runtime supply |
-| M05,M06 | M04/M06 availability/waitlist/discovery RPC/UI | Local no-supply suppression/no-checkout/waitlist, bounded batch and independent choices verified; dedicated pending-interest listing/withdrawal UI remains incomplete |
+| M05,M06 | M04/M06 availability/waitlist/discovery RPC/UI | Local no-supply/waitlist, bounded batches and choices; outgoing-interest listing/withdrawal integrated with local tests; hosted journey pending |
 | B01,B02,B03 | M05 membership/checkout, `050000`/`120000`, admin plans | Actual local order/payment/plan snapshots and repeated pay grant once; no gateway. True multi-connection hosted race test not run |
 | B04,B05,C01 | M05/M06 ledger/qualification | Local reserve/release/consume/restore/expiry/requalification; reciprocal participation plus independent confirmations, no game/chat paywall |
 | C02 | M06/M09 mode/feedback/settings | Local pause/resume/clock, close/block and explicit outcome assertions |
@@ -100,6 +100,6 @@ observed local gates; no row asserts a successful hosted journey.
 | T01,T02,T03 | M01/M09/M10 trust/consents/legal | 76 integrated trust assertions, no privileged profile browser; support contact still needs owner before public launch |
 | T04,T05 | M09 privacy/RLS + media intents | Local export/erasure/state barriers and static audit pass; actual Auth/Storage erasure and direct hosted authorization still unverified |
 | R01,R02 | M10 research/metrics, product rationale | Isolated authored 120-record cohort, group/complement ≥30, suppression, actual local metrics/unknown exits verified |
-| D01 | M00–M12 packets/reports, notices | Actual subagent commits integrated; copied-source upstream revision and 14 installed root-notice gaps explicitly recorded |
+| D01 | M00–M12 packets/reports, notices | Actual subagent commits integrated; copied-source revision unresolved; 3 notice gaps recovered from pinned/embedded text, 11 remain |
 | D02 | M12 seed/migrations/private journal | 26 offline actual-content plans, minimum 222 responses/eight domains, idempotent guards pass; hosted seed/evaluator passwords not created |
 | D03,D04,D05 | M12 deployment/submission | Local install/build/smokes observed; provider auth and GitHub remote/dry-run verified later; no actual push, HTTPS URL, live credentials or production walkthrough |

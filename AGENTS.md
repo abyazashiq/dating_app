@@ -28,6 +28,12 @@ No checkbox is complete until observed. Keep architecture decisions in DECISIONS
 ## Commands
 Use npm with one package-lock. Run typecheck, lint, content validation and production
 build before handoff. Final scripts are documented in package.json and README.
+Also run `npm run validate:docs` and `npm run check:host-limits`. Keep Next build
+and standalone typecheck sequential because they share generated `.next/types`.
+Current work lives in `docs/REMAINING_WORK.md`; historical progress blockers must
+be checked against the integrated source before repeating already completed work.
+After changing comparator/authorization semantics, version every cached decision
+and check media/notification/game authorization, not only discovery endpoints.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

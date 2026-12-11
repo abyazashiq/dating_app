@@ -1,7 +1,7 @@
 /** Small integration guard: docs must retain master acceptance IDs and real links. */
 import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
-import { dirname, extname, resolve } from "node:path";
+import { dirname, extname, relative, resolve } from "node:path";
 
 async function files(directory: string, extension: string): Promise<string[]> {
   const result: string[] = [];
@@ -41,6 +41,16 @@ async function main() {
     assert.ok((await readdir("docs/modules")).some(name => name.startsWith(`${id}-`)), `Missing module packet M${id}`);
     assert.ok(await stat(`docs/progress/M${id}.md`).catch(() => null), `Missing progress M${id}`);
   }
-  console.log(`PASS: 47 master checklist IDs, 22 work packages, ${documents.length} documentation link checks and 13 module handoffs`);
+  const publicSubpaths = new Set(["assessment/server", "games/ui", "games/api", "chat/ui", "chat/media", "chat/media-ui"]);
+  for (const path of [...await files("src/modules", ".ts"), ...await files("src/modules", ".tsx")]) {
+    const ownDomain = relative(resolve("src/modules"), path).split(/[\\/]/)[0];
+    const text = await readFile(path, "utf8");
+    for (const match of text.matchAll(/from\s+["']@\/src\/modules\/([^"']+)["']/g)) {
+      const target = match[1], domain = target.split("/")[0];
+      assert.ok(domain === ownDomain || !target.includes("/") || publicSubpaths.has(target),
+        `${path}: cross-domain internal import ${target}; export a documented public seam`);
+    }
+  }
+  console.log(`PASS: 47 master checklist IDs, 22 work packages, ${documents.length} documentation link checks, 13 handoffs and public module alias imports`);
 }
 main().catch(error => { console.error(error instanceof Error ? error.message : "Documentation validation failed"); process.exitCode = 1; });

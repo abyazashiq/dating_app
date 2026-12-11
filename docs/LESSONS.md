@@ -14,6 +14,8 @@ a list of hypothetical incidents, and must not contain credentials or private da
   from runtime configuration and actual hosted acceptance.
 - Regression: `npm run validate:docs` checks all 47 master checklist IDs, all
   W01–W22 queue rows, local Markdown links and module packet/handoff presence.
+  It also rejects cross-domain internal alias imports except documented public
+  server/UI entry points.
 
 ## 2026-12-11 — Typed comparator changes must invalidate cached decisions
 - Cause: the previous comparator only handled scalar ranges and declared every
@@ -47,6 +49,28 @@ a list of hypothetical incidents, and must not contain credentials or private da
   no paid or beta large-request feature is enabled.
 - Prevention: `check:host-limits` measures a maximum-size multipart request and
   verifies it fits both application and documented host limits.
+
+## 2026-12-11 — Review must include secondary authorization and allocation
+- Cause: a comparator model upgrade was enforced on discovery but not the
+  existing private-media eligibility helper. Recipient caps initially differed
+  between supply and allocation, and counted repeated cards as new reach.
+- Impact: old-model cards could authorize images; a checkout estimate could
+  count candidates allocation would not deliver.
+- Correction: 121600 advances current model to v4, gates media, and shares one
+  allocatability predicate between supply/checkout and discovery. Count distinct
+  viewers and exclude current pending-interest pairs.
+- Prevention: regress formerly eligible v3 media, capped supply, same-viewer
+  re-exposure and pending-pair exclusion. Explicit empty accepted sets mean
+  rejection; only empty actual answers are unknown. Distance refusal gates.
+
+## 2026-12-11 — Root notice scanning missed embedded complete attribution
+- Cause: the inventory originally searched only root LICENSE/COPYING/NOTICE.
+- Impact: complete esrecurse/imurmurhash notices embedded in exact installed source/
+  README were counted missing.
+- Correction: extract those complete texts and retain esbuild's MIT notice from
+  the exact npm gitHead. Gap count drops from 14 to 11, not to zero.
+- Prevention: reviewed exact-version supplements with source provenance; never
+  treat a bare license-name mention or mutable upstream URL as full attribution.
 
 ## 2026-12-11 — Starter configuration mismatch
 - Cause: official example retained the legacy ESLint FlatCompat config, a mismatched

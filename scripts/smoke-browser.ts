@@ -41,10 +41,17 @@ async function main() {
       });
       assert.ok(cacheUrls.every(path => ["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png"].includes(path)), "Only public allowlisted assets may be cached");
       assert.ok(cacheUrls.includes("/offline.html"), "The worker must actually install its public offline fallback");
-      const privateResponse = await context.request.get(`${base}/api/v1/discover`);
-      assert.ok([401, 503].includes(privateResponse.status()), "Anonymous clients must not receive discovery");
-      assert.ok(privateResponse.headers()["cache-control"]?.includes("no-store"));
-      console.log(`PASS ${name}: public routes, no overflow/runtime errors, keyboard focus, manifest, allowlisted SW cache`);
+      for (const route of ["/discover", "/profile-preview", "/connections/interests", "/privacy/requests", "/research/consent"]) {
+        const privateResponse = await context.request.get(`${base}/api/v1${route}`);
+        assert.ok([401, 503].includes(privateResponse.status()), `Anonymous clients must not receive ${route}`);
+        assert.ok(privateResponse.headers()["cache-control"]?.includes("no-store"), `${route}: private response must be no-store`);
+      }
+      await context.setOffline(true);
+      await page.goto(`${base}/profile/preview`, { waitUntil: "load" });
+      assert.equal(await page.locator("h1").textContent(), "A moment to reconnect.", "Private offline navigation must show neutral fallback");
+      assert.ok(await page.getByText("Personal answers cannot be submitted offline.").isVisible());
+      await context.setOffline(false);
+      console.log(`PASS ${name}: public routes, no overflow/runtime errors, keyboard focus, manifest, allowlisted SW cache, neutral offline private navigation and anonymous API denial`);
       await context.close();
     }
   } finally { await browser.close(); }
