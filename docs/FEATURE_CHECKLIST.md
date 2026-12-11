@@ -94,7 +94,7 @@ observed local gates; no row asserts a successful hosted journey.
 | B04,B05,C01 | M05/M06 ledger/qualification | Local reserve/release/consume/restore/expiry/requalification; reciprocal participation plus independent confirmations, no game/chat paywall |
 | C02 | M06/M09 mode/feedback/settings | Local pause/resume/clock, close/block and explicit outcome assertions |
 | G01,G03,G04,G05 | M07 six mechanics/content, game APIs, connection tabs | 24 scenes, consent/reveal/RLS/branch/skip/pause/advance/WHY/arrangement assertions pass |
-| G02 | M07 shareable-position permissions | Three-feature common-ground/complementary/manageable/practical relation graph and revocation locally checked; typed-set/client ordering follow-up pending integration |
+| G02 | M07 shareable-position permissions | Three-feature scalar/set common-ground/complementary/manageable/practical graph; RPC/REST/client revocation regressions; mounted browser/provider verification pending |
 | H01 | M08 messages/chat component | Actual SQL history/dedup/access denial; bounded visible polling/retry implemented; real cross-device hosted/browser journey pending |
 | H02 | M08 notifications/media | Local generic notification/Sharp/Storage-policy/intent probes; hosted upload/download/provider behavior unverified |
 | T01,T02,T03 | M01/M09/M10 trust/consents/legal | 76 integrated trust assertions, no privileged profile browser; support contact still needs owner before public launch |

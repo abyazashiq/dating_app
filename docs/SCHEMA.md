@@ -34,6 +34,7 @@ smoke checks. No hosted Supabase application is claimed.
 | 202612111215xx | Primary: serialized evaluation allocation and bounded recipient exposure |
 | 202612111216xx | Review fixes: `mutual-v4`, shared supply/allocation rule and model-bound media |
 | 202612111217xx | Consent revalidation under the deletion/account lock |
+| 202612111218xx | Forward-only reviewed game sets and authorization revision vectors |
 | 202612111219xx | Narrow active/suspended own-topic withdrawal and restricted history purge |
 
 Apply only in dependency order after review. UUID keys, explicit delete policies,

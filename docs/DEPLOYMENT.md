@@ -7,8 +7,9 @@
 - Historical local handoff is followed by authorized Vercel login, project-scoped
   Supabase access and GitHub dry-run push to `abyazashiq/dating_app`. Runtime
   credentials/configuration remain a separate unverified step.
-- Local production preview: `http://127.0.0.1:3000` during this session; restart with
-  `npm run build` / `npm run start` when needed. This is not a public deployment.
+- Local preview command: `npm run build` / `npm run start`; normally
+  `http://127.0.0.1:3000`. Do not assume a preview process is running. It is not a
+  public deployment.
 - No remote migration, seed, Auth login, hosting deployment, GitHub push or
   HTTPS journey was performed. Repository remote:
   https://github.com/abyazashiq/dating_app; actual pushed revision remains unverified.

@@ -1,5 +1,44 @@
 # Observed verification — local handoff
 
+## Final integrated local checkpoint — 2026-12-11
+
+Scope: integrated completion wave, **not hosted acceptance**. The master remained
+unchanged. All domain commits are integrated; current source inventory is checked
+by `validate:docs`, not manually counted from historical reports.
+
+| Gate | Observed result |
+|---|---|
+| `npm ci` | Passed: 451 added / 452 audited, zero reported vulnerabilities; ESLint 9 deprecation warning remains |
+| `npm run lint` / `npm run build` | Passed; Webpack production compilation, types and route generation include all new privacy/preview/interest/game routes |
+| `npm run typecheck` after build | Passed sequentially |
+| `validate:content` / `validate:docs` | Passed: 240 exact keys, 244 current questions / 263 versions, 24 scenes / six mechanics; all 47 checklist IDs, 22 queue rows, 30 SQL files, 56 MD link checks and public module aliases |
+| `check:seed` | Passed: 26 legacy-version fixture plans, >=222 responses / eight domains, real A/B fit/rank, no fake score insertion |
+| `smoke:scoring` / `smoke:content-flow` / `smoke:typed-matching` | Passed: boundaries/unknowns, short authored path, real typed conditional reunion/schedule pipeline and historical-kind separation |
+| `smoke:db` | All 30 migrations applied to disposable PostgreSQL; ledger, supply/allocation, current-model media, publishing, RLS and upload-intent barriers passed |
+| `smoke:communication` | Pure UUID/draft checks and two fresh 30-migration replays passed; 123-message catch-up, both withdrawal/acceptance schedules, outsider and notification denial |
+| `smoke:games` | Passed: 1,086 scalar/set/malformed SQL/pure comparisons, delayed-response authorization vectors, forward upgrade, hidden answers/reveal, revocation and session cascade |
+| `smoke:rights` | 46 assertions passed: suspended own rights, scoped raw pack purge, repeat withdrawal, guard-to-lock deletion injection, admin retention |
+| Assessment SQL / trust integration | Mixed-version typed persistence smoke and all 76 trust integration assertions passed |
+| `check:host-limits` | Passed: 4 MiB plus multipart allowance fits documented default Vercel limit, no paid/beta option |
+| `smoke:browser` on production localhost:3210 | Passed at 390/1440/320px, small dark/reduced motion, public/auth/legal routes, keyboard/no overflow, manifest/SW, neutral offline private navigation and anonymous private-API no-store denial |
+| Client/Git checks | No privileged key/job/admin identifiers in browser JS; no tracked local env/credential-journal paths; no master diff from `e9599e8` |
+| `npm run notices` | 538 entries / 216 notice texts, 11 unresolved installed notice gaps after 3 reviewed recoveries |
+
+The first new offline browser assertion observed a native error page. A targeted
+worker/cache diagnostic and full fresh-context rerun passed; the gate now waits for
+worker readiness and asserts worker-served fallback plus unchanged cache contents.
+Another complete three-viewport run passed. Cause of that first transient result
+was not conclusively reproduced; do not reinterpret it as a hosted install pass.
+
+No `.env.local`, actual Auth/Storage seed, provider deletion/upload, concurrent
+hosted clients, GitHub push, HTTPS deployment or evaluator passwords were created.
+Remaining functional scope and external gates are in `REMAINING_WORK.md`.
+
+## Historical checkpoints
+
+The sections below preserve intermediate/original observations. Statements that
+features were missing describe those checkpoints, not the latest integrated state.
+
 ## Completion-wave checkpoint — 2026-12-11
 
 Primary changes (before isolated domain follow-ups are integrated):
@@ -30,7 +69,7 @@ The original report below preserves historical local-handoff evidence/limitation
   revocation tests passed. Typed-set/delayed-read follow-up is not yet integrated.
 - `smoke:rights`: 35 PostgreSQL assertions passed against integrated migrations.
   Existing 76 trust integration assertions also passed.
-- `smoke:db`: all 26 currently integrated migrations passed, including distinct
+- `smoke:db`: all 27 then-integrated migrations passed, including distinct
   viewer exposure, shared allocatability, v3 photo rejection under current v4,
   profile publishing, ledger and upload-intent barriers.
 - `check:host-limits`: maximum 4 MiB image plus multipart overhead fits documented

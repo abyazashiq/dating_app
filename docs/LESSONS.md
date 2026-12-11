@@ -107,6 +107,23 @@ a list of hypothetical incidents, and must not contain credentials or private da
   inventory checks. Restricted permission predicates must also map only to that
   purpose's features; otherwise release validation rejects the content.
 
+## 2026-12-11 — Revoked game projections need client-side ordering fences
+- Cause: feature sharing can change without gameplay state_version changing;
+  overlapping old/new reads could restore an equal-version personalized snapshot.
+- Correction: monotone authorization vectors, request generations and per-game
+  high-water marks; keyed game/connection components also isolate local state.
+- Prevention: delayed poll/manual/mutation response tests, including sanitized
+  revocation arriving before an older authorized response. New SQL goes in
+  forward 121800; the original 121200 migration remains byte-identical.
+
+## 2026-12-11 — Offline cache inventory is not an offline navigation pass
+- Observation: the first added offline-navigation gate saw a native error page,
+  despite public assets being present. A diagnostic and full reruns passed; cause
+  was not conclusively reproduced.
+- Prevention: await worker readiness, assert the response came from the worker,
+  verify neutral content and unchanged cache contents after private navigation.
+  Preserve initial failures and scoped rerun evidence; no universal install claim.
+
 ## 2026-12-11 — Starter configuration mismatch
 - Cause: official example retained the legacy ESLint FlatCompat config, a mismatched
   Next ESLint version, and experimental Cache Components despite the stable brief.

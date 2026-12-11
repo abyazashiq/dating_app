@@ -1,5 +1,11 @@
 # M07 pair activities
 
+Primary integration runs pure relation and delayed-response tests through
+`npm run smoke:games`, followed by the SQL suite. All public game/list/discoveries
+components use keyed sessions so route changes cannot retain another game's
+drafts/history. Integrated production build and 30-migration checks pass; no
+authenticated mounted-browser or hosted contention pass is implied.
+
 Real cookie-authenticated Postgres RPCs; no localStorage authority, fixture data, runtime LLM, points, or automatic profile changes.
 
 ## Primary integration

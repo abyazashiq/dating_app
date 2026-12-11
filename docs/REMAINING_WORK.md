@@ -1,7 +1,7 @@
 # Completion queue — master-traceable, evidence-based
 
 Authority: unchanged `../ReadMeSetupCodebase.md`. Updated 2026-12-11.
-Current migration inventory: 29 versioned SQL files.
+Current migration inventory: 30 versioned SQL files.
 This is the current queue; `progress/` preserves historical handoffs.
 `FEATURE_CHECKLIST.md` retains all 47 master acceptance IDs. A local pass is not a
 hosted pass. No task below is accepted merely because an agent is assigned.
@@ -23,21 +23,21 @@ Do not derive a completion percentage from the checklist's local checkmarks.
 
 | Task | Owner / status | Master / checklist | Scope and acceptance | Dependencies |
 |---|---|---|---|---|
-| W01 Documentation reconciliation | Primary / implementing | §§17,20; D01–D05 | One linked queue, truthful current status, preserved history and evidence for all 47 IDs | None |
+| W01 Documentation reconciliation | Primary / local evidence | §§17,20; D01–D05 | Linked queue/current evidence, preserved history and all 47 IDs; inventory/link/module gates pass | None |
 | W02 Typed contracts/versioning | Assessment + primary / local evidence | §§3.4,6.2,7–8,15–16; A03,A07,A08 | Typed contracts integrated from `1e820e9`; version-aware seed/matching; current inventory in coverage report | W01 |
 | W03 Typed elicitation | Assessment / local evidence, browser pending | §§4,6–7; A03–A07,P03 | Set/range/date/ranking/spectrum/conditional and controlled geographic codes; pure/SQL checks pass, mounted browser pending | W02 |
 | W04 Adaptive selection/recaps | Assessment / local evidence, usability pending | §§5.2,7; A05,A06,A10 | Conflict followups/topic budget/microcopy/recap integrated; actual opening time not measured | W02,W03 |
-| W05 Reflection/publishing | Inference + primary / implementing | §§4.2,6.2,8; A07–A10,T04 | Preview/separate story opt-in integrated and locally checked; typed aggregation/changed-plan review still in progress | W02–W04 |
-| W06 Typed compatibility | Primary / implementing | §9.1; M01–M03 | Proper directional comparators and bounded mutually permitted practical arrangements; never override hard constraints | W02,W03 |
-| W07 Supply/invalidation | Primary / open | §§3.2,9,15; M01,M03–M06,B03 | Actual-content supply, recipient exposure, stale profile/capacity/payment rechecks; no free identities | W05,W06 |
-| W08 Pending interests | Connections / local evidence, integration gate pending | §§4.2,9.3,11; M06,C01,C02 | Private outgoing listing/withdrawal integrated from `0e8ccda`; agent SQL tests passed; rerun with full wave/model | W02 |
-| W09 Pair relation graph | Primary/games / local evidence, follow-up implementing | §§8,12; G01–G05 | Three-feature shareable graph/revocation integrated from `5140f3c`; typed sets/delayed-read fences follow | W05,W06 |
+| W05 Reflection/publishing | Inference + primary / local evidence, browser pending | §§4.2,6.2,8; A07–A10,T04 | Preview/separate publication, typed aggregation, stale-plan review/private reset integrated; actual member UI acceptance pending | W02–W04 |
+| W06 Typed compatibility | Primary / partial, local evidence | §9.1; M01–M03 | Typed/versioned comparisons and real bounded reunion/schedules pass; broader household/financial/relocation alternatives remain open | W02,W03 |
+| W07 Supply/invalidation | Primary / local evidence, provider pending | §§3.2,9,15; M01,M03–M06,B03 | Shared supply/allocation exposure predicate, stale model/profile/capacity/payment checks; hosted actual-content supply not observed | W05,W06 |
+| W08 Pending interests | Connections / local evidence, hosted pending | §§4.2,9.3,11; M06,C01,C02 | Private outgoing listing/withdrawal, both ordering schedules and ledger guards pass on two full 30-migration replays | W02 |
+| W09 Pair relation graph | Primary/games / local evidence, browser pending | §§8,12; G01–G05 | Three-feature graph with reviewed sets, bilateral sharing, RPC/REST revocation and client auth-vector/generation fences; no broad private-feature personalization | W05,W06 |
 | W10 Chat/notifications | Chat / local evidence, hosted pending | §§4.2,11,13; H01,H02 | Optimistic/retry and >50 cursor catch-up integrated from `0e8ccda`; pure/SQL agent tests passed; browser/provider gate pending | Stable connection contracts |
 | W11 Consent authority | Identity/trust/research / local evidence | §§5,7,14; T03,T04,R01 | One research authority/history, retired broad sensitive toggle; 35 integrated rights assertions pass | W02 |
 | W12 Restricted-account rights | Trust/core / local evidence, provider pending | §§5,14–16; T03–T05 | Suspended export/research and pack withdrawal/delete/status; locked consent and scoped purge checked; no dating access restored | W11 |
 | W13 Operations/recovery | Trust/primary / local evidence, provider pending | §§10,14–15,18; B04,C02,T04,T05 | Admin bounded deletion retry/manual retention UI; uncertain uploads never auto-expire. Actual provider retries unverified | W12,W17 |
-| W14 Public seams/DB types | Primary / open | §§3,15–17; D01,T05 | Public imports, server/client split, actual generated DB types integrated; no unused generated artifact | W02,W18 |
-| W15 Authenticated UX | Domain/UI/primary / open | §§4–8,18.1; P02–P04 | Mobile/desktop/dark/keyboard/focus/permission/offline states; measured usability separate from targets | Domain implementations,W19 |
+| W14 Public seams/DB types | Primary / partial | §§3,15–17; D01,T05 | Public import validator/client split pass; official provider-generated DB types still blocked on hosted schema | W02,W18 |
+| W15 Authenticated UX | Domain/UI/primary / partial | §§4–8,18.1; P02–P04 | Public production browser 320/390/1440/offline/API checks pass; authenticated mounted controls and timed human review pending | Domain implementations,W19 |
 | W16 Provenance/notices | Primary / partial | §§0.1,2,18; D01 | Three gaps resolved via pinned/embedded full notices; 11 remain plus copied-source revision provenance | Final source/lock |
 | W17 Owner/provider setup | Primary + owner / dependency | §§14,18; T02,D02–D05 | Authorized project/team, Vercel plan suitability, support contact, secure runtime secrets and precise Auth redirects | None |
 | W18 Hosted schema/types | Primary / open | §§15,18; T05,D02 | Reinspect remote state/issues, additive reviewed migration workflow, private Storage, official types; no reset | Local gates,W17 |

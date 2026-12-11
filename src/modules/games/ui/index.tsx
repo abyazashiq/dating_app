@@ -17,6 +17,9 @@ async function api<T>(path: string, body?: object): Promise<T> {
   return result.data;
 }
 export function GameList({ connectionId }: { connectionId: string }) {
+  return <GameListSession key={connectionId} connectionId={connectionId} />;
+}
+function GameListSession({ connectionId }: { connectionId: string }) {
   const [games, setGames] = useState<GameSummary[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -101,6 +104,9 @@ function RevealedRound({ round, viewerId }: { round: GameRound; viewerId: string
   </>;
 }
 export function GameDiscoveries({ connectionId }: { connectionId: string }) {
+  return <DiscoveriesSession key={connectionId} connectionId={connectionId} />;
+}
+function DiscoveriesSession({ connectionId }: { connectionId: string }) {
   const [games, setGames] = useState<GameSnapshot[]>([]);
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -148,6 +154,9 @@ export function GameDiscoveries({ connectionId }: { connectionId: string }) {
   </section>;
 }
 export function GameView({ gameId }: { gameId: string }) {
+  return <GameSession key={gameId} gameId={gameId} />;
+}
+function GameSession({ gameId }: { gameId: string }) {
   const [game, setGame] = useState<GameSnapshot | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);

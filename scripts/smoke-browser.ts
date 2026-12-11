@@ -35,6 +35,7 @@ async function main() {
       }
       assert.deepEqual(errors, [], `${name}: browser runtime errors`);
       await page.waitForFunction(() => "serviceWorker" in navigator && Boolean(navigator.serviceWorker.controller), undefined, { timeout: 15000 });
+      await page.evaluate(async () => { await navigator.serviceWorker.ready; });
       const cacheUrls = await page.evaluate(async () => {
         const names = await caches.keys();
         return (await Promise.all(names.map(async name => (await (await caches.open(name)).keys()).map(r => new URL(r.url).pathname)))).flat();
@@ -47,9 +48,14 @@ async function main() {
         assert.ok(privateResponse.headers()["cache-control"]?.includes("no-store"), `${route}: private response must be no-store`);
       }
       await context.setOffline(true);
-      await page.goto(`${base}/profile/preview`, { waitUntil: "load" });
-      assert.equal(await page.locator("h1").textContent(), "A moment to reconnect.", "Private offline navigation must show neutral fallback");
+      const offline = await page.goto(`${base}/profile/preview`, { waitUntil: "load" });
+      assert.ok(offline?.fromServiceWorker(), `${name}: offline fallback must come from the active worker`);
+      assert.equal(await page.locator("h1").textContent(), "A moment to reconnect.", `${name}: private offline navigation must show neutral fallback`);
       assert.ok(await page.getByText("Personal answers cannot be submitted offline.").isVisible());
+      const cacheAfterOffline = await page.evaluate(async () =>
+        (await Promise.all((await caches.keys()).map(async name =>
+          (await (await caches.open(name)).keys()).map(request => new URL(request.url).pathname)))).flat());
+      assert.deepEqual(cacheAfterOffline.sort(), cacheUrls.sort(), `${name}: private navigation must not add runtime cache entries`);
       await context.setOffline(false);
       console.log(`PASS ${name}: public routes, no overflow/runtime errors, keyboard focus, manifest, allowlisted SW cache, neutral offline private navigation and anonymous API denial`);
       await context.close();

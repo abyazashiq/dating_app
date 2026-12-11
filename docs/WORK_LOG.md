@@ -4,10 +4,11 @@ Authority and document relationships: `README.md` (this directory).
 
 ## Active completion wave — 2026-12-11
 
-Baseline `e9599e8`; current queue is `REMAINING_WORK.md`, W01–W22. Primary is
-reconciling documentation and matching; isolated branches implement assessment,
-consent/rights and interest/chat. No follow-up is accepted until integrated and
-checked. Vercel login, project-scoped Supabase access and GitHub remote/dry-run
+Baseline `e9599e8`; current queue is `REMAINING_WORK.md`, W01–W22. Typed assessment,
+consent/rights, interest/chat and pair-relation branches are integrated through
+`c1f7fbc`, with primary version/seed/suspended-pack corrections. The source has
+30 migrations; final release gates must include the integrated changes, not merely
+agent passes. Vercel login, project-scoped Supabase access and GitHub remote/dry-run
 are observed; the old external-blocker section below is historical. Runtime
 secrets, actual hosted migrations/seed, push and HTTPS deployment are unverified.
 The local preview is not assumed to be running.
