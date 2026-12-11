@@ -22,10 +22,10 @@ export function PrivacyRights() {
     <Link href="/login" className="underline">Sign in</Link> · <Link href="/legal/privacy" className="underline">Privacy notice and contact</Link>
     <fieldset disabled={busy} className="space-y-4">
       <div className="flex flex-wrap gap-4">
-        <button className="underline" onClick={() => run(() => privateRequest("/api/v1/privacy/requests"))}>Refresh request status</button>
-        <button className="underline" onClick={() => run(() => privateRequest("/api/v1/research/consent"))}>Research choice and history</button>
-        <button className="underline" onClick={() => run(() => privateRequest("/api/v1/research/consent", "POST", { active: false, version: "2026-12-11" }))}>Withdraw research consent</button>
-        <button className="underline" onClick={() => run(async () => {
+        <button className="underline min-h-11" onClick={() => run(() => privateRequest("/api/v1/privacy/requests"))}>Refresh request status</button>
+        <button className="underline min-h-11" onClick={() => run(() => privateRequest("/api/v1/research/consent"))}>Research choice and history</button>
+        <button className="underline min-h-11" onClick={() => run(() => privateRequest("/api/v1/research/consent", "POST", { active: false, version: "2026-12-11" }))}>Withdraw research consent</button>
+        <button className="underline min-h-11" onClick={() => run(async () => {
           const data = await privateRequest("/api/v1/privacy/export", "POST");
           const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
           const link = document.createElement("a"); link.href = url; link.download = "common-ground-own-data.json";

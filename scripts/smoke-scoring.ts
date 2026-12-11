@@ -39,6 +39,7 @@ assert.equal(scoreProfiles(
 console.log("PASS: mutual fit, private reason suppression, hard boundaries, unknowns, restricted exclusions, complementary interests");
 assert.equal(accepts({ type: "set", values: ["painting"] }, []), undefined, "Empty sets are unknown, not vacuous permission");
 assert.equal(accepts({ type: "set", values: [] }, "painting"), false, "Explicitly accepting no positions is rejection, not missing data");
+assert.equal(accepts({ type: "set", values: [] }, { earliest: "2027-01-01", latest: "2027-06-01" }), false);
 assert.equal(scoreProfiles([feature({ kind: "category", value: "painting", nonNegotiable: true, acceptablePartner: { type: "set", values: [] } })],
   [feature({ kind: "category", value: "painting" })]).eligible, false);
 assert.equal(accepts({ type: "range", min: 2, max: 5 }, { min: 3, max: 4 }), true);

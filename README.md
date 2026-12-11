@@ -58,6 +58,7 @@ npm run smoke:content-flow
 npm run smoke:db
 npm run smoke:communication
 npm run smoke:games
+npm run smoke:rights
 ```
 
 `smoke:db` uses disposable in-memory PostgreSQL, never your hosted database.

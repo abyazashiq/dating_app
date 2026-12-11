@@ -40,6 +40,11 @@ export function accepts(rule: AcceptanceRule | null, value: unknown): boolean | 
     // answer (unknown). The editor deliberately supports this user boundary.
     const allowed = Array.isArray(rule.values) && rule.values.length === 0 ? [] : stringSet(rule.values);
     if (!allowed) return undefined;
+    if (!allowed.length) {
+      const known = (typeof value === "string" && value.length > 0) || typeof value === "boolean" ||
+        (typeof value === "number" && Number.isFinite(value)) || stringSet(value) || numericRange(value) || timeRange(value);
+      return known ? false : undefined;
+    }
     if (typeof value === "string") return allowed.includes(value);
     const actual = stringSet(value);
     return actual ? actual.every(item => allowed.includes(item)) : undefined;

@@ -45,6 +45,9 @@ async function main() {
     await db.query("insert into public.consents(user_id,purpose,version) values($1,'research','2026-12-11')", [ids[0]]);
     await db.query("insert into public.research_consent(user_id,version,active) values($1,'2026-12-11',false)", [ids[0]]);
     await db.exec(await readFile("supabase/migrations/20261211121000_consent_rights.sql", "utf8"));
+    for (const file of (await readdir("supabase/migrations")).filter(f => f.endsWith(".sql") && f > "20261211121000_consent_rights.sql").sort()) {
+      await db.exec(await readFile(`supabase/migrations/${file}`, "utf8"));
+    }
     check(await value("select active value from public.research_consent where user_id=$1", [ids[0]]) === false, "Backfill does not resurrect consent");
     check(await value("select count(*)::int value from public.consents where purpose='research'") === 0, "No duplicate research authority");
     await actor(ids[0]);
@@ -111,6 +114,22 @@ async function main() {
     check(retention.completedRequestsRemoved === 1, "Retention removes expired completed receipt");
     check(retention.resolvedCasesRemoved === 1, "Retention removes old resolved case but preserves actively restricted case");
     check((await value<Array<{ id: string }>>("select public.privacy_admin_deletions() value")).some(j => j.id === request), "Retention preserves old blocked/pending deletion work");
+    await db.exec("reset role");
+    const originalGuard = await value<string>("select pg_get_functiondef('public.privacy_require_actor()'::regprocedure) value");
+    // Test-only guard-to-lock interleaving: emulate deletion winning after the
+    // first guard, without claiming that single-connection PGlite proves a race.
+    await db.exec(`create or replace function public.privacy_require_actor()
+      returns uuid language plpgsql volatile security definer set search_path='' as $$
+      begin
+        update public.accounts set status='deleted' where id=auth.uid();
+        return auth.uid();
+      end $$`);
+    await actor(ids[2]);
+    await denied("select public.research_set_consent(false,'2026-12-11')");
+    await db.exec("reset role");
+    check(await value<number>("select count(*)::int value from public.research_consent_history where user_id=$1", [ids[2]]) === 0,
+      "A deletion winning between guard and lock cannot recreate consent history");
+    await db.exec(originalGuard);
     console.log(`PASS ${checks} rights/consent/retention PostgreSQL assertions; no hosted Auth/Storage or browser verification.`);
   } finally { await db.close(); }
 }

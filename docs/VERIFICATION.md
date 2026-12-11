@@ -20,6 +20,28 @@ result is implied. Rerun all gates after domain-agent integration.
 
 The original report below preserves historical local-handoff evidence/limitations.
 
+### Integrated communication/rights/game checkpoint
+
+- Integrated `0e8ccda` → `fe4ff19`, `5140f3c` → `e5e14b9`, and `76b48d4` → `4f5f032`.
+- `smoke:communication`: optimistic pure assertions and two full 24-migration
+  PostgreSQL replays passed, including 123-message catch-up and both withdrawal/
+  acceptance orderings. These are sequential schedules, not concurrent clients.
+- `smoke:games`: pure rules/SQL parity, bilateral permission and RPC/REST
+  revocation tests passed. Typed-set/delayed-read follow-up is not yet integrated.
+- `smoke:rights`: 35 PostgreSQL assertions passed against integrated migrations.
+  Existing 76 trust integration assertions also passed.
+- `smoke:db`: all 26 currently integrated migrations passed, including distinct
+  viewer exposure, shared allocatability, v3 photo rejection under current v4,
+  profile publishing, ledger and upload-intent barriers.
+- `check:host-limits`: maximum 4 MiB image plus multipart overhead fits documented
+  default Vercel limit; no hosted upload or paid/beta opt-in claimed.
+- `notices`: 538 dependencies / 216 unique texts; 3 gaps recovered, 11 unresolved.
+- `.env.local` remains absent. No hosted migration/seed, live credentials,
+  GitHub push or HTTPS application deployment was performed.
+
+Current live scope is `REMAINING_WORK.md`; baseline limitations below are history,
+not a claim that integrated outgoing interests/media/consent fixes are missing.
+
 **Date:** 2026-12-11. **Scope:** integrated local source, not a live submission.
 The owner selected local handoff first. `FEATURE_CHECKLIST.md` preserves incomplete
 P0 items. Module progress reports are historical handoffs, not current global gates.

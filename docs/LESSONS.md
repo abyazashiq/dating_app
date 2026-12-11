@@ -72,6 +72,18 @@ a list of hypothetical incidents, and must not contain credentials or private da
 - Prevention: reviewed exact-version supplements with source provenance; never
   treat a bare license-name mention or mutable upstream URL as full attribution.
 
+## 2026-12-11 — Consent UI and privacy rights must share domain authority
+- Cause: profile controls wrote legacy identity consent while settings wrote the
+  research store; active-account guards also blocked suspended users' own rights.
+- Impact: conflicting research choices and an unreachable export/withdrawal path.
+- Correction: one authoritative research history, actual pack links instead of a
+  misleading broad sensitive toggle, and narrow rights-only HTTP/SQL projections
+  reachable outside the member layout. Dating guards stay unchanged.
+- Prevention: 35 targeted SQL assertions for suspended/outsider/deleted sessions,
+  consent delegation and admin-only bounded retention, plus 76 trust regressions.
+  Suspended per-pack withdrawal is tracked separately until implemented; do not
+  label research withdrawal as all-purpose withdrawal.
+
 ## 2026-12-11 — Starter configuration mismatch
 - Cause: official example retained the legacy ESLint FlatCompat config, a mismatched
   Next ESLint version, and experimental Cache Components despite the stable brief.

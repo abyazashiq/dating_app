@@ -93,3 +93,19 @@ actual export signatures in progress reports for primary integration.
 - Chat adds ascending `afterTime`/`afterId` catch-up (50 per page, 500 per visible
   tick), separate from backwards pagination. Send responses never advance the
   history cursor. Client UUID pending/failed drafts stay in memory only.
+
+## Rights-only authorization
+
+`requireRightsActor()` is intentionally separate from active dating `requireActor`.
+Only explicit privacy/export/deletion/status and research-consent routes opt into
+`handleApi(...,{auth:"rights"})`. SQL uses `privacy_require_actor` and narrow own
+projections for active/suspended evaluation accounts; deleted tombstones remain
+denied. No profile/chat/game table RLS is relaxed. Research grants still require an
+active account; suspended access permits withdrawal, not new processing consent.
+`identity_set_consent('research',...)` delegates to the single research authority;
+other broad purposes are rejected in favor of actual per-pack controls.
+
+`/privacy-rights` is outside the member layout so suspension does not hide rights.
+`/admin/privacy` and its worklist/retention endpoints require administrator—not
+merely moderator. Retention is a bounded explicit operator action, not a scheduler
+or an instant-erasure promise; uncertain uploads and failed jobs are retained.
