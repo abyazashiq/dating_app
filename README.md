@@ -6,7 +6,7 @@ All seeded people are fictional. Payment is simulated, not a real gateway.
 Adult attestation/email confirmation is **not** identity or age verification.
 
 **Delivery status: local handoff, not a deployed submission.** Integrated source
-includes 240 registry keys, 243 authored questions, six game mechanics/24 scenes,
+includes 240 registry keys, version-aware authored questions, six mechanics/24 scenes,
 SQL-backed membership/connections/chat, privacy/moderation/research and private
 profile media. Clean install, production build, local database invariants and
 public mobile/desktop/dark browser checks have passed.
@@ -54,6 +54,7 @@ npm run validate:docs
 npm run check:host-limits
 npm run check:seed
 npm run smoke:scoring
+npm run smoke:typed-matching
 npm run smoke:content-flow
 npm run smoke:db
 npm run smoke:communication
@@ -212,10 +213,12 @@ successful relationships, production readiness, or completed live security
 checks is made. [Product rationale](docs/PRODUCT_RATIONALE.md) describes
 acquisition, pricing, privacy and future commercialization boundaries.
 
-Current functional limits: controlled categorical bands dominate assessment;
-exact date/set/range elicitation and richer ranking/multi-select formats remain
-incomplete. Game personalization uses independently permitted public city/intent
-and revealed choices, not the complete feature relation graph. Unknown in-flight
-uploads can block deletion pending operator-verified cleanup. These are documented
-limitations, not completed P0 claims. A dedicated pending-interest listing/withdrawal
-UI and official generated DB types also remain pending; see the checklist/module reports.
+The completion wave adds typed set/range/date/ranking controls, private outgoing
+interest withdrawal, optimistic chat/catch-up, a separate public-profile preview,
+unified consent and restricted-account privacy rights. See the authoritative
+[content inventory](docs/FEATURE_COVERAGE.md), [queue](docs/REMAINING_WORK.md) and
+[verification](docs/VERIFICATION.md) for exact scope and observed evidence.
+Broader conditional arrangements, authenticated browser/usability checks, official
+provider-generated DB types and hosted acceptance remain pending. Unknown uploads
+may block deletion until operator-verified cleanup; no timeout proves erasure.
+No deployment or completed P0 submission is claimed.

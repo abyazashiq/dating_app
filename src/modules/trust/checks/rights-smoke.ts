@@ -115,6 +115,43 @@ async function main() {
     check(retention.resolvedCasesRemoved === 1, "Retention removes old resolved case but preserves actively restricted case");
     check((await value<Array<{ id: string }>>("select public.privacy_admin_deletions() value")).some(j => j.id === request), "Retention preserves old blocked/pending deletion work");
     await db.exec("reset role");
+    await db.exec(`insert into public.assessment_feature_definitions values
+      ('life.habits.smoking_preference',2,'{"id":"life.habits.smoking_preference","consentPurpose":"assessment:life.habits"}'),
+      ('life.habits.exercise_routine',2,'{"id":"life.habits.exercise_routine"}');
+      insert into public.assessment_question_definitions values
+      ('life.habits.smoking_preference',1,'{"id":"life.habits.smoking_preference","featureIds":["life.habits.smoking_preference"]}'),
+      ('life.habits.exercise_routine',1,'{"id":"life.habits.exercise_routine","featureIds":["life.habits.exercise_routine"]}');`);
+    const restricted = "life.habits.smoking_preference", ordinary = "life.habits.exercise_routine";
+    const privateSnapshot = { revision: 0, consentPurposes: ["assessment:life.habits"], responses: [
+      { questionId: restricted, questionVersion: 1, privateAnswer: "remove-this-answer" },
+      { questionId: ordinary, questionVersion: 1, ordinaryAnswer: "preserve-this-answer" },
+    ], corrections: [{ featureId: restricted, note: "remove-this-note" }] };
+    await db.query("insert into public.assessment_sessions(user_id,snapshot) values($1,$2::jsonb)", [ids[2], JSON.stringify(privateSnapshot)]);
+    await db.query("insert into public.assessment_topic_consents(user_id,purpose) values($1,'assessment:life.habits')", [ids[2]]);
+    await db.query(`insert into public.assessment_response_revisions(id,user_id,question_id,question_version,response)
+      values($1,$2,$3,1,'{"answer":"remove-this-answer"}')`, [crypto.randomUUID(), ids[2], restricted]);
+    await db.query("insert into public.feature_corrections(user_id,feature_id,correction) values($1,$2,'{\"note\":\"remove-this-note\"}')", [ids[2], restricted]);
+    await db.query("insert into public.assessment_evidence(id,user_id,feature_id,evidence) values('topic-evidence',$1,$2,'{}')", [ids[2], restricted]);
+    await db.query(`insert into public.feature_states(user_id,feature_id,state) values
+      ($1,$2,'{"value":"remove-this-answer"}'),($1,$3,'{"value":"preserve-this-answer"}')`, [ids[2], restricted, ordinary]);
+    await db.query("update public.accounts set status='suspended' where id=$1", [ids[2]]);
+    await actor(ids[2]);
+    check((await value<Array<{ active: boolean }>>("select public.privacy_own_topics() value")).some(topic => topic.active), "Suspended member can inspect own topic permission");
+    await db.query("select public.privacy_withdraw_topic('assessment:life.habits')");
+    await denied("select public.privacy_withdraw_topic('unknown-purpose')");
+    await db.exec("reset role");
+    const cleanedSnapshot = await value<Record<string, unknown>>("select snapshot value from public.assessment_sessions where user_id=$1", [ids[2]]);
+    check(!JSON.stringify(cleanedSnapshot).includes("remove-this"), "Suspended withdrawal purges raw snapshot answers and notes");
+    check(JSON.stringify(cleanedSnapshot).includes("preserve-this-answer"), "Unrelated ordinary response survives withdrawal");
+    for (const table of ["assessment_response_revisions", "feature_corrections", "assessment_evidence", "feature_states"]) {
+      check(await value<number>(`select count(*)::int value from public.${table} where user_id=$1 and ${table === "assessment_response_revisions" ? "question_id" : "feature_id"}=$2`, [ids[2], restricted]) === 0,
+        `${table} contains no withdrawn restricted data`);
+    }
+    const withdrawnVersion = await value<number>("select profile_version value from public.accounts where id=$1", [ids[2]]);
+    await actor(ids[2]);
+    await db.query("select public.privacy_withdraw_topic('assessment:life.habits')");
+    await db.exec("reset role");
+    check(await value<number>("select profile_version value from public.accounts where id=$1", [ids[2]]) === withdrawnVersion, "Repeated withdrawal is idempotent");
     const originalGuard = await value<string>("select pg_get_functiondef('public.privacy_require_actor()'::regprocedure) value");
     // Test-only guard-to-lock interleaving: emulate deletion winning after the
     // first guard, without claiming that single-connection PGlite proves a race.

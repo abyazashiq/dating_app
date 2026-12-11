@@ -6,17 +6,17 @@ those authored items; no runtime LLM, random question filler or proxy inference.
 Registry metadata v2 groups the exact 240 IDs into A–H eight macrodomains and
 exports readable `macroDomains`. Selected low-sensitivity practical preferences
 are ordinary; family/money/intimacy/belief/access data retain stricter treatment.
-Original 243 v1 definitions remain immutable. Sixteen v2 direct questions add
+Original 243 v1 definitions remain immutable. Nineteen v2 direct questions add
 real multi-select, bounded numeric ranges, ISO date windows/durations, five-step
 spectra and allowlisted reunion agreements. A leisure ranking moment stores
 ordered option IDs, with accessible tap-order/up-down controls. Current bank: 244
-IDs / 260 immutable versions. The opening uses 18 moments; its actual duration
+IDs / 263 immutable versions. The opening uses 18 moments; its actual duration
 has not been measured.
 
 `getQuestion(id,version)` resolves historical answers. `questionById` and
 `questions` describe current questions; `legacyQuestions`/`legacyQuestionById`
 pin old fixture adapters. Register `allQuestionVersions` and `allFeatureVersions`
-when committing mixed-version histories. Sixteen feature definitions become v3;
+when committing mixed-version histories. Nineteen feature definitions become v3;
 unchanged definitions stay v2. No schema migration is needed: existing JSONB
 responses, evidence and corrections carry the typed data.
 
@@ -60,3 +60,13 @@ Validation: `npx tsx src/modules/assessment/validate.ts`.
 See `docs/progress/M02.md`, `M03.md` and `docs/FEATURE_COVERAGE.md` for actual evidence
 and limitations. Do not treat approximate city scope or categorical timeline bands
 as exact geographic or interval facts.
+
+Primary integration adds three geographic set controls with ISO/curated codes and
+readable option labels (`value` separate from display label). Seed remains pinned
+to legacy definitions and registers every published version; matching honors
+`valueDefinitionVersion`. `smoke:typed-matching` exercises the actual typed reunion/
+schedule pipeline, not hand-inserted scores.
+
+Rights-only topic withdrawal uses migration 121900 and `/privacy-rights`, not a
+relaxed suspended `commit_assessment`. Content validation rejects cross-purpose
+permission mappings/dependencies; future pack graphs require withdrawal review.

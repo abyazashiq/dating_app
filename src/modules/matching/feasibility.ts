@@ -1,11 +1,26 @@
 import type { MatchingFeature } from "./types";
 import { accepts, overlaps, stringSet, timeRange } from "./comparators";
+import type { NumericRange } from "./comparators";
 
 export type FeasibilityResult = { score: number; eligible: boolean; pending: boolean; unresolved: string[]; arrangements?: string[] };
 const predictableWindows: Record<string, readonly string[]> = {
   "Weekday evenings": ["weekday-evening"],
   Weekends: ["weekend-day", "weekend-evening"],
 };
+/** Typed reunion answers state explicit required arrangements, not hidden inference. */
+function reunionWindow(feature: MatchingFeature | undefined): NumericRange | null {
+  if (!feature) return null;
+  if (feature.kind !== "conditional") return timeRange(feature.value);
+  if (!feature.confirmed || !feature.value || typeof feature.value !== "object") return null;
+  const condition = feature.value as { ruleId?: unknown; args?: Record<string, unknown> };
+  if (!condition.args || typeof condition.args !== "object") return null;
+  if (condition.ruleId === "firm_reunion_date") {
+    return timeRange({ earliest: condition.args.date, latest: condition.args.date });
+  }
+  if (condition.ruleId === "target_reunion_window") return timeRange(condition.args);
+  // A review cadence/no deadline alone does not supply a concrete reunion window.
+  return null;
+}
 
 /**
  * Version practical-v2: controlled factual bands and actual typed intervals, not a distance between category
@@ -40,10 +55,11 @@ export function practicalFeasibility(
       typeof distanceB.value === "string" && distanceChoices.has(distanceB.value);
     const planA = a.find(f => f.id === "geo.distance.reunion_plan");
     const planB = b.find(f => f.id === "geo.distance.reunion_plan");
-    const reunionA = timeRange(planA?.value), reunionB = timeRange(planB?.value);
+    const reunionA = reunionWindow(planA), reunionB = reunionWindow(planB);
+    const allowsA = planA?.kind === "conditional" ? !!reunionA : accepts(planA?.acceptablePartner ?? null, planB?.value) === true;
+    const allowsB = planB?.kind === "conditional" ? !!reunionB : accepts(planB?.acceptablePartner ?? null, planA?.value) === true;
     if (permitsDistance && reunionA && reunionB &&
-        accepts(planA?.acceptablePartner ?? null, planB?.value) === true &&
-        accepts(planB?.acceptablePartner ?? null, planA?.value) === true) {
+        allowsA && allowsB) {
       if (!overlaps(reunionA, reunionB)) return { score: 0, eligible: false, pending: true, unresolved: ["reunion_window"] };
       arrangements.push("temporary_distance_with_shared_reunion_window");
     } else return { score: .6 * city, eligible: false, pending: true, unresolved: [...unresolved, "distance_arrangement"] };

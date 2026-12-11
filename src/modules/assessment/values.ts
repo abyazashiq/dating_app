@@ -94,7 +94,10 @@ export function answerValue(question: Question, response: Pick<Response, "answer
   const answer = response.answer;
   if (!answer) return question.options.find(option => option.id === response.optionId)?.label;
   return answer.type === "set" || answer.type === "ranking"
-    ? answer.optionIds.map(id => question.options.find(option => option.id === id)!.label) : answer.value;
+    ? answer.optionIds.map(id => {
+      const option = question.options.find(option => option.id === id)!;
+      return option.value ?? option.label;
+    }) : answer.value;
 }
 export function formatFeatureValue(value: unknown): string {
   if (value === null || value === undefined) return "Not stated";

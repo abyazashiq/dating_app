@@ -1,6 +1,7 @@
 # Completion queue — master-traceable, evidence-based
 
 Authority: unchanged `../ReadMeSetupCodebase.md`. Updated 2026-12-11.
+Current migration inventory: 29 versioned SQL files.
 This is the current queue; `progress/` preserves historical handoffs.
 `FEATURE_CHECKLIST.md` retains all 47 master acceptance IDs. A local pass is not a
 hosted pass. No task below is accepted merely because an agent is assigned.
@@ -23,9 +24,9 @@ Do not derive a completion percentage from the checklist's local checkmarks.
 | Task | Owner / status | Master / checklist | Scope and acceptance | Dependencies |
 |---|---|---|---|---|
 | W01 Documentation reconciliation | Primary / implementing | §§17,20; D01–D05 | One linked queue, truthful current status, preserved history and evidence for all 47 IDs | None |
-| W02 Typed contracts/versioning | Assessment + primary / implementing | §§3.4,6.2,7–8,15–16; A03,A07,A08 | Typed set/range/timeline/conditional and ranked responses; reject invalid values, preserve old immutable definitions | W01 |
-| W03 Typed elicitation | Assessment / implementing | §§4,6–7; A03–A07,P03 | Accessible actual set/range/date/ranking/spectrum controls; SQL save/edit/retry/resume, exact 240-key coverage | W02 |
-| W04 Adaptive selection/recaps | Assessment / implementing | §§5.2,7; A05,A06,A10 | Deterministic conflict followups, topic budget, microcopy and chapter recap; short real-content path | W02,W03 |
+| W02 Typed contracts/versioning | Assessment + primary / local evidence | §§3.4,6.2,7–8,15–16; A03,A07,A08 | Typed contracts integrated from `1e820e9`; version-aware seed/matching; current inventory in coverage report | W01 |
+| W03 Typed elicitation | Assessment / local evidence, browser pending | §§4,6–7; A03–A07,P03 | Set/range/date/ranking/spectrum/conditional and controlled geographic codes; pure/SQL checks pass, mounted browser pending | W02 |
+| W04 Adaptive selection/recaps | Assessment / local evidence, usability pending | §§5.2,7; A05,A06,A10 | Conflict followups/topic budget/microcopy/recap integrated; actual opening time not measured | W02,W03 |
 | W05 Reflection/publishing | Inference + primary / implementing | §§4.2,6.2,8; A07–A10,T04 | Preview/separate story opt-in integrated and locally checked; typed aggregation/changed-plan review still in progress | W02–W04 |
 | W06 Typed compatibility | Primary / implementing | §9.1; M01–M03 | Proper directional comparators and bounded mutually permitted practical arrangements; never override hard constraints | W02,W03 |
 | W07 Supply/invalidation | Primary / open | §§3.2,9,15; M01,M03–M06,B03 | Actual-content supply, recipient exposure, stale profile/capacity/payment rechecks; no free identities | W05,W06 |
@@ -33,7 +34,7 @@ Do not derive a completion percentage from the checklist's local checkmarks.
 | W09 Pair relation graph | Primary/games / local evidence, follow-up implementing | §§8,12; G01–G05 | Three-feature shareable graph/revocation integrated from `5140f3c`; typed sets/delayed-read fences follow | W05,W06 |
 | W10 Chat/notifications | Chat / local evidence, hosted pending | §§4.2,11,13; H01,H02 | Optimistic/retry and >50 cursor catch-up integrated from `0e8ccda`; pure/SQL agent tests passed; browser/provider gate pending | Stable connection contracts |
 | W11 Consent authority | Identity/trust/research / local evidence | §§5,7,14; T03,T04,R01 | One research authority/history, retired broad sensitive toggle; 35 integrated rights assertions pass | W02 |
-| W12 Restricted-account rights | Trust/core / partial, local evidence | §§5,14–16; T03–T05 | Suspended export/research withdrawal/delete/status implemented; suspended per-pack withdrawal extension still open | W11 |
+| W12 Restricted-account rights | Trust/core / local evidence, provider pending | §§5,14–16; T03–T05 | Suspended export/research and pack withdrawal/delete/status; locked consent and scoped purge checked; no dating access restored | W11 |
 | W13 Operations/recovery | Trust/primary / local evidence, provider pending | §§10,14–15,18; B04,C02,T04,T05 | Admin bounded deletion retry/manual retention UI; uncertain uploads never auto-expire. Actual provider retries unverified | W12,W17 |
 | W14 Public seams/DB types | Primary / open | §§3,15–17; D01,T05 | Public imports, server/client split, actual generated DB types integrated; no unused generated artifact | W02,W18 |
 | W15 Authenticated UX | Domain/UI/primary / open | §§4–8,18.1; P02–P04 | Mobile/desktop/dark/keyboard/focus/permission/offline states; measured usability separate from targets | Domain implementations,W19 |

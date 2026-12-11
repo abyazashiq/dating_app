@@ -1,5 +1,13 @@
 # Trust and privacy (M09) — integrated lifecycle
 
+Primary follow-ups: 121700 revalidates consent eligibility while holding the account
+lock. 121900 provides `/api/v1/privacy/topics` for rights-only own optional-pack
+listing/withdrawal, also reachable in `/privacy-rights`. Withdrawal removes scoped
+raw history/snapshot/corrections/evidence/states and advances revisions. It cannot
+enable topics or write arbitrary suspended assessment state. Content validation
+rejects cross-purpose mappings outside that purge scope. `smoke:rights` passes 46
+local assertions; provider contention/deletion still needs hosted verification.
+
 ## Consent/rights repair (W11–W13)
 
 Additive `20261211121000_consent_rights.sql` follows 120800. The explicit

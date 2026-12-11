@@ -28,8 +28,9 @@ requires containment; overlap requires the explicit overlap rule.
 
 Practical feasibility accepts typed meeting-window sets and mutually confirmed
 distance with overlapping real reunion windows. It never derives consent from own
-flexibility. Broader household/financial/relocation arrangement UI and actual typed
-elicitation integration remain work in progress. SQL version guards/defaults advance
+flexibility. Actual typed elicitation is integrated and exercised by
+`smoke:typed-matching`; broader household/financial/relocation arrangement UI
+remains incomplete. SQL version guards/defaults advance
 together via 121300/121600; no v2/v3 cache reuse. `smoke:scoring` and disposable `smoke:db`
 passed for this primary change. Hosted content-based matching remains unverified.
 

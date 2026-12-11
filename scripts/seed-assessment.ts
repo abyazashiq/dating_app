@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import {
-  activeResponses, deriveEvidence, featureById, featureDefinitions, isEligible,
-  nextQuestion, questionById, questions, validateContent,
+  activeResponses, deriveEvidence, legacyFeatureById as featureById,
+  legacyFeatureDefinitions as featureDefinitions, isEligible,
+  nextQuestion, legacyQuestionById as questionById, legacyQuestions as questions, validateContent,
+  allFeatureVersions, allQuestionVersions,
 } from "../src/modules/assessment";
 import type { AssessmentSnapshot, Correction, Response } from "../src/modules/assessment";
 import { aggregateProfile, assessmentReadiness } from "../src/modules/inference";
@@ -47,7 +49,8 @@ export function buildFixtureCommands(profile: SeedProfile): FixtureCommand[] {
     // Start with the real adaptive core, then cover the remaining authored bank
     // in stable order using the same branch/consent predicate evaluator. Avoid
     // repeatedly ranking the entire bank for a deliberately comprehensive seed.
-    const question = count < 18 ? nextQuestion(snapshot) :
+    const next = count < 18 ? nextQuestion(snapshot) : null;
+    const question = count < 18 ? (next ? questionById.get(next.id) : null) :
       questions.find(item => !answered.has(item.id) && isEligible(item, snapshot));
     if (!question) break;
     const essential = question.featureIds.some(id => featureById.get(id)?.essential);
@@ -164,8 +167,8 @@ export const seedAssessmentFixtures: SeedIntegration = async (context: SeedConte
         p_command: { sha256: digest(commands[index]) }, p_snapshot: step.snapshot,
         p_response: step.response, p_correction: step.correction, p_evidence: evidence, p_states: states,
         // Register/check immutable definitions on each user's first *new* step.
-        p_features: index === revision ? featureDefinitions : [],
-        p_questions: index === revision ? questions : [], p_withdraw_features: [],
+        p_features: index === revision ? allFeatureVersions : [],
+        p_questions: index === revision ? allQuestionVersions : [], p_withdraw_features: [],
       });
       if (error || result !== index + 1) throw new Error("Assessment seed commit refused; preserve state and inspect securely");
       snapshot = { ...step.snapshot, revision: index + 1 };

@@ -1,7 +1,10 @@
 import type { Question, TypedAnswer } from "@/src/modules/assessment/types";
-import { typedFeatureMetadata } from "@/src/content/features/typed";
+import { typedFeatureMetadata, typedOptionLabels } from "@/src/content/features/typed";
 
 const prompts: Record<string, string> = {
+  "geo.mobility.country_set": "Which listed countries would you genuinely consider for a future home? Choose all that fit, or skip if none are listed.",
+  "geo.mobility.city_set": "Which listed cities would you consider for a future home? This does not change who you currently agree to meet.",
+  "practical.region.acceptable_meeting_regions": "Which listed regions could work for meeting? Your separate profile preferences still control current introductions.",
   "life.leisure.interest_set": "Which leisure areas would you like to make room for? Choose all that fit.",
   "practical.time.meeting_availability": "Which meeting windows are realistically available in a typical week? Choose all that fit.",
   "practical.time.contact_windows": "Which contact windows are reliably available? Choose all that fit.",
@@ -24,12 +27,16 @@ export function typedQuestions(legacy: Question[]): Question[] {
     const metadata = typedFeatureMetadata[question.id];
     if (!metadata) return [];
     const format = metadata.kind === "ordinal" ? "spectrum" : metadata.kind as TypedAnswer["type"];
+    const options = metadata.options ? metadata.options.map((value, index) => ({
+      id: `o${index + 1}`, label: typedOptionLabels[question.id]?.[value] ?? value,
+      value, effects: [], branchHints: [],
+    })) : question.options.map(option => ({ ...option, effects: [] }));
     return [{
       ...question, version: 2, format, prompt: prompts[question.id],
       context: "State only what you know. Leaving this unanswered means unknown, not unlimited or a midpoint. Your answer does not imply partner acceptance or willingness to change.",
-      options: question.options.filter(option => !metadata.options || metadata.options.includes(option.label)).map(option => ({ ...option, effects: [] })),
+      options,
       input: { min: metadata.allowedMin, max: metadata.allowedMax, unit: metadata.unit,
-        step: format === "spectrum" ? 0.25 : 1, minItems: 1, maxItems: question.options.length,
+        step: format === "spectrum" ? 0.25 : 1, minItems: 1, maxItems: options.length,
         ruleIds: metadata.conditionalRuleIds },
     } satisfies Question];
   });

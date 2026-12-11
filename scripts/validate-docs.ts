@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { dirname, extname, relative, resolve } from "node:path";
+import { allQuestionVersions, featureDefinitions, questions } from "../src/modules/assessment";
 
 async function files(directory: string, extension: string): Promise<string[]> {
   const result: string[] = [];
@@ -19,11 +20,20 @@ async function main() {
   assert.deepEqual(ids(checklist), ids(master), "Checklist must preserve every master ID in order");
   assert.equal(new Set(ids(checklist)).size, 47, "Do not duplicate or drop acceptance requirements");
   const queue = await readFile("docs/REMAINING_WORK.md", "utf8");
+  const migrations = (await readdir("supabase/migrations")).filter(name => name.endsWith(".sql"));
+  assert.equal(Number(queue.match(/^Current migration inventory: (\d+) versioned SQL files\.$/m)?.[1]), migrations.length,
+    "Update the current source migration inventory whenever adding a migration (not a hosted-application claim)");
+  const coverage = await readFile("docs/FEATURE_COVERAGE.md", "utf8");
+  const inventory = coverage.match(/^Current inventory: (\d+) features; (\d+) current questions; (\d+) question versions\.$/m);
+  assert.deepEqual(inventory?.slice(1).map(Number), [featureDefinitions.length, questions.length, allQuestionVersions.length],
+    "Coverage inventory must match actual immutable/current content");
   for (let i = 1; i <= 22; i++) {
     const id = `W${String(i).padStart(2, "0")}`;
     assert.equal([...queue.matchAll(new RegExp(`^\\| ${id} `, "gm"))].length, 1, `${id} needs exactly one canonical queue row`);
   }
-  const documents = [resolve("README.md"), ...await files("docs", ".md")];
+  const documents = [resolve("README.md"), resolve("AGENTS.md"), resolve("ReadMeSetupCodebase.md"),
+    ...await files("docs", ".md"), ...await files("src/modules", ".md"),
+    ...await files("src/content", ".md"), ...await files("components", ".md")];
   for (const path of documents) {
     const text = await readFile(path, "utf8");
     // Inline Markdown links only. External URLs/fragments are not probed as a
@@ -41,7 +51,7 @@ async function main() {
     assert.ok((await readdir("docs/modules")).some(name => name.startsWith(`${id}-`)), `Missing module packet M${id}`);
     assert.ok(await stat(`docs/progress/M${id}.md`).catch(() => null), `Missing progress M${id}`);
   }
-  const publicSubpaths = new Set(["assessment/server", "games/ui", "games/api", "chat/ui", "chat/media", "chat/media-ui"]);
+  const publicSubpaths = new Set(["assessment/server", "assessment/ui", "games/ui", "games/api", "chat/ui", "chat/media", "chat/media-ui"]);
   for (const path of [...await files("src/modules", ".ts"), ...await files("src/modules", ".tsx")]) {
     const ownDomain = relative(resolve("src/modules"), path).split(/[\\/]/)[0];
     const text = await readFile(path, "utf8");
@@ -51,6 +61,6 @@ async function main() {
         `${path}: cross-domain internal import ${target}; export a documented public seam`);
     }
   }
-  console.log(`PASS: 47 master checklist IDs, 22 work packages, ${documents.length} documentation link checks, 13 handoffs and public module alias imports`);
+  console.log(`PASS: 47 master checklist IDs, 22 work packages, ${migrations.length} source migrations, current/versioned content inventory, ${documents.length} documentation link checks, 13 handoffs and public module alias imports`);
 }
 main().catch(error => { console.error(error instanceof Error ? error.message : "Documentation validation failed"); process.exitCode = 1; });

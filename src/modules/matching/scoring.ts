@@ -1,12 +1,18 @@
 import type { MatchingFeature, MatchResult } from "./types";
 import type { FeatureDefinition, FeatureState } from "@/src/modules/assessment";
+import { getFeatureDefinition } from "@/src/modules/assessment";
 import { accepts } from "./comparators";
 
 /** Pure adapter shared by live computation and offline fixture validation. */
 export function toMatchingFeatures(states: FeatureState[], definitions: readonly FeatureDefinition[]): MatchingFeature[] {
   const byId = new Map(definitions.map(d => [d.id, d]));
   return states.flatMap(state => {
-    const definition = byId.get(state.featureId);
+    const current = byId.get(state.featureId);
+    if (!current || !["scored", "gating"].includes(current.role)) return [];
+    // Profile revision is NOT the feature definition version. Old categorical
+    // answers keep their old semantics; unknown versions cannot be reinterpreted.
+    const version = state.valueDefinitionVersion ?? 2;
+    const definition = current.version === version ? current : getFeatureDefinition(state.featureId, version);
     if (!definition || !["scored", "gating"].includes(definition.role)) return [];
     return [{
       id: state.featureId, domain: definition.domain, dimension: definition.dimension,
@@ -27,6 +33,7 @@ function compare(own: MatchingFeature, other: MatchingFeature): { fit: number; k
   if (own.acceptablePartner && accepted === undefined) return { fit: 0, known: false, hard: false };
   if (accepted !== undefined) return { fit: accepted ? 1 : 0, known: true, hard: !accepted && own.confirmed && own.nonNegotiable };
   if (own.nonNegotiable && own.confirmed) return { fit: 0, known: false, hard: false };
+  if (own.kind !== other.kind) return { fit: 0, known: false, hard: false };
   if (own.sensitivity !== "ordinary") return { fit: 0, known: false, hard: false };
   if (own.kind === "ordinal" && typeof own.value === "number" && typeof other.value === "number" &&
       Number.isFinite(own.value) && Number.isFinite(other.value) &&

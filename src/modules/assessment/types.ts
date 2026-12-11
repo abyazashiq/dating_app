@@ -39,7 +39,7 @@ export interface QuestionInput {
 }
 interface QuestionBase {
   id: string; version: number; chapterId: string;
-  prompt: string; context: string; options: { id: string; label: string; effects: Effect[]; branchHints: string[] }[];
+  prompt: string; context: string; options: { id: string; label: string; value?: string; effects: Effect[]; branchHints: string[] }[];
   prerequisites: Predicate[]; featureIds: string[]; sensitivity: Sensitivity; estimatedSeconds: number;
   coveragePriority: number; followups: string[]; skipAllowed: boolean; revealPolicy: "owner_only"; locale: "en";
   /** Selection-only hint; never written into immutable definition metadata. */

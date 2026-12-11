@@ -9,7 +9,7 @@ export async function trustRpc<T>(name: string, args: Record<string, unknown> = 
     if (error.code === "42501") throw new AppError("FORBIDDEN", "You do not have permission for this action.", 403);
     if (error.code === "40001") throw new AppError("VERSION_CONFLICT", "This case changed. Reload before acting.", 409);
     if (error.code === "22023" || error.code === "23514") throw new AppError("INVALID_INPUT", "Check the target and supplied fields.", 400);
-    if (error.code === "54000") throw new AppError("RATE_LIMITED", "Please wait before sending another report.", 429);
+    if (error.code === "54000") throw new AppError("RATE_LIMITED", "Please wait before trying this action again.", 429);
     throw new AppError("DEPENDENCY_UNAVAILABLE", "This service is unavailable. Try again later.", 503);
   }
   return data as T;

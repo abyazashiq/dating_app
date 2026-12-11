@@ -84,6 +84,29 @@ a list of hypothetical incidents, and must not contain credentials or private da
   Suspended per-pack withdrawal is tracked separately until implemented; do not
   label research withdrawal as all-purpose withdrawal.
 
+## 2026-12-11 — Revalidate after waiting for a deletion lock
+- Cause: research withdrawal checked the rights guard before waiting on the
+  account row, then wrote without checking whether deletion had won that lock.
+- Impact: a delayed withdrawal could recreate consent/history after cleanup.
+- Correction: 121700 checks active/suspended/cohort while locking the account;
+  121900 follows the same rule for narrowly scoped pack withdrawal.
+- Prevention: deterministic guard-to-lock interleaving injection and restricted
+  snapshot/raw/evidence/correction purge tests (46 rights assertions). Actual
+  two-session provider contention is still a separate hosted gate.
+
+## 2026-12-11 — Typed upgrades need consumer/version integration
+- Cause: the seed assumed current questions were all single-choice, and matching
+  used the latest kind even for a saved historical categorical answer.
+- Impact: richer inputs could break seed or reinterpret categorical bands.
+- Correction: seed pins immutable legacy maps/registers all versions; matching
+  resolves `valueDefinitionVersion`; mixed kinds without explicit acceptance are
+  unknown, not arbitrary similarity. Geographic values use controlled codes
+  separately from labels.
+- Prevention: actual authored-response → evidence → confirmation → matching smoke,
+  mixed-version SQL checks, exact master-key validation and automated documentation
+  inventory checks. Restricted permission predicates must also map only to that
+  purpose's features; otherwise release validation rejects the content.
+
 ## 2026-12-11 — Starter configuration mismatch
 - Cause: official example retained the legacy ESLint FlatCompat config, a mismatched
   Next ESLint version, and experimental Cache Components despite the stable brief.

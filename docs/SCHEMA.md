@@ -25,7 +25,7 @@ smoke checks. No hosted Supabase application is claimed.
 | 202612111206xx | Media: private bucket/streams |
 | 202612111207xx | Primary: audited demo plan version creation |
 | 202612111208xx | Media/privacy: durable upload intent and erasure barriers |
-| 202612111209xx | Reserved assessment follow-up (isolated implementation; not yet integrated) |
+| 202612111209xx | Unused allocation: typed assessment reuses existing transactional JSONB storage |
 | 202612111210xx | Integrated single research authority, rights-only guard and admin retention |
 | 202612111211xx | Integrated outgoing-interest withdrawal and ascending chat cursor |
 | 202612111212xx | Integrated pair relations, server-only authorization provenance and revocation fences |
@@ -33,6 +33,8 @@ smoke checks. No hosted Supabase application is claimed.
 | 202612111214xx | Primary: own profile preview and opt-in whitelisted public story |
 | 202612111215xx | Primary: serialized evaluation allocation and bounded recipient exposure |
 | 202612111216xx | Review fixes: `mutual-v4`, shared supply/allocation rule and model-bound media |
+| 202612111217xx | Consent revalidation under the deletion/account lock |
+| 202612111219xx | Narrow active/suspended own-topic withdrawal and restricted history purge |
 
 Apply only in dependency order after review. UUID keys, explicit delete policies,
 timestamptz, indexes on ownership/FKs, idempotency uniqueness, no negative credits.

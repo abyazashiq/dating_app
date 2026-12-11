@@ -132,6 +132,25 @@ export function validateContent(): string[] {
   if (new Set(versions).size !== versions.length) errors.push("Duplicate question versions.");
   for (const question of allQuestionVersions) {
     walk(question.id, []);
+    for (const permission of question.prerequisites) {
+      if (permission.type === "consent_active" && (!question.featureIds.length ||
+          question.featureIds.some(id => featureDefinitions.find(feature => feature.id === id)?.consentPurpose !== permission.purpose))) {
+        errors.push(`Permission-scoped questions must map only to same-purpose features: ${question.id}`);
+      }
+    }
+    // Rights-only withdrawal can safely isolate a pack only while dependent
+    // questions share its permission. Fail release validation if that changes.
+    for (const predicate of question.prerequisites) {
+      if (predicate.type !== "answer_is") continue;
+      const parent = questionById.get(predicate.questionId);
+      const parentPurposes = parent?.featureIds.flatMap(id => {
+        const purpose = featureDefinitions.find(feature => feature.id === id)?.consentPurpose;
+        return purpose ? [purpose] : [];
+      }) ?? [];
+      if (parentPurposes.some(purpose => !question.prerequisites.some(rule => rule.type === "consent_active" && rule.purpose === purpose))) {
+        errors.push(`Cross-purpose dependency requires explicit shared withdrawal scope: ${question.id}`);
+      }
+    }
     if (!question.options.length) errors.push(`Empty question ${question.id}`);
     for (const option of question.options) for (const effect of option.effects) {
       const feature = featureDefinitions.find(item => item.id === effect.featureId);

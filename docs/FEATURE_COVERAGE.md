@@ -1,5 +1,7 @@
 # Feature-to-question coverage · version-aware typed assessment
 
+Current inventory: 240 features; 244 current questions; 263 question versions.
+
 Observed with `npx tsx src/modules/assessment/validate.ts`: **240 exact master keys,
 40 dimensions, eight macrodomains, 244 current questions, 240 covered features,
 eight chapters**. The original 240 direct question IDs equal their full feature IDs
@@ -22,15 +24,15 @@ floors, option references, direct-only effects and prerequisite cycles.
 
 ## Typed versions and compatibility
 
-All 243 earlier question definitions remain available unchanged. Sixteen direct
+All 243 earlier question definitions remain available unchanged. Nineteen direct
 questions now have v2 structured controls; registry metadata for those features is
-v3 (other metadata remains v2). `allQuestionVersions` has 260 definitions;
+v3 (other metadata remains v2). `allQuestionVersions` has 263 definitions;
 `questions` has 244 current IDs, including one new original leisure ranking moment.
 V1 options remain categorical facts, never coerced into typed values.
 
 | Current typed format | Exact feature/question IDs |
 |---|---|
-| Multi-select set | `life.leisure.interest_set`, `practical.time.meeting_availability`, `practical.time.contact_windows`, `geo.mobility.relocation_conditions`, `practical.region.accessible_meeting_needs` |
+| Multi-select set | `life.leisure.interest_set`, `practical.time.meeting_availability`, `practical.time.contact_windows`, `geo.mobility.relocation_conditions`, `practical.region.accessible_meeting_needs`, `geo.mobility.country_set`, `geo.mobility.city_set`, `practical.region.acceptable_meeting_regions` |
 | Numeric range | `career.balance.weekly_hours_band` (hours/week, 0–100), `practical.region.travel_limit` (one-way minutes, 0–360) |
 | Date window / duration | `rel.marriage.timeline`, `rel.children.child_timing`, `career.education.study_timeline`, `geo.distance.max_duration` (months), `practical.future.plan_review_date` |
 | Five-step spectrum | `rel.intent.commitment_desire`, `rel.intent.intent_certainty`, `interact.growth.novelty_openness` |
@@ -140,11 +142,10 @@ two-plan tradeoff use long, single-column answer layouts.
   macrodomains. Tests demonstrate readiness after explicit essential confirmations,
   without any optional sensitive answers. Optional permission without an answer
   does not lower the readiness result.
-- This version uses controlled categorical bands, including approximate
-  timeline bands. Typed sets and exact timeline intervals are **not implemented**.
-  Country/city mobility plans are descriptive scope, not specific
-  country/city sets; identity's curated city/preferences remain the hard geographic
-  authority. Multi-select interest inventories, exact timeline intervals, rankings,
-  and richer scenario renderers remain limitations, not implemented formats.
+- Legacy versions preserve categorical bands. Current selected questions have
+  actual typed sets, numeric/date/duration intervals, ranking and conditional
+  controls. Geographic sets persist ISO country/curated city codes with readable
+  labels; the finite list can be skipped. They do not silently change identity's
+  separately declared hard region preferences.
 - Coverage is a content-mapping observation, not evidence that live persistence,
   cultural review by humans, matching accuracy or database migrations have passed.

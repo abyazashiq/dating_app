@@ -77,8 +77,10 @@ architecture, assumptions, dependency reuse and AI-assisted development.
   provenance; notice inventory makes that gap explicit for primary review.
 - Fictional supply/consent is not real participation. No identity verification,
   scientifically validated prediction, real gateway, traction or success claim.
-- Richer typed assessment inputs, complete shared-feature game personalization and
-  dedicated pending-interest listing/withdrawal remain incomplete.
+- Typed assessment/pending-interest/optimistic chat and three-feature safe game
+  relations have local implementation evidence. Broader conditional arrangements,
+  authenticated browser acceptance, generated DB types and provider/HTTPS gates
+  remain pending; use `REMAINING_WORK.md`, not historical module blocker lists.
 
 Owner must replace URL/revision gaps, finish live gates and verify credentials
 privately before submitting. Do not mark D02–D05 complete from this document.

@@ -19,6 +19,22 @@ profile publishing is off by default in addition to position-level shareability/
 confirmation; private evidence, acceptance and restricted topics never publish.
 Profile version increments on publication/revocation, invalidating stale cards.
 
+## D012 — Typed content keeps historical meanings (2026-12-11)
+Current inventory lives in `FEATURE_COVERAGE.md` and is checked against exports.
+Published v1 categorical questions and metadata v2 remain readable; nineteen
+selected features have metadata v3 and structured v2 questions. A new ranking
+moment stores order without inferring importance. `valueDefinitionVersion`, not
+the global profile revision, selects comparator meaning. Legacy seed is pinned to
+old definitions but registers all versions. Current model is `mutual-v4`.
+
+## D013 — Rights withdrawal is narrower than dating writes (2026-12-11)
+Suspended own export/research/pack withdrawal/deletion/status use explicit rights
+guards. Normal assessment commits stay active-only. Topic withdrawal deletes only
+published permission-scoped data, advances revisions and invalidates cached use.
+Both consent and topic mutation revalidate status after taking the shared account
+lock, preventing writes after deletion wins. Retention remains bounded manual
+operator action; no automatic scheduling/erasure guarantee is invented.
+
 ## D001 — Preserve supplied master (2026-12-11)
 Keep `ReadMeSetupCodebase.md` as authority rather than duplicate/rename its contents.
 Linked work packets and evidence documents prevent diverging copies.

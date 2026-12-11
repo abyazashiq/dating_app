@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "smoke:scoring": "tsx scripts/smoke-scoring.ts",
+    "smoke:typed-matching": "tsx scripts/smoke-typed-matching.ts",
     "smoke:content-flow": "tsx scripts/smoke-content-flow.ts",
     "smoke:db": "tsx scripts/smoke-db.ts",
     "smoke:browser": "tsx scripts/smoke-browser.ts",

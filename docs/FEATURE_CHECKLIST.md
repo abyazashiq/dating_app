@@ -83,10 +83,10 @@ observed local gates; no row asserts a successful hosted journey.
 | P02,A01 | M01 auth routes, `010000_identity.sql` | Real Supabase API/cookie implementation; actual hosted Auth/journey still unverified |
 | P03,P04 | M11 shell, `app/globals.css`, manifest/SW | Public 320/390/1440px and dark/reduced-motion checks; private authenticated layout and HTTPS install still pending |
 | A02,M01 | M01/M04 profiles/preferences, `120000` eligibility and media gate | Own RLS, adult/cohort/status/block/reciprocal filtering implemented and locally exercised |
-| A03,A07 | M02/M03 registry, feature editor | 240 keys/40 dimensions/eight domains and independent controls verified; exact typed sets/timelines/richer elicitation incomplete |
-| A04,A05,A06 | M02 content/engine, `020000`/`030000` | 243 prompts, coverage, branches/edit/resume/idempotency/multi-evidence SQL/pure assertions pass |
+| A03,A07 | M02/M03 registry, feature editor | 240 keys; 19 typed upgrades and independent controls locally checked; authenticated mounted-browser acceptance pending |
+| A04,A05,A06 | M02 content/engine, `020000`/`030000` | 244 current prompts / 263 immutable versions, typed coverage/branch/edit/resume/idempotency/selector assertions pass |
 | A08,A09,A10 | M03 aggregate/reflection | Source precedence/conflict/suppression/consent tests pass; short real-content fixture produces reflection/readiness without sensitive answers |
-| M02 | M04 scoring/feasibility | Mutual fit, categorical/ordinal utility, known schedule conflicts and unknowns tested; broader typed comparators/cross-feature arrangements incomplete |
+| M02 | M04 scoring/feasibility | Definition-aware typed comparators and actual reunion/schedule pipeline checked; broader household/financial/relocation alternatives remain incomplete |
 | M03 | M04 safe explanations/discovery | Private fixture choices produce no private reason payload; public reasons require mutual sharing |
 | M04 | M04 `recompute.ts`, availability | Real state adapter integrated; only fixed-score local supply fixtures and pure content pipeline observed, not hosted runtime supply |
 | M05,M06 | M04/M06 availability/waitlist/discovery RPC/UI | Local no-supply/waitlist, bounded batches and choices; outgoing-interest listing/withdrawal integrated with local tests; hosted journey pending |
@@ -94,11 +94,11 @@ observed local gates; no row asserts a successful hosted journey.
 | B04,B05,C01 | M05/M06 ledger/qualification | Local reserve/release/consume/restore/expiry/requalification; reciprocal participation plus independent confirmations, no game/chat paywall |
 | C02 | M06/M09 mode/feedback/settings | Local pause/resume/clock, close/block and explicit outcome assertions |
 | G01,G03,G04,G05 | M07 six mechanics/content, game APIs, connection tabs | 24 scenes, consent/reveal/RLS/branch/skip/pause/advance/WHY/arrangement assertions pass |
-| G02 | M07 public-topic permissions | Safe city/intent/revealed-choice personalization works; complete shared-feature relation graph remains incomplete |
+| G02 | M07 shareable-position permissions | Three-feature common-ground/complementary/manageable/practical relation graph and revocation locally checked; typed-set/client ordering follow-up pending integration |
 | H01 | M08 messages/chat component | Actual SQL history/dedup/access denial; bounded visible polling/retry implemented; real cross-device hosted/browser journey pending |
 | H02 | M08 notifications/media | Local generic notification/Sharp/Storage-policy/intent probes; hosted upload/download/provider behavior unverified |
 | T01,T02,T03 | M01/M09/M10 trust/consents/legal | 76 integrated trust assertions, no privileged profile browser; support contact still needs owner before public launch |
-| T04,T05 | M09 privacy/RLS + media intents | Local export/erasure/state barriers and static audit pass; actual Auth/Storage erasure and direct hosted authorization still unverified |
+| T04,T05 | M09 privacy/RLS + media intents | Scoped suspended rights, pack purge and locked withdrawal checked locally (46 assertions); actual Auth/Storage erasure/direct hosted authorization unverified |
 | R01,R02 | M10 research/metrics, product rationale | Isolated authored 120-record cohort, group/complement ≥30, suppression, actual local metrics/unknown exits verified |
 | D01 | M00–M12 packets/reports, notices | Actual subagent commits integrated; copied-source revision unresolved; 3 notice gaps recovered from pinned/embedded text, 11 remain |
 | D02 | M12 seed/migrations/private journal | 26 offline actual-content plans, minimum 222 responses/eight domains, idempotent guards pass; hosted seed/evaluator passwords not created |

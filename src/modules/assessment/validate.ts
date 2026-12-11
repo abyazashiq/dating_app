@@ -2,9 +2,22 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { activeResponses, allQuestionVersions, answerValue, chapters, deriveEvidence, featureById, featureDefinitions, getQuestion, isEligible, legacyQuestions, macroDomains, nextQuestion, questionById, questions, validateAcceptance, validateAnswer, validateContent, validateFeatureValue } from "./index";
 import { aggregateFeature, aggregateProfile, assessmentReadiness, buildReflections, staleTimelineReviews } from "@/src/modules/inference";
-import type { AssessmentSnapshot, Correction, Evidence, Response } from "./types";
+import type { AssessmentSnapshot, Correction, Evidence, Question, Response } from "./types";
 
 assert.deepEqual(validateContent(), []);
+const invalidPurposeMapping: Question = {
+  ...legacyQuestions.find(question => question.id === "life.habits.exercise_routine")!,
+  id: "probe.cross-purpose", prompt: "Validation-only cross-purpose mapping",
+  prerequisites: [{ type: "consent_active", purpose: "assessment:world.belief" }],
+};
+questions.push(invalidPurposeMapping); allQuestionVersions.push(invalidPurposeMapping);
+questionById.set(invalidPurposeMapping.id, invalidPurposeMapping);
+try {
+  assert.ok(validateContent().some(error => error.includes("Permission-scoped questions must map only to same-purpose features")),
+    "A permission predicate alone cannot authorize unrelated feature targets outside withdrawal scope");
+} finally {
+  questions.pop(); allQuestionVersions.pop(); questionById.delete(invalidPurposeMapping.id);
+}
 const master = readFileSync("ReadMeSetupCodebase.md", "utf8");
 const expected = [...master.matchAll(/\| [A-H]\d+ `([^`]+)` \| ([^|\r\n]+) \|/g)]
   .flatMap(match => match[2].split(",").map(suffix => `${match[1]}.${suffix.trim()}`));
@@ -69,7 +82,9 @@ assert.equal(reflections[0].profileVersion, 2);
 assert.ok(!JSON.stringify(reflections).includes(correction.note));
 assert.equal(questionById.size, 244);
 assert.equal(legacyQuestions.length, 243);
-assert.equal(allQuestionVersions.length, 260);
+assert.equal(new Set(allQuestionVersions.map(question => `${question.id}:${question.version}`)).size, allQuestionVersions.length,
+  "Published question ID/version pairs are unique even when the current bank grows");
+for (const current of questions) assert.ok(allQuestionVersions.some(question => question.id === current.id && question.version === current.version));
 const opening = snapshot();
 for (let index = 0; index < 18; index++) {
   const question = nextQuestion(opening)!;
@@ -103,6 +118,14 @@ const typedResponse = (questionId: string, answer: NonNullable<Response["answer"
   id: `typed-${++sequence}`, questionId, questionVersion: questionById.get(questionId)!.version, optionId: null,
   answer, status: "answered", active: true, createdAt: now, presentedOrder: questionById.get(questionId)!.options.map(option => option.id),
 });
+for (const [questionId, expected] of [
+  ["geo.mobility.country_set", "IN"],
+  ["geo.mobility.city_set", "bengaluru"],
+  ["practical.region.acceptable_meeting_regions", "bengaluru"],
+] as const) {
+  const geographic = { ...snapshot(), responses: [typedResponse(questionId, { type: "set", optionIds: ["o1"] })] };
+  assert.deepEqual(deriveEvidence(geographic)[0].observation, [expected], "Readable geography choices persist controlled codes, not inferred location");
+}
 typedSnapshot.responses = [typedResponse(hours.id, { type: "range", value: { min: 30, max: 42 } })];
 assert.deepEqual(deriveEvidence(typedSnapshot)[0].observation, { min: 30, max: 42 });
 const typedStates = aggregateProfile(deriveEvidence(typedSnapshot), [], 1, now);

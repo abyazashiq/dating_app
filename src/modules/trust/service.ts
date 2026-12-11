@@ -3,9 +3,15 @@ import type { Actor } from "@/src/contracts";
 import { AppError } from "@/src/core/errors";
 import { trustRpc, ownTrustSettings, exportOwnData } from "./repository";
 import type { ReportInput, ModerationInput } from "./types";
+import { z } from "zod";
 
 export function requireModerator(actor: Actor) {
   if (!["moderator", "admin"].includes(actor.role)) throw new AppError("FORBIDDEN", "Moderator access is required.", 403);
+}
+export const listOwnTopics = () => trustRpc<Array<{ purpose: string; grantedAt: string; active: boolean }>>("privacy_own_topics");
+export async function withdrawOwnTopic(input: unknown) {
+  const { purpose } = z.object({ purpose: z.string().min(1).max(160) }).strict().parse(input);
+  return trustRpc("privacy_withdraw_topic", { p_purpose: purpose });
 }
 export const getSettings = (actor: Actor) => ownTrustSettings(actor.id);
 export const getPrivacyRequests = () => trustRpc<Array<{

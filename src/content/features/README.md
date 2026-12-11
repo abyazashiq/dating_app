@@ -1,7 +1,7 @@
 # Feature registry
 
 Exactly the master's 240 canonical keys across 40 dimensions / eight domains.
-`index.ts` retains immutable metadata v2 in `legacyFeatureDefinitions`; sixteen
+`index.ts` retains immutable metadata v2 in `legacyFeatureDefinitions`; nineteen
 reviewed overrides in `typed.ts` add metadata v3 with controlled value kinds,
 units/bounds and actual-condition allowlists. All other keys remain unchanged.
 
