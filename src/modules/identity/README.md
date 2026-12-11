@@ -59,3 +59,18 @@ Run `npm run typecheck`. `node src/modules/identity/check-lint.mjs` checks owned
 files with current Next flat configs without altering shared root configuration.
 Full build can use `node node_modules/next/dist/bin/next build --webpack` when
 Turbopack cannot follow the worktree's external node_modules junction.
+
+## W11 consent correction (supersedes broad optional-consent notes above)
+
+Profile no longer presents research or broad sensitive-topic authority. It links
+to Settings for the single research choice/history and Chapters for actual per-pack
+permission/withdrawal. The old broad sensitive flag is retired in additive migration
+121000 and legacy writes now fail with guidance; retiring that flag does not pretend
+to erase actual per-pack data. Research service/action and legacy SQL callers all
+write the research module's existing authority/history through public interfaces.
+
+The explicitly delegated `src/core/auth.ts`/`api.ts` add opt-in privacy-rights auth,
+not a relaxation of default member authentication. `POST /me/consents` accepts the
+same rights auth and forwards research to the canonical authority; suspended
+members may withdraw but not opt in. See trust README for deleted-JWT denial,
+standalone rights access and operator workflow.

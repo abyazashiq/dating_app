@@ -60,3 +60,17 @@ GET `/api/v1/admin/metrics`; GET/POST `/api/v1/admin/research`.
 All APIs use shared no-store/auth/origin/rate-limit transport. Direct SQL release/
 metrics functions independently require active evaluation staff. Research schema
 has no browser grants; raw consent/history/feedback is own-only and RPC-mutated.
+
+## W11/W12 consent authority
+
+`research_consent` plus append-only `research_consent_history` is the sole
+aggregate-research authority. Profile links to Settings rather than maintaining a
+second checkbox. Both legacy `identity_set_consent('research',...)` and the research
+endpoint call `research_set_consent`, preserving one current state and history.
+The additive 121000 migration moves legacy records without overriding an existing
+research withdrawal, then removes duplicate `consents` research rows.
+
+`GET/POST /api/v1/research/consent` uses rights-only verified auth. Suspended members
+can read their own choice/history and withdraw, but cannot newly opt in. Deleted
+or cross-cohort accounts cannot use this path. Research fixture releases remain
+isolated from app-member contributions and their existing staff guards are unchanged.

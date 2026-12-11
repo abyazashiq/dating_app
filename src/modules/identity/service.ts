@@ -1,5 +1,6 @@
 import "server-only";
-import { requireActor } from "@/src/core/auth";
+import { requireActor, requireRightsActor } from "@/src/core/auth";
+import { setResearchConsent } from "@/src/modules/research";
 import { AppError } from "@/src/core/errors";
 import { readIdentity, persistProfile, persistConsent } from "./repository";
 import { consentSchema, preferencesSchema, profileSchema, type Profile, type Preferences } from "./schemas";
@@ -23,9 +24,10 @@ export async function saveMyProfile(profile: Profile | null, preferences: Prefer
   return persistProfile(profile ? profileSchema.parse(profile) : null, preferences ? preferencesSchema.parse(preferences) : null, version);
 }
 export async function setMyConsent(input: unknown) {
-  await requireActor();
   const value = consentSchema.parse(input);
-  await persistConsent(value.purpose, value.version, value.granted);
+  await requireRightsActor();
+  if (value.purpose === "research") await setResearchConsent(value.granted, value.version);
+  else await persistConsent(value.purpose, value.version, value.granted);
   return { saved: true };
 }
 export function ageInYears(dob: string, now = new Date()): number | null {

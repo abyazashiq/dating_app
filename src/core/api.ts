@@ -1,7 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
-import { requireActor } from "./auth";
+import { requireActor, requireRightsActor } from "./auth";
 import { AppError } from "./errors";
 import { createClient } from "@/lib/supabase/server";
 import type { Actor } from "@/src/contracts";
@@ -30,7 +30,7 @@ async function boundedRequest(request: Request, maxBytes: number): Promise<Reque
   for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.byteLength; }
   return new Request(request.url, { method: request.method, headers: request.headers, body });
 }
-export function handleApi<T>(handler: (context: ApiContext) => Promise<T>, options: { maxBodyBytes?: number } = {}) {
+export function handleApi<T>(handler: (context: ApiContext) => Promise<T>, options: { maxBodyBytes?: number; auth?: "active" | "rights" } = {}) {
   return async (request: Request) => {
     const requestId = crypto.randomUUID();
     const headers = { "Cache-Control": "private, no-store", "X-Request-Id": requestId };
@@ -42,7 +42,7 @@ export function handleApi<T>(handler: (context: ApiContext) => Promise<T>, optio
         const size = Number(request.headers.get("content-length") || 0);
         if (size > (options.maxBodyBytes ?? 65536)) throw new AppError("PAYLOAD_TOO_LARGE", "This request is too large.", 413);
       }
-      const actor = await requireActor();
+      const actor = await (options.auth === "rights" ? requireRightsActor() : requireActor());
       if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) safeRequest = await boundedRequest(request, options.maxBodyBytes ?? 65536);
       const db = await createClient();
       const { data: allowed, error } = await db.rpc("check_rate_limit", {

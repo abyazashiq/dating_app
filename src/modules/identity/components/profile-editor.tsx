@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { avatarSeeds, genders, intentions, type IdentitySnapshot } from "../schemas";
-import { saveIdentityAction, saveOptionalConsentAction } from "../actions";
+import { saveIdentityAction } from "../actions";
 import { FictionalAvatar } from "./avatar";
 
 const selectStyle = "mt-2 block w-full rounded-md border bg-background p-2";
@@ -18,6 +18,7 @@ export function ProfileEditor({ snapshot }: { snapshot: IdentitySnapshot }) {
       <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Fictional evaluation profile</p>
       <h1 className="font-serif text-3xl">{snapshot.account.onboarding_complete ? "Your profile, your choices" : "Start with what matters to you"}</h1>
       <p className="max-w-xl text-sm text-muted-foreground">Your date of birth and preferences stay private. Matches may see your display name, age, broad region, bio, intention and abstract avatar. Self-attestation is not identity verification.</p>
+      <Link href="/profile/preview" className="text-sm underline">Preview the profile others may see</Link>
     </header>
     <form action={action} className="space-y-8">
       <input type="hidden" name="version" value={state.version ?? snapshot.account.profile_version} />
@@ -43,20 +44,10 @@ export function ProfileEditor({ snapshot }: { snapshot: IdentitySnapshot }) {
     </form>
     <section className="space-y-5 border-t pt-6"><h2 className="font-serif text-2xl">Optional permissions</h2>
       <p className="text-sm text-muted-foreground">Off by default. Saying no has no service penalty. Private answers, chats, contact details and portraits are not sold. Research uses approved aggregates only; future processing stops after withdrawal.</p>
-      <ConsentEditor snapshot={snapshot} purpose="research" description="Allow approved aggregate research in the isolated synthetic research cohort. No individual data downloads. Read the research notice before choosing." />
-      <ConsentEditor snapshot={snapshot} purpose="sensitive_topics" description="Allow optional sensitive-topic prompts. You can still skip any prompt; this is not permission to disclose private answers to matches." />
-      <Link href="/research" className="text-sm underline">Read the research notice</Link>
-      <details className="text-sm"><summary className="cursor-pointer">Your saved consent history</summary><ul className="mt-3 space-y-2">{snapshot.consents.map(c => <li key={`${c.purpose}:${c.version}`}>{c.purpose} · {c.version} · {c.withdrawn_at ? `withdrawn ${c.withdrawn_at}` : `granted ${c.granted_at}`}</li>)}</ul></details>
+      <p><Link href="/settings#research" className="text-sm underline">Manage research choice and its complete history in Settings</Link></p>
+      <p className="text-sm">Sensitive permissions are specific to each assessment pack. Manage or withdraw them in Chapters; withdrawal there removes that pack’s answers and evidence. No broad profile permission controls those packs.</p>
+      <Link href="/assessment" className="text-sm underline">Manage optional topic packs</Link>
+      <details className="text-sm"><summary className="cursor-pointer">Your required consent records</summary><ul className="mt-3 space-y-2">{snapshot.consents.filter(c => !["research", "sensitive_topics"].includes(c.purpose)).map(c => <li key={`${c.purpose}:${c.version}`}>{c.purpose} · {c.version} · {c.withdrawn_at ? `withdrawn ${c.withdrawn_at}` : `granted ${c.granted_at}`}</li>)}</ul></details>
     </section>
   </div>;
-}
-function ConsentEditor({ snapshot, purpose, description }: { snapshot: IdentitySnapshot; purpose: "research" | "sensitive_topics"; description: string }) {
-  const [state, action, pending] = useActionState(saveOptionalConsentAction, { ok: false, message: "" });
-  const active = snapshot.consents.some(c => c.purpose === purpose && c.version === "2026-12-11" && !c.withdrawn_at);
-  return <form action={action} className="space-y-3 rounded-lg border p-4">
-    <input type="hidden" name="purpose" value={purpose} />
-    <label className="flex items-start gap-3 text-sm"><input type="checkbox" name="granted" defaultChecked={active} className="mt-1" /><span>{description}</span></label>
-    <Button type="submit" variant="outline" disabled={pending}>{pending ? "Saving…" : "Save consent choice"}</Button>
-    {state.message && <p role={state.ok ? "status" : "alert"} className="text-sm">{state.message}</p>}
-  </form>;
 }

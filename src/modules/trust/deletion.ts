@@ -62,8 +62,7 @@ async function processDeletion(admin: ReturnType<typeof deletionAdmin>, requestI
     .eq("id", requestId).eq("kind", "deletion").single();
   if (job.error || !job.data) throw new AppError("NOT_FOUND", "Deletion request unavailable.", 404);
   if (job.data.status === "completed") return { id: requestId, status: "completed", message: "Cleanup and Auth erasure were verified. Provider backups follow their retention schedules." };
-  if ((job.data.status === "processing" || job.data.last_error_code === "AUTH_DELETE_RETRY") &&
-      new Date(job.data.next_attempt_at).getTime() > Date.now()) {
+  if (new Date(job.data.next_attempt_at).getTime() > Date.now()) {
     return { id: requestId, status: "pending", message: "This deletion is already being processed or its safe retry window has not opened." };
   }
   try {

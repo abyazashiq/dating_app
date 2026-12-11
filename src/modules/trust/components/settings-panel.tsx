@@ -71,7 +71,7 @@ export function SettingsPanel() {
         })}>Resume discovery</button>
       </section>
       <section className={styles.card}>
-        <h2>Research is a separate choice</h2>
+        <h2 id="research">Research is a separate choice</h2>
         <p>Optional aggregate research explores practical relationship preferences, such as willingness to relocate. No chat, photos, contact information or sensitive identity segments. No service penalty for saying no. The administrator demonstration uses a separate authored fictional cohort, not your answers.</p>
         <Link className="underline" href="/legal/research">Read the research notice</Link>
         <label><input type="checkbox" checked={research} onChange={e => setResearch(e.target.checked)} />I opt in to aggregate research, notice 2026-12-11</label>

@@ -1,5 +1,62 @@
 # Trust and privacy (M09) — integrated lifecycle
 
+## Consent/rights repair (W11–W13)
+
+Additive `20261211121000_consent_rights.sql` follows 120800. The explicit
+`handleApi(handler,{auth:"rights"})` option uses verified Auth `getUser()` plus
+`privacy_own_actor()`, which returns only the caller's account projection for
+active/suspended evaluation accounts. Default `requireActor`, dating policies,
+restrictions and `account_is_active()` are unchanged. Deleted accounts and
+cross-cohort JWTs fail closed. No service key is used for exports/consent/status.
+
+`/privacy-rights` is outside the active-member layout and provides a usable full
+HTTP→service→SQL path for own export, research withdrawal/history, deletion with
+fresh password confirmation and request status. Deletion aliases use the same
+handler. Export's invalid extra `privacy-export` rate-limit scope was removed;
+the existing SQL export/record-export limits and HTTP limits remain authoritative.
+Only research consent/history RLS gains owner-scoped suspended access. General
+profile, assessment, messages and membership table reads remain active-only.
+Own privacy-request RLS now also rejects deleted/stale sessions.
+
+### Operator procedure (manual; no queue infrastructure)
+
+1. An active **admin**, not moderator, visits `/admin/privacy`, refreshes the
+   bounded pending work list (100 jobs), checks request age, missing receipts and
+   count of writing/uncertain uploads. No Auth IDs, tokens or private upload paths
+   are returned. `GET /api/v1/admin/privacy` does not mutate jobs.
+2. Review daily while evaluation is operated. Retry via the UI only after
+   `nextAttemptAt`; refresh after the time opens. Each POST attempt removes at
+   most 500 storage objects, checks all cleanup receipts and only then claims Auth
+   erasure. SQL authorizes/audits every retry. A failed dependency remains pending,
+   never “complete.” An hour is allowed after cleanup/Auth dependency failures;
+   an active Auth-delete lease is 15 minutes.
+3. Writing/uncertain upload intents are an erasure barrier, **not** leases that
+   expire. Stop the relevant uploader, establish provider/worker quiescence with
+   independently verified evidence and inspect/remove late objects through the
+   Storage API. Escalate to the operator/provider if that cannot be established.
+   There is deliberately no “force clear,” age-out or ordinary UI reconciliation
+   action. Preserve the intent and hidden account until safety is established.
+4. Escalate a pending request by day 7 and before the proposed day-30 cleanup
+   target. Record only request ID, dependency category, next action and review
+   date in the operator's access-controlled record, not profiles/passwords.
+   An unresolved upload/dependency means the target is **not met**, not permission
+   to invent a completion receipt.
+5. Run the confirmed retention batch in `/admin/privacy` daily. The admin-only
+   `POST /api/v1/admin/privacy/retention` removes at most 500 records per scope:
+   completed privacy receipts and app audit events older than 30 days; resolved
+   safety cases older than 90 days without active restrictions (and their action
+   prose). Pending/blocked jobs and active safety restrictions are never removed.
+   Repeat bounded batches while a scope returns 500. No automatic scheduler is
+   configured. Provider operational/security logs should be configured to 30 days
+   separately where supported; verify actual provider backup/log retention with
+   the operator, rather than claiming application SQL erased them.
+
+Observed local regression command: `npx tsx src/modules/trust/checks/rights-smoke.ts`.
+It applies the full ordered migration chain to disposable PostgreSQL and checks
+active/restricted/suspended exports, withdrawal, owner/outsider RLS, stale deleted
+tokens, suspended deletion initiation, admin-only status and bounded retention.
+It does not exercise real Auth password verification, provider storage or browsers.
+
 `20261211120400_trust_integration.sql` supersedes the initial scaffold's pending
 integration boundaries. It depends on the actual identity, assessment, inference,
 matching, membership, connection, games/chat and primary 120000–120300 schemas.

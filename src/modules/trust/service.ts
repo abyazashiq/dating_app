@@ -8,6 +8,19 @@ export function requireModerator(actor: Actor) {
   if (!["moderator", "admin"].includes(actor.role)) throw new AppError("FORBIDDEN", "Moderator access is required.", 403);
 }
 export const getSettings = (actor: Actor) => ownTrustSettings(actor.id);
+export const getPrivacyRequests = () => trustRpc<Array<{
+  id: string; kind: string; status: string; last_error_code: string | null;
+  created_at: string; next_attempt_at: string; completed_at: string | null;
+}>>("privacy_own_requests");
+export async function getDeletionJobs(actor: Actor, requestId?: string) {
+  if (actor.role !== "admin") throw new AppError("FORBIDDEN", "Administrator access is required.", 403);
+  return trustRpc<Array<{ id: string; status: string; attempts: number; lastError: string | null;
+    createdAt: string; nextAttemptAt: string; missingScopes: string[]; uncertainUploads: number }>>("privacy_admin_deletions", { p_request: requestId ?? null });
+}
+export async function runPrivacyRetention(actor: Actor) {
+  if (actor.role !== "admin") throw new AppError("FORBIDDEN", "Administrator access is required.", 403);
+  return trustRpc("privacy_admin_retention");
+}
 export async function getOwnExport(actor: Actor) {
   if (!actor.id) throw new AppError("UNAUTHENTICATED", "Sign in to export your data.", 401);
   const data = await exportOwnData();
