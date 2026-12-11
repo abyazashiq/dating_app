@@ -7,7 +7,7 @@ import type { ReflectionCard } from "@/src/modules/inference";
 
 type Story = AssessmentSnapshot & {
   states: FeatureState[]; reflections: ReflectionCard[];
-  readiness: { ready: boolean; missingEssentials: string[]; coverage: { domain: string; status: string; known: number; applicable: number }[] };
+  readiness: { ready: boolean; missingEssentials: string[]; coverage: { domain: string; label: string; status: string; known: number; applicable: number }[] };
 };
 const button = "min-h-11 rounded-xl border border-border px-4 py-3 hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50";
 
@@ -17,6 +17,7 @@ export function ReflectionWorkspace() {
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+  const [editAttribute, setEditAttribute] = useState<Attribute>("value");
   const [pending, setPending] = useState<Record<string, unknown> | null>(null);
   const load = useCallback(async () => {
     try {
@@ -60,13 +61,15 @@ export function ReflectionWorkspace() {
       <section className="my-6 rounded-2xl border border-border bg-card p-6">
         <h2 className="font-serif text-xl">{story.readiness.ready ? "A starting picture for introductions" : "Still building a starting picture"}</h2>
         <p className="mt-3 text-sm">Introductions also require your explicit identity essentials, regional feasibility and membership eligibility. This is not a prediction of relationship success.</p>
-        {story.readiness.missingEssentials.length > 0 && <p className="mt-3 text-sm">Confirm your relationship goal, arrangement and children plans below before checking availability.</p>}
-        <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">{story.readiness.coverage.map(item => <li key={item.domain}>{item.domain}: {item.status} · {item.known} topics discussed</li>)}</ul>
+        {story.readiness.missingEssentials.length > 0 && <div className="mt-3 text-sm"><p>Confirm or correct these essentials first. Unsettled plans remain a topic to clarify, not an assumed yes.</p>
+          <ul className="mt-2 space-y-2">{story.readiness.missingEssentials.map(id => <li key={id}><Link className="underline" prefetch={false} href={story.states.some(state => state.featureId === id && state.value !== null) ? `#${id}` : story.states.some(state => state.featureId === id && state.context.suppressed) ? "#removed-topics" : "/assessment"}>{featureById.get(id)?.description}</Link></li>)}</ul>
+        </div>}
+        <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">{story.readiness.coverage.map(item => <li key={item.domain}>{item.label}: {item.status} · {item.known} topics discussed</li>)}</ul>
       </section>
       {story.reflections.length === 0 && <p className="rounded-xl border border-border p-6">Your reflection begins with your first choices. No traits are assumed from missing answers.</p>}
-      <div className="space-y-5">{story.reflections.map(card => {
+      <div className="space-y-5">{[...story.reflections].sort((a, b) => Number(featureById.get(b.featureRefs[0])?.essential) - Number(featureById.get(a.featureRefs[0])?.essential)).map(card => {
         const state = story.states.find(item => item.featureId === card.featureRefs[0])!;
-        return <article key={card.id} className="rounded-2xl border border-border bg-card p-6">
+        return <article id={state.featureId} key={card.id} className="scroll-mt-6 rounded-2xl border border-border bg-card p-6">
           <p className="text-sm text-muted-foreground">{card.confirmationState === "confirmed" ? "Confirmed by you" : "For your review"} · private reflection</p>
           <h2 className="mt-3 font-serif text-xl">{card.explanation}</h2>
           <p className="mt-3">{card.sentence}</p><p className="mt-3 text-sm text-muted-foreground">{card.uncertainty}</p>
@@ -79,14 +82,18 @@ export function ReflectionWorkspace() {
             {!card.evidenceRefs.length && <p className="text-sm">This comes from your explicit correction or confirmation.</p>}
           </details>
           <div className="mt-3 flex flex-wrap gap-3">
-            {state.value !== null && <button className={button} disabled={busy || !!pending} onClick={() => void save({ featureId: state.featureId, attribute: "value", action: "confirm", value: state.value, visibility: state.visibility, nonNegotiable: state.nonNegotiable })}>Yes, this fits</button>}
-            <button className={button} disabled={busy || !!pending} onClick={() => setEditId(editId === state.featureId ? null : state.featureId)}>Not quite / edit controls</button>
+            {state.value !== null && <button className={button} disabled={busy || !!pending} onClick={() => void save({ featureId: state.featureId, attribute: "value", action: "confirm", value: state.value, visibility: state.visibility, nonNegotiable: state.nonNegotiable, note: typeof state.context.note === "string" ? state.context.note : "" })}>Yes, this fits</button>}
+            <button className={button} disabled={busy || !!pending} onClick={() => { setEditAttribute("value"); setEditId(editId === state.featureId ? null : state.featureId); }}>Correct my position</button>
             <button className={button} disabled={busy || !!pending} onClick={() => void save({ featureId: state.featureId, attribute: "value", action: "remove", value: null })}>Remove statement</button>
           </div>
-          {editId === state.featureId && <FeatureEditor state={state} busy={busy || !!pending} onSave={input => void save(input)} />}
+          <div className="mt-3 flex flex-wrap gap-3" aria-label="Independent preference controls">
+            {(["importance", "acceptablePartner", "flexibility"] as const).map(attribute => <button key={attribute} className={`${button} text-sm`} disabled={busy || !!pending}
+              onClick={() => { setEditAttribute(attribute); setEditId(state.featureId); }}>{attribute === "importance" ? "How important?" : attribute === "acceptablePartner" ? "What would I accept?" : "Would I change my own position?"}</button>)}
+          </div>
+          {editId === state.featureId && <FeatureEditor key={`${state.featureId}:${editAttribute}`} initialAttribute={editAttribute} state={state} busy={busy || !!pending} onSave={input => void save(input)} />}
         </article>;
       })}</div>
-      {story.states.some(state => state.context.suppressed) && <details className="mt-6 rounded-xl border border-border p-5">
+      {story.states.some(state => state.context.suppressed) && <details id="removed-topics" open={story.states.some(state => state.context.suppressed && featureById.get(state.featureId)?.essential)} className="mt-6 rounded-xl border border-border p-5">
         <summary className="cursor-pointer">Removed topics · restore only if you choose</summary>
         {story.states.filter(state => state.context.suppressed).map(state => <section key={state.featureId} className="mt-5">
           <h2>{featureById.get(state.featureId)?.description}</h2>
@@ -97,15 +104,15 @@ export function ReflectionWorkspace() {
     </>}
   </main>;
 }
-function FeatureEditor({ state, busy, onSave }: { state: FeatureState; busy: boolean; onSave: (input: Record<string, unknown>) => void }) {
+function FeatureEditor({ state, busy, onSave, initialAttribute = "value" }: { state: FeatureState; busy: boolean; initialAttribute?: Attribute; onSave: (input: Record<string, unknown>) => void }) {
   const feature = featureById.get(state.featureId)!;
-  const [attribute, setAttribute] = useState<Attribute>("value");
+  const [attribute, setAttribute] = useState<Attribute>(initialAttribute);
   const [value, setValue] = useState(String(state.value ?? feature.options[0]));
-  const [amount, setAmount] = useState(0.5);
+  const [amount, setAmount] = useState(typeof state[initialAttribute] === "number" ? Number(state[initialAttribute]) : 0.5);
   const [accepted, setAccepted] = useState<string[]>(state.acceptablePartner?.type === "set" ? state.acceptablePartner.values : []);
   const [visibility, setVisibility] = useState(state.visibility);
   const [nonNegotiable, setNonNegotiable] = useState(state.nonNegotiable);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(typeof state.context.note === "string" ? state.context.note : "");
   return <form className="mt-6 space-y-4 border-t border-border pt-5" onSubmit={event => {
     event.preventDefault();
     onSave({ featureId: state.featureId, attribute, action: "correct", value: attribute === "value" ? value : attribute === "acceptablePartner" ? { type: "set", values: accepted } : amount, visibility, nonNegotiable, note });

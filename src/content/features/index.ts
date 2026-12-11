@@ -6,6 +6,42 @@ const restrictedIds = new Set([
   "practical.region.accessible_meeting_needs", "life.habits.smoking_preference", "life.habits.alcohol_preference",
 ]);
 const essentials = new Set(["rel.intent.objective", "rel.structure.preferred_structure", "rel.children.child_intent"]);
+export const macroDomains = [
+  { id: "A", label: "Relationship direction" }, { id: "B", label: "Values and worldview" },
+  { id: "C", label: "Work, learning and location" }, { id: "D", label: "Money and household life" },
+  { id: "E", label: "Communication and connection" }, { id: "F", label: "Family and social life" },
+  { id: "G", label: "Everyday rhythms and exploration" }, { id: "H", label: "Practical feasibility" },
+];
+const domainForNamespace: Record<string, string> = {
+  rel: "A", world: "B", career: "C", geo: "C", money: "D", home: "D",
+  interact: "E", family: "F", social: "F", life: "G", practical: "H",
+};
+// Ordinary means eligible for limited soft preference comparison, NOT public.
+// Money, family, belief, identity, intimate boundaries and access needs are excluded.
+const ordinaryDimensions = new Set([
+  "career.balance", "career.education", "geo.distance", "home.labour",
+  "interact.communication", "interact.conflict", "interact.growth",
+  "social.energy", "social.friendships", "life.routine", "life.leisure",
+  "life.exploration", "practical.time",
+]);
+const personalOverrides = new Set(["geo.distance.travel_budget_band", "home.labour.caregiving_split"]);
+const topicLabels: Record<string, string> = {
+  "rel.intent": "relationship goals", "rel.pace": "relationship pace", "rel.structure": "relationship agreements",
+  "rel.marriage": "marriage plans", "rel.children": "parenthood plans", "world.politics": "public issues",
+  "world.belief": "volunteered beliefs and practices", "world.ethics": "everyday ethical expectations",
+  "world.social": "shared decisions and personal freedoms", "world.culture": "cultural practices",
+  "world.home": "belonging and home", "career.ambition": "work priorities", "career.balance": "work and personal time",
+  "career.education": "learning plans", "geo.mobility": "possible moves", "geo.distance": "time living apart",
+  "career.dual": "two careers", "money.spending": "spending priorities", "money.planning": "financial planning",
+  "money.independence": "financial autonomy", "money.family": "family support", "home.labour": "household responsibilities",
+  "interact.communication": "communication", "interact.conflict": "handling disagreement", "interact.support": "giving and receiving support",
+  "interact.autonomy": "personal space", "interact.trust": "trust and boundaries", "interact.affection": "affection and comfort",
+  "interact.growth": "learning and revisiting plans", "family.involvement": "family involvement",
+  "family.living": "living arrangements", "social.energy": "social time", "social.friendships": "friendships",
+  "life.routine": "daily routines", "life.habits": "volunteered everyday habits", "life.leisure": "leisure",
+  "life.exploration": "trying new things", "practical.time": "realistic availability",
+  "practical.region": "meeting arrangements", "practical.future": "plans that may change",
+};
 const contextSuffixes = new Set([
   "certainty", "intent_certainty", "arrangement_certainty", "parenting_certainty", "consent_discussion",
   "current_city", "country_set", "city_set", "acceptable_meeting_regions", "accessible_meeting_needs",
@@ -59,10 +95,12 @@ export const featureDefinitions: FeatureDefinition[] = authoredItems.map(item =>
   const restricted = item.dimension === "world.politics" || item.dimension === "world.belief" || restrictedIds.has(item.id);
   const essential = essentials.has(item.id);
   const suffix = item.id.split(".").at(-1)!;
+  const domain = domainForNamespace[item.dimension.split(".")[0]];
   return {
-    id: item.id, version: 1, domain: item.dimension.split(".")[0], dimension: item.dimension,
+    id: item.id, version: 2, domain, domainLabel: macroDomains.find(item => item.id === domain)!.label, dimension: item.dimension,
+    reflectionContext: `${topicLabels[item.dimension]} — ${suffix.replaceAll("_", " ")}`,
     kind: "category", description: item.prompt, whyItMatters: dimensionPurpose[item.dimension],
-    sensitivity: restricted ? "restricted" : "personal",
+    sensitivity: restricted ? "restricted" : ordinaryDimensions.has(item.dimension) && !personalOverrides.has(item.id) ? "ordinary" : "personal",
     role: contextSuffixes.has(suffix) ? "context" : essential ? "gating" : "scored",
     elicitation: "direct_only", comparatorId: contextSuffixes.has(suffix) ? "context_only" : "explicit_acceptance_set_v1",
     options: item.choices, defaultImportance: 0.5, essential,

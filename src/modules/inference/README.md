@@ -1,5 +1,13 @@
 # Inference and reflection · M03
 
+Follow-up: coverage now returns exactly eight A–H macrodomains with readable
+labels. Topic/subtopic sentences replace generic choice wording; essentials appear
+first with one-click confirmation, linked correction/restoration and independent
+importance/acceptance/flexibility buttons. Three explicitly paired hypothetical
+moments add direct ordinary evidence at half-weight without hidden attribute
+inference. Actual SQL transaction/RLS behavior has passed disposable PGlite checks;
+hosted Supabase remains unverified. Typed sets/exact timelines are still not done.
+
 Pure public seam: `index.ts` exports `aggregateFeature`, `aggregateProfile`,
 `buildReflections`, `profileCoverage`, `assessmentReadiness`, `ReflectionCard`.
 Server seam: `server.ts` exports `getReflection`, `correctFeature`.

@@ -1,9 +1,21 @@
-import { featureDefinitions } from "@/src/modules/assessment";
+import { featureDefinitions, macroDomains } from "@/src/modules/assessment";
 import type { Attribute, Correction, Evidence, FeatureDefinition, FeatureState } from "@/src/modules/assessment";
 import type { ReflectionCard } from "./types";
 
 const attributes: Attribute[] = ["value", "importance", "flexibility", "acceptablePartner", "certainty"];
 const stable = (value: unknown) => JSON.stringify(value);
+function describeChoice(state: FeatureState): string {
+  const definition = featureDefinitions.find(feature => feature.id === state.featureId)!;
+  if (state.conflict) return `Your choices about ${definition.reflectionContext} need clarification.`;
+  if (state.featureId === "rel.intent.objective") {
+    const value = String(state.value);
+    return value === "Still deciding" ? "You are still deciding what kind of relationship you want."
+      : `You are currently looking for ${value.charAt(0).toLowerCase()}${value.slice(1)}.`;
+  }
+  if (state.featureId === "rel.structure.preferred_structure") return `Your preferred relationship arrangement is “${String(state.value)}”.`;
+  if (state.featureId === "rel.children.child_intent") return `Asked whether you want to raise children, you chose “${String(state.value)}”.`;
+  return `For ${definition.reflectionContext}, you chose “${String(state.value)}”.`;
+}
 /** Coverage is a heuristic, not a probability of accuracy. Repeated question versions are correlated. */
 export function aggregateFeature(definition: FeatureDefinition, evidence: Evidence[], corrections: Correction[], version: number, now: string): FeatureState {
   const relevant = evidence.filter(item => item.active && item.featureId === definition.id &&
@@ -69,10 +81,10 @@ export function aggregateProfile(evidence: Evidence[], corrections: Correction[]
 export function buildReflections(states: FeatureState[], profileVersion: number): ReflectionCard[] {
   return states.filter(state => state.value !== null || state.conflict).map(state => ({
     id: `reflection:${state.featureId}`, profileVersion, featureRefs: [state.featureId], evidenceRefs: state.evidenceIds,
-    sentence: state.conflict ? "Your answers on this topic need clarification." : `Your stated choice: ${String(state.value)}.`,
+    sentence: describeChoice(state),
     explanation: featureDefinitions.find(feature => feature.id === state.featureId)!.description,
     uncertainty: state.conflict ? "Different contexts or answers are kept separate; no single position is assumed."
-      : state.confirmed ? "You explicitly confirmed or corrected this choice." : "One direct answer is a starting point, not a settled conclusion.",
+      : state.confirmed ? "You explicitly confirmed or corrected this choice." : "Your explicit choice is a starting point. A hypothetical moment is not assumed to describe every situation.",
     visibility: "private", confirmationState: state.confirmed ? "confirmed" : "unconfirmed", conflict: state.conflict,
   }));
 }
@@ -85,7 +97,7 @@ export function profileCoverage(states: FeatureState[], consentPurposes: string[
     const weight = (id: string) => states.find(state => state.featureId === id)?.importance ?? 0.5;
     const totalWeight = applicable.reduce((sum, feature) => sum + weight(feature.id), 0);
     const knownWeight = known.reduce((sum, feature) => sum + weight(feature.id), 0);
-    return { domain, applicable: applicable.length, known: known.length, weightedCoverage: totalWeight > 0 ? knownWeight / totalWeight : null,
+    return { domain, label: macroDomains.find(item => item.id === domain)!.label, applicable: applicable.length, known: known.length, weightedCoverage: totalWeight > 0 ? knownWeight / totalWeight : null,
       status: known.length >= Math.min(2, applicable.length) && applicable.length > 0 ? "A starting picture" : "Still learning" };
   });
 }

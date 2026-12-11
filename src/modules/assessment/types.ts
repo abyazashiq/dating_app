@@ -3,7 +3,8 @@ import type { AcceptanceRule, EvidenceSource, FeatureKind, Sensitivity, Visibili
 export type Attribute = "value" | "importance" | "flexibility" | "acceptablePartner" | "certainty";
 export interface FeatureDefinition {
   id: string; version: number; domain: string; dimension: string; kind: FeatureKind;
-  description: string; whyItMatters: string; sensitivity: Sensitivity; role: "scored" | "gating" | "context" | "explanation";
+  description: string; whyItMatters: string; domainLabel: string; reflectionContext: string;
+  sensitivity: Sensitivity; role: "scored" | "gating" | "context" | "explanation";
   elicitation: "direct_only" | "direct_or_inference"; comparatorId: string; options: string[];
   defaultImportance: number; essential: boolean; consentPurpose?: string; relatedFeatureIds: string[];
 }
@@ -21,7 +22,7 @@ export interface Effect {
   source: "direct" | "inferred"; context: string; rationale: string;
 }
 export interface Question {
-  id: string; version: number; chapterId: string; format: "choice";
+  id: string; version: number; chapterId: string; format: "choice" | "scenario" | "tradeoff";
   prompt: string; context: string; options: { id: string; label: string; effects: Effect[]; branchHints: string[] }[];
   prerequisites: Predicate[]; featureIds: string[]; sensitivity: Sensitivity; estimatedSeconds: number;
   coveragePriority: number; followups: string[]; skipAllowed: boolean; revealPolicy: "owner_only"; locale: "en";

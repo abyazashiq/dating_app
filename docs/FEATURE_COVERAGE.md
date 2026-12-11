@@ -1,8 +1,10 @@
-# Feature-to-question coverage · content version 1
+# Feature-to-question coverage · registry v2, original questions v1
 
 Observed with `npx tsx src/modules/assessment/validate.ts`: **240 exact master keys,
-40 dimensions, 240 original direct questions, 240 covered features, eight chapters**.
-Every question ID equals its full feature ID (`namespace.suffix`). Each cell below
+40 dimensions, eight macrodomains, 243 original questions, 240 covered features,
+eight chapters**. The original 240 direct question IDs equal their full feature IDs
+(`namespace.suffix`). Three additional explicit multi-evidence moments are listed
+below. Each cell below
 therefore names both a registry entry and its direct elicitation question.
 The validator compares all IDs against the unchanged master table, checks chapter
 floors, option references, direct-only effects and prerequisite cycles.
@@ -14,9 +16,42 @@ floors, option references, direct-only effects and prerequisite cycles.
 | Money and meaning | 30 | 16 |
 | When life gets complicated | 42 | 18 |
 | Home and belonging | 24 | 15 |
-| Your everyday world | 42 | 15 |
+| Your everyday world | 44 | 15 |
 | What matters to you | 24 | 12 |
-| The adventures ahead | 12 | 8 |
+| The adventures ahead | 13 | 8 |
+
+## Macrodomains and supplemental moments
+
+| Domain | Readable label | Namespaces |
+|---|---|---|
+| A | Relationship direction | rel |
+| B | Values and worldview | world |
+| C | Work, learning and location | career, geo |
+| D | Money and household life | money, home |
+| E | Communication and connection | interact |
+| F | Family and social life | family, social |
+| G | Everyday rhythms and exploration | life |
+| H | Practical feasibility | practical |
+
+Registry metadata is version 2 to preserve immutable v1 definitions. Original
+question definitions and response compatibility are unchanged. Ordinary soft
+comparison is allowed for selected routine, leisure, social, communication,
+conflict, growth, household-task, work-schedule/study, distance and availability
+preferences. Money, family obligations, intimacy, personal boundaries, beliefs and
+access needs remain personal/restricted. Self-declared belief and access needs are
+context-only, never desirability scores. Ordinary does not mean public.
+
+| Additional authored question | Direct, explicitly named hypothetical observations |
+|---|---|
+| moment.weekend-invitation | life.routine.planning_style; life.exploration.spontaneity |
+| moment.friends-for-dinner | social.energy.group_size; social.energy.hosting_preference |
+| moment.busy-day-contact | interact.communication.contact_frequency; practical.time.contact_windows |
+
+These options explicitly state both preferences, use half-weight and preserve
+hypothetical context. They never infer acceptance, importance, flexibility,
+identity or intimate information. Disagreement with a different context requires
+clarification; confirmation/correction takes precedence. Scenario cards and a
+two-plan tradeoff use long, single-column answer layouts.
 
 ## Complete mapping
 
@@ -73,10 +108,13 @@ floors, option references, direct-only effects and prerequisite cycles.
 - Every feature has independent direct controls for importance, own flexibility,
   acceptable partner positions, certainty, non-negotiable and visibility, through
   the reflection editor. None is guessed from a value choice.
-- The initial recommended path contains 16 non-sensitive choices across relationship,
-  career, geography, money, home, interaction, family and practical topics.
-- This first version uses controlled categorical bands, including approximate
-  timeline bands. Country/city mobility plans are descriptive scope, not specific
+- The initial recommended path contains 18 non-restricted moments across seven
+  macrodomains. Tests demonstrate readiness after explicit essential confirmations,
+  without any optional sensitive answers. Optional permission without an answer
+  does not lower the readiness result.
+- This version uses controlled categorical bands, including approximate
+  timeline bands. Typed sets and exact timeline intervals are **not implemented**.
+  Country/city mobility plans are descriptive scope, not specific
   country/city sets; identity's curated city/preferences remain the hard geographic
   authority. Multi-select interest inventories, exact timeline intervals, rankings,
   and richer scenario renderers remain limitations, not implemented formats.

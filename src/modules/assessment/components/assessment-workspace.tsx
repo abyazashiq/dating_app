@@ -74,11 +74,11 @@ export function AssessmentWorkspace({ chapterId }: { chapterId?: string }) {
       <section aria-busy={busy}>
         <p role="status" aria-live="polite" className="mb-4 min-h-6 text-sm text-muted-foreground">{busy ? "Saving to your account…" : saved ? "Saved. You can stop here and resume later." : ""}</p>
         {question ? <article key={question.id} className="rounded-2xl border border-border bg-card p-6 md:p-8">
-          <p className="text-sm text-muted-foreground">{chapter?.title}{edited ? " · revisiting a choice" : ""}</p>
+          <p className="text-sm text-muted-foreground">{chapter?.title}{question.format === "scenario" ? " · a hypothetical moment" : question.format === "tradeoff" ? " · choose a contact plan" : " · quick choice"}{edited ? " · revisiting a choice" : ""}</p>
           <h2 className="mt-4 font-serif text-2xl" tabIndex={-1}>{question.prompt}</h2>
           <p className="mt-4 text-sm text-muted-foreground">{question.context}</p>
           {story.responses.some(response => response.questionId === question.id && response.status === "answered") && <p className="mt-3 text-sm">Previously: {question.options.find(option => option.id === story.responses.find(response => response.questionId === question.id)?.optionId)?.label}</p>}
-          <div className="mt-7 grid gap-3 sm:grid-cols-2" role="group" aria-label="Choose an answer">
+          <div className={`mt-7 grid gap-3 ${question.format === "choice" ? "sm:grid-cols-2" : ""}`} role="group" aria-label="Choose an answer">
             {question.options.map(option => <button className={`${button} min-h-24 bg-background`} key={option.id} disabled={busy || !!pending}
               onClick={() => void send({ type: "answer", questionId: question.id, questionVersion: question.version, status: "answered", optionId: option.id })}>{option.label}</button>)}
           </div>

@@ -40,11 +40,12 @@ export function deriveEvidence(snapshot: AssessmentSnapshot): Evidence[] {
 }
 const corePath = [
   "rel.intent.objective", "rel.structure.preferred_structure", "rel.children.child_intent",
-  "rel.intent.commitment_desire", "rel.pace.meeting_pace", "rel.marriage.marriage_intent",
+  "rel.pace.meeting_pace", "rel.marriage.marriage_intent",
   "career.balance.protected_time", "geo.mobility.temporary_relocation", "geo.distance.distance_acceptance",
   "money.independence.sharing_method", "home.labour.chore_split", "interact.conflict.repair_timing",
   "interact.support.listening_vs_solutions", "interact.autonomy.shared_time_balance",
-  "family.living.independent_home", "practical.time.relationship_bandwidth",
+  "family.living.independent_home", "moment.friends-for-dinner", "moment.weekend-invitation",
+  "practical.time.relationship_bandwidth", "moment.busy-day-contact",
 ];
 export function nextQuestion(snapshot: AssessmentSnapshot, chapterId?: string): Question | null {
   const answered = new Set(snapshot.responses.map(response => response.questionId));

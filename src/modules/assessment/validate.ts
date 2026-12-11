@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { activeResponses, chapters, deriveEvidence, featureDefinitions, isEligible, nextQuestion, questionById, questions, validateContent } from "./index";
+import { activeResponses, chapters, deriveEvidence, featureDefinitions, isEligible, macroDomains, nextQuestion, questionById, questions, validateContent } from "./index";
 import { aggregateFeature, aggregateProfile, assessmentReadiness, buildReflections } from "@/src/modules/inference";
 import type { AssessmentSnapshot, Correction, Evidence, Response } from "./types";
 
@@ -11,6 +11,12 @@ const expected = [...master.matchAll(/\| [A-H]\d+ `([^`]+)` \| ([^|\r\n]+) \|/g)
 assert.equal(expected.length, 240);
 assert.deepEqual(featureDefinitions.map(feature => feature.id).sort(), expected.sort());
 assert.equal(new Set(featureDefinitions.map(feature => feature.dimension)).size, 40);
+assert.deepEqual([...new Set(featureDefinitions.map(feature => feature.domain))].sort(), ["A", "B", "C", "D", "E", "F", "G", "H"]);
+assert.equal(macroDomains.length, 8);
+assert.equal(featureDefinitions.find(feature => feature.id === "life.routine.sleep_schedule")?.sensitivity, "ordinary");
+assert.equal(featureDefinitions.find(feature => feature.id === "money.independence.separate_finances")?.sensitivity, "personal");
+assert.equal(featureDefinitions.find(feature => feature.id === "world.belief.self_declared_belief")?.role, "context");
+assert.equal(featureDefinitions.find(feature => feature.id === "practical.region.accessible_meeting_needs")?.role, "context");
 const floors = [16, 20, 16, 18, 15, 15, 12, 8];
 chapters.forEach((chapter, index) => assert.ok(questions.filter(question => question.chapterId === chapter.id).length >= floors[index]));
 const snapshot = (): AssessmentSnapshot => ({ revision: 0, responses: [], corrections: [], consentPurposes: [] });
@@ -61,9 +67,33 @@ const reflections = buildReflections([corrected], 2);
 assert.equal(reflections[0].visibility, "private");
 assert.equal(reflections[0].profileVersion, 2);
 assert.ok(!JSON.stringify(reflections).includes(correction.note));
-assert.equal(questionById.size, 240);
+assert.equal(questionById.size, 243);
+const opening = snapshot();
+for (let index = 0; index < 18; index++) {
+  const question = nextQuestion(opening)!;
+  assert.notEqual(question.sensitivity, "restricted");
+  opening.responses.push(answer(question.id, "o1"));
+}
+const openingEvidence = deriveEvidence(opening);
+const openingStates = aggregateProfile(openingEvidence, [], 1, now);
+const settled = featureDefinitions.filter(feature => feature.essential).map(feature => ({
+  ...correction, featureId: feature.id, value: openingStates.find(state => state.featureId === feature.id)!.value,
+}));
+const readyStates = aggregateProfile(openingEvidence, settled, 2, now);
+assert.ok(assessmentReadiness(readyStates, []).ready, "18 moments and explicit essential confirmations give a starting picture");
+assert.ok(assessmentReadiness(readyStates, ["assessment:world.belief"]).ready, "unanswered optional sensitive topics cannot lower readiness");
+assert.ok(new Set(openingStates.map(state => featureDefinitions.find(feature => feature.id === state.featureId)!.domain)).size >= 5);
+for (const question of questions.filter(question => question.id.startsWith("moment."))) {
+  assert.equal(question.featureIds.length, 2);
+  for (const option of question.options) assert.ok(option.effects.every(effect =>
+    featureDefinitions.find(feature => feature.id === effect.featureId)?.sensitivity === "ordinary" &&
+    effect.attribute === "value" && effect.source === "direct"));
+}
+assert.ok(reflections[0].sentence.includes("handling disagreement"));
+assert.ok(!reflections[0].sentence.includes("Your stated choice:"));
 console.log(JSON.stringify({
-  features: featureDefinitions.length, dimensions: 40, questions: questions.length,
+  features: featureDefinitions.length, dimensions: 40, macroDomains: macroDomains.length, questions: questions.length,
+  sensitivity: Object.fromEntries(["ordinary", "personal", "restricted"].map(sensitivity => [sensitivity, featureDefinitions.filter(feature => feature.sensitivity === sensitivity).length])),
   chapters: chapters.map(chapter => ({ id: chapter.id, count: questions.filter(question => question.chapterId === chapter.id).length })),
   coveredFeatures: new Set(questions.flatMap(question => question.featureIds)).size,
   assertions: "passed: exact master keys, chapter floors, branch edit/revalidation, independent evidence, skip, resume, consent, source precedence, suppression, unknown, sparse map, contextual conflict, ordinal mean, correlation cap, sensitive inference denial, readiness, private reflection",
