@@ -1,12 +1,11 @@
 # Third-party notices
 
 Generated offline by `npm exec -- tsx scripts/generate-notices.ts`.
-Lockfile SHA-256: `415764a852ee211e33a807a725f51a51d10ca41b7a275d752c1bb9ae34a84bae`.
+Lockfile SHA-256: `c55795673fac699c0152b4b1f7c53ec891d095ab030602c15811bff9cbe8a4bb`.
 This is an inventory of this lockfile, not a claim that every optional package is
 installed or shipped to browsers. Runtime/dev/nested packages are all included.
 Rerun after primary integrates dependency changes. 14 exact-installed packages
 had no readable root LICENSE/COPYING/NOTICE; this is a disclosure gap, not permission.
-Integration supplement: `@electric-sql/pglite@0.6.3` is present in shared installed packages but absent from this isolated worktree's lockfile. Primary reports it as a pinned dev-only smoke dependency; regenerate after integrating its lockfile. Not a runtime app dependency.
 
 The bundled Next.js distribution may contain additional compiled dependencies;
 retain its upstream package and all notices when redistributing, not just this summary.
@@ -19,8 +18,8 @@ retain its upstream package and all notices when redistributing, not just this s
 | shadcn/ui source primitives | https://github.com/shadcn-ui/ui ; exact registry snapshot not retained | MIT; copied-source revision verification pending | `components/ui/{badge,button,card,checkbox,dropdown-menu,input,label}.tsx`, `lib/utils.ts` | Editable primitives restyled by project; Radix, CVA, clsx and Tailwind Merge are separately inventoried below. Preserve shadcn MIT notice on distribution. | Primary must verify copied snapshot |
 | Lucide icons | https://github.com/lucide-icons/lucide ; exact installed version below | ISC (code) / applicable icon attribution as upstream license states | `node_modules/lucide-react/**`; imports in application components | No claim to original icon authorship; retain installed LICENSE text below. | M12 |
 | Supabase JS and SSR SDK | https://github.com/supabase/supabase-js ; https://github.com/supabase/ssr ; exact versions below | MIT SDKs; hosted service terms are separate | `node_modules/@supabase/**` | SDK imports, not copied Supabase platform or chat example product source. | M12 |
-| PGlite disposable PostgreSQL smoke infrastructure | https://github.com/electric-sql/pglite ; observed installed 0.6.3, source https://registry.npmjs.org/@electric-sql/pglite/-/pglite-0.6.3.tgz ; primary-owned lockfile integration pending here | Apache-2.0 wrapper; bundled PostgreSQL/extensions retain applicable upstream terms | `node_modules/@electric-sql/pglite/**`; primary's `scripts/smoke-db.ts` imports | Dev-only actual local PostgreSQL/WASM smoke, not hosted Supabase proof, no M12 modifications. Preserve installed LICENSE and bundled upstream notices on redistribution. | M12 metadata; primary owns smoke evidence |
-| AI-assisted implementation | OpenAI GPT-6.1 Sol via OpenCode, M12 session dated 2026-12-11; other build sessions must supply their own model provenance | No third-party OSS license asserted for generated contributions; provider terms apply | M12 `scripts/{seed,check-seed,generate-notices}.ts`, `README.md`, this register, `docs/{DEPLOYMENT,SUBMISSION,PRODUCT_RATIONALE}.md`, `docs/progress/M12.md`; other modules disclose assistance through their handoffs | AI assisted code, documentation and license inventory; no runtime LLM. Human/primary review remains required. No proprietary assessment bank, real portraits, actual candidate records or complete dating app copied by M12. | Owner/primary review pending |
+| PGlite disposable PostgreSQL smoke infrastructure | https://github.com/electric-sql/pglite ; observed installed 0.6.3, source https://registry.npmjs.org/@electric-sql/pglite/-/pglite-0.6.3.tgz ; exact lock entry below (or explicitly marked supplement) | Apache-2.0 wrapper; bundled PostgreSQL/extensions retain applicable upstream terms | `node_modules/@electric-sql/pglite/**`; primary's `scripts/smoke-db.ts` imports | Dev-only actual local PostgreSQL/WASM smoke, not hosted Supabase proof, no M12 modifications. Preserve installed LICENSE and bundled upstream notices on redistribution. | M12 metadata; primary owns smoke evidence |
+| AI-assisted implementation | OpenAI GPT-6.1 Sol via OpenCode, M12 session dated 2026-12-11; other build sessions must supply their own model provenance | No third-party OSS license asserted for generated contributions; provider terms apply | M12 `scripts/{seed,seed-assessment,seed-research,check-seed,generate-notices}.ts`, `README.md`, this register, `docs/{DEPLOYMENT,SUBMISSION,PRODUCT_RATIONALE}.md`, `docs/progress/M12.md`; other modules disclose assistance through their handoffs | AI assisted code, documentation and license inventory; no runtime LLM. Human/primary review remains required. No proprietary assessment bank, real portraits, actual candidate records or complete dating app copied by M12. | Owner/primary review pending |
 | Product-specific content and abstract assets | Local repository and module commits; see Git history | Original project work; no blanket third-party license granted here | `src/modules/**`, `src/content/**`, original shell/avatars/PWA artwork where present | These are not claims of scientific validation or external provenance clearance. | Respective module owners |
 
 SurveyJS, dnd-kit, Serwist and OpenNext are specification references, not adopted
@@ -41,13 +40,13 @@ register above. Recheck after primary integration.
 | `lib/utils.ts` | `8b3e9758def6bbd4fac8f40b5c8d6fd233cd84bf2025cb11045965fbcf3d6d61` |
 | `lib/supabase/client.ts` | `06465e0589c741ee1a79ccf5316a017a68b77782499e3a050932c46990857085` |
 | `lib/supabase/server.ts` | `9163e932ebf34a5b33457970463e187596d276b521f80a6611780c3dd64bf957` |
-| `lib/supabase/proxy.ts` | `1a7edad53f3fc883e50f02ee0e623683aef1862d90f3c3fcdf38be6d37206471` |
+| `lib/supabase/proxy.ts` | `9193abc2ab910bdda922f0e46422fcf9f93a1d971a10e0396816f8b427a1b2df` |
 | `components/login-form.tsx` | `79bc7f9fd4a1ab45532d22bf381e7b18c2a3b79e417479151e1a4170c611bdcc` |
 | `components/forgot-password-form.tsx` | `ef417bc63e74ad505a73fcaa03e269d9970952676ccf82ba7345194fd5e1ce2b` |
 | `components/update-password-form.tsx` | `ca2fff1d8b0a01e2638d5a78ee3e94a84f1057d9f151162844a06b9515c4a501` |
 | `components/auth-button.tsx` | `4dce9dfd8a294a118a693b69c9cdc6f16af75d626b4caf0c2d8b393c002de4a7` |
 | `components/logout-button.tsx` | `5b1b26a9cbf3cc943f8ff4556267d94ca43aaea9da56ab124d320af14600dab9` |
-| `components/theme-switcher.tsx` | `165fd635e07c94d2e6d2991e9cfc918244fc20c467001af5867fd99b1d7c288e` |
+| `components/theme-switcher.tsx` | `d61bd11c32a91a8e52cd910b937cfba8e56fd0485157f40559d558d491e131aa` |
 | `components/env-var-warning.tsx` | `d6a1f45d6e38251e04104f37a0ba81f4a9e3a9a9bcdbc518de3ae0e4815caa48` |
 | `components/hero.tsx` | `e57cdd27b9eef7fd3ce055261be9c2fbf2e604479b0360c61c6a850a03d97621` |
 | `components/deploy-button.tsx` | `610951b37a06fd561ee6a771b6144bf3113dfcb3856a9733c98cec615f07889c` |
@@ -96,7 +95,7 @@ Reviewer: M12 automated offline register; release owner reviews unresolved entri
 | node_modules/@babel/template | 7.29.17 | MIT | https://registry.npmjs.org/@babel/template/-/template-7.29.17.tgz; https://github.com/babel/babel.git | exact installed | `node_modules/@babel/template/LICENSE` |
 | node_modules/@babel/traverse | 7.29.18 | MIT | https://registry.npmjs.org/@babel/traverse/-/traverse-7.29.18.tgz; https://github.com/babel/babel.git | exact installed | `node_modules/@babel/traverse/LICENSE` |
 | node_modules/@babel/types | 7.29.18 | MIT | https://registry.npmjs.org/@babel/types/-/types-7.29.18.tgz; https://github.com/babel/babel.git | exact installed | `node_modules/@babel/types/LICENSE` |
-| node_modules/@electric-sql/pglite | 0.6.3 | Apache-2.0 | https://registry.npmjs.org/@electric-sql/pglite/-/pglite-0.6.3.tgz; https://github.com/electric-sql/pglite | integration supplement; exact installed | `node_modules/@electric-sql/pglite/LICENSE` |
+| node_modules/@electric-sql/pglite | 0.6.3 | Apache-2.0 | https://registry.npmjs.org/@electric-sql/pglite/-/pglite-0.6.3.tgz; https://github.com/electric-sql/pglite | exact installed | `node_modules/@electric-sql/pglite/LICENSE` |
 | node_modules/@emnapi/runtime | 1.11.3 | MIT | https://registry.npmjs.org/@emnapi/runtime/-/runtime-1.11.3.tgz; git+https://github.com/toyobayashi/emnapi.git | exact installed | `node_modules/@emnapi/runtime/LICENSE` |
 | node_modules/@esbuild/aix-ppc64 | 0.28.2 | MIT | https://registry.npmjs.org/@esbuild/aix-ppc64/-/aix-ppc64-0.28.2.tgz | not installed at locked version | No installed root notice; inspect package source before redistribution |
 | node_modules/@esbuild/android-arm | 0.28.2 | MIT | https://registry.npmjs.org/@esbuild/android-arm/-/android-arm-0.28.2.tgz | not installed at locked version | No installed root notice; inspect package source before redistribution |

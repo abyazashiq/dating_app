@@ -7,6 +7,9 @@ import { mkdir, open, readFile, rename, chmod, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { seedAssessmentFixtures } from "./seed-assessment";
+import { seedResearchFixtures } from "./seed-research";
+export { seedAssessmentFixtures, seedResearchFixtures };
 
 const VERSION = "m12-v1";
 const POLICY = "2026-12-11";
@@ -20,6 +23,8 @@ export interface SeedProfile {
 }
 export interface SeedContext {
   client: SupabaseClient;
+  /** Isolated moderator session for actor-guarded aggregate RPCs, no credentials. */
+  researchClient?: SupabaseClient;
   profiles: readonly SeedProfile[];
   /** Adapters must use their own immutable idempotency keys and preserve edits. */
   namespace: string;
@@ -125,17 +130,6 @@ async function check<T extends { data: unknown; error: unknown }>(operation: Pro
   if (error) throw new Error(`Seed operation failed: ${step}. Inspect securely with the owner; no reset was performed.`);
   return data;
 }
-
-/** Default seam: deliberately does not create answers, evidence, readiness or scores. */
-export const seedAssessmentFixtures: SeedIntegration = async () => ({
-  complete: false,
-  detail: "Blocked: assessment owner must supply actual versioned answers/evidence via public seed adapter.",
-});
-/** Research owner supplies its isolated >=60-record cohort; never dating accounts. */
-export const seedResearchFixtures: SeedIntegration = async () => ({
-  complete: false,
-  detail: "Blocked: research owner must supply isolated cohort adapter and suppression evidence.",
-});
 
 async function initializeFixture(client: SupabaseClient, fixture: Fixture, index: number): Promise<void> {
   const id = fixture.userId!;
@@ -280,7 +274,24 @@ export async function runSeed(integrations: SeedIntegrations = {}): Promise<Jour
     ] as const) {
       // Completed adapters are not replayed. Incomplete adapters must be resumable.
       if (!journal.integrations[name]?.complete) {
-        journal.integrations[name] = await adapter(context);
+        let researchClient: SupabaseClient | undefined;
+        try {
+          if (name === "research") {
+            const moderator = journal.fixtures.find(fixture => fixture.scenario === "moderator");
+            if (!moderator?.userId) throw new Error("Moderator fixture missing");
+            researchClient = createClient(url, required("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"), {
+              auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+            });
+            const login = await check(researchClient.auth.signInWithPassword({
+              email: moderator.email, password: moderator.password,
+            }), "authenticate seed moderator for aggregate verification");
+            if (!login.user || login.user.id !== moderator.userId) throw new Error("Moderator session identity mismatch");
+          }
+          journal.integrations[name] = await adapter({ ...context, researchClient });
+        } finally {
+          // Revoke only this temporary seed session, never evaluator sessions.
+          if (researchClient) await researchClient.auth.signOut({ scope: "local" });
+        }
         await saveJournal(path, journal);
       }
     }

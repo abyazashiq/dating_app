@@ -33,8 +33,8 @@ npm run build
 npm run start
 ```
 
-Content validation is a separate assessment-owner integration gate; no passing
-command is claimed until that script exists. A normal Node production host runs
+Validate the actual assessment bank with
+`npm exec -- tsx src/modules/assessment/validate.ts`. A normal Node production host runs
 `npm ci`, `npm run build`, then `npm run start` with securely configured env.
 
 ## Fictional evaluation seed
@@ -89,37 +89,59 @@ connections, consumed credits or revoked memberships are refreshed on rerun.
 Run only in an owner-controlled setup window before evaluators enter; the
 bootstrap is resumable but not one SQL transaction spanning Auth and ledger.
 
-### Assessment and research integration seams
+### Actual assessment and research adapters
 
-These are **blocked**, not fabricated. Until the actual assessment adapter is
-integrated, there are no seeded answers/evidence/readiness/scores and no guarantee
-that discovery can serve A/B. No recommendations, interests, games or messages
-are manually fabricated. Real scoring must establish compatible suggestions.
+The CLI now runs `scripts/seed-assessment.ts` and `scripts/seed-research.ts` by
+default. No optional module configuration is required. Remote execution remains
+unobserved until owner credentials are supplied.
 
-`scripts/seed.ts` exports `runSeed`, `SeedContext`, `SeedIntegration`,
-`seedAssessmentFixtures` and `seedResearchFixtures`. The default integrations
-report incomplete without writes. Either import `runSeed({ assessment, research })`
-from an owner-controlled TS runner, or set these optional process variables to
-reviewed local module paths:
+Assessment plans cover the applicable original non-sensitive question bank using
+the public graph/eligibility functions, real option effects and evidence derivation.
+Authored fictional partner-acceptance declarations are stored as actual corrections;
+settled direct essentials are explicitly confirmed. Optional sensitive topics have
+no consent and stay unanswered. Own flexibility/importance/certainty remain unknown
+unless elicited; they are not inferred from choices.
+
+Each actual answer/correction is persisted via service-role `commit_assessment`,
+which versions raw response/correction history, evidence, states and the session
+transactionally. Profile version starts at 1 after onboarding and advances on every
+commit. Persisted states are compared against the public pure aggregator and real
+readiness function. Reruns resume only an exact deterministic snapshot/operation
+prefix at the expected account version. Edited/unavailable fixtures are preserved
+and reported incomplete, never overwritten. `free` and `moderator` get no assessment.
+
+Research migration `20261211100000_research.sql` already inserts **120** isolated
+fictional consented rows (80/40), without Auth-user IDs. Seed does not insert,
+reset or manufacture another cohort. It signs in as the seeded moderator using
+the public key, calls actor-guarded `research_release` / `research_dashboard`,
+checks the approved aggregate total and group/complement suppression contract,
+then signs out **only** that temporary session. No dating account research consent
+is granted. A suppressed/changed release is preserved and can report incomplete;
+the 24-hour release policy is not bypassed. Aggregate verification is not raw
+research access or proof of anonymity.
+
+No scores, matching-readiness cache, recommendations, interests, games or messages
+are fabricated. Primary owns the runtime adapter that derives real matching
+projections from these persisted states; it must be integrated before discovery
+can serve A/B. Compatibility is not proven solely by a seed plan.
+
+`scripts/seed.ts` reexports `seedAssessmentFixtures` / `seedResearchFixtures` and
+exports `runSeed`, `SeedContext`, `SeedIntegration`. For reviewed custom adapters,
+import `runSeed({ assessment, research })` from a TS runner or optionally override:
 
 ```text
 SEED_ASSESSMENT_MODULE=./scripts/seed-assessment.ts
 SEED_RESEARCH_MODULE=./scripts/seed-research.ts
 ```
 
-Those paths are **proposed integration modules, not existing files**. They must
-respectively export `seedAssessmentFixtures(context)` and
-`seedResearchFixtures(context)`, each returning
-`Promise<{ complete: boolean; detail: string }>`. Context contains the admin
-client, immutable namespace and `{ key, userId, scenario, cityId, gender }[]`,
-never passwords. Assessment must submit actual versioned original content through
-its public evidence service, skip `free`, preserve edited/deleted answers, then
-refresh real matching projections through matching's public interface. Research
-owns an isolated cohort of at least 60 records, synthetic consent provenance and
-suppression examples; do not create dating accounts or grant those records supply.
-Adapters need immutable per-step keys and resumability. Completed adapters are
-not replayed, incomplete adapters may be retried. CLI exit 2 means identity
-bootstrap completed but integrations remain blocked; exit 1 means stopped/error.
+Those files exist and export the named functions, returning
+`Promise<{ complete: boolean; detail: string }>`. Context contains service-role
+`client`, optional moderator-authenticated `researchClient`, immutable `namespace`
+and `{ key, userId, scenario, cityId, gender }[]`, never passwords. The runner
+provides `researchClient` only during research verification.
+Completed adapters are journaled and not replayed; incomplete adapters safely
+resume. Exit 2 means preserved/conflicting fixtures or incomplete verification;
+exit 1 means stopped/error. Do not use seed as an evaluator reset.
 
 ## Architecture and safety
 
@@ -144,7 +166,7 @@ Regenerate it after dependency integration:
 npm exec -- tsx scripts/generate-notices.ts
 ```
 
-Offline seed-guard check (no Auth/database access, not content validation):
+Offline fixture derivation/seed-guard check (no Auth/database access):
 
 ```sh
 npm exec -- tsx scripts/check-seed.ts

@@ -60,11 +60,14 @@ architecture, assumptions, dependency reuse and AI-assisted development.
 
 - Owner credentials and authorized host/repository access were not available to
   M12; no deployment, DB seed or live test evidence exists from this module.
-- Assessment schema/content is still being integrated. The seed's explicit
-  adapter must create actual answers/evidence and real matching projections.
-  A/B matching is not proven merely by compatible profile demographics.
-- Research owner must integrate the separate >=60-record synthetic cohort and
-  demonstrate suppression. Dating seed does not invent a cohort/schema.
+- Actual assessment graph/evidence/aggregation adapters are now wired by default,
+  persist via `commit_assessment`, and check real readiness. Remote seed has not
+  run. Primary's matching projection adapter must consume actual persisted states;
+  A/B recommendations remain unobserved.
+- Research migration owns 120 isolated fictional consented rows. Default seed
+  verifies authorized aggregate release/count/suppression contracts through a
+  temporary moderator session; remote verification remains unobserved. No new
+  cohort/schema or dating research consent is invented.
 - Local build/check outcomes are recorded only in `progress/M12.md`; they do not
   establish remote RLS, game reveal, checkout concurrency or PWA correctness.
 - Copied starter/shadcn source revisions were not preserved in scaffold

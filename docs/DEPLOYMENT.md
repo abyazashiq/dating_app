@@ -34,10 +34,15 @@ unobserved entries with actual command, timestamp, revision and redacted result.
    Generate types through the primary's chosen workflow. Configure actual private
    storage/realtime policies/publications only when their module migrations exist.
 6. Supply process env privately and run the seed command in README in an exclusive
-   setup window. Complete assessment and research adapter seams first; exit 2 is
-   not a fully seeded evaluation. Do not grant fake readiness/scores to pass a gate.
-7. In a normal non-junction checkout run `npm ci`; content validator from assessment
-   owner; `npm run typecheck`; `npm run lint`; `npm run build`. Record outputs.
+    setup window. Default assessment adapter uses actual graph/evidence and
+    `commit_assessment`; research adapter uses a temporary real moderator session
+    for the migration-owned 120-record release. Supply the public key as well as
+    service role. Exit 2 is not a fully verified seed. Primary must integrate the
+    real matching projection adapter; do not grant fake readiness/scores.
+7. In a normal non-junction checkout run `npm ci`;
+    `npm exec -- tsx src/modules/assessment/validate.ts`;
+    `npm exec -- tsx scripts/check-seed.ts`; `npm run typecheck`;
+    `npm run lint`; `npm run build`. Record outputs.
    Do not delete/reinstall the shared development `node_modules` junction.
 8. Deploy via actual authorized host CLI/integration, record production revision
    and observed HTTPS URL. Push only reviewed source to the actual authorized
@@ -56,7 +61,7 @@ unobserved entries with actual command, timestamp, revision and redacted result.
 | Credits/lifecycle | Qualification confirmations consume once; end/block releases/restores per policy; paused/expired/exhausted states preserve permitted existing conversation |
 | Authorization | Third account denied private profiles/messages/game answers; free discovery denied; cross-cohort/research denied; blocks immediately gate all pair access |
 | Trust/privacy | Moderator role enforced; report and audited action; disposable user export/deletion; research withdrawal; no secret in client bundle or Git |
-| Research | Separate >=60 synthetic records; suppression/complement checks; no raw exports; no contribution to dating supply |
+| Research | Migration-owned 120 isolated synthetic records; authorized release/dashboard count and suppression/complement checks; no raw exports or contribution to dating supply |
 | PWA | Actual HTTPS manifest/icons, service worker scope, install where supported, offline neutral fallback; no private cache, mobile/desktop/keyboard checks |
 | Policies | Fictional/demo and attestation limitations explicit, no real card inputs, prices/refund terms match actual configured plan |
 
