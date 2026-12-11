@@ -17,6 +17,7 @@ These files elaborate implementation, not replacement requirements:
 | `REMAINING_WORK.md` | Current W01–W22 completion queue, dependencies and acceptance gates; primary |
 | `FEATURE_COVERAGE.md` | Registry-to-question coverage; assessment owner |
 | `DEPLOYMENT.md` | Actual setup and deployment evidence; deployment owner |
+| `HOSTED_SETUP.md` | Observed hosted migration/access checks and secure owner prerequisites |
 | `SUBMISSION.md` | Verified URLs and private evaluator handoff instructions |
 | `PRODUCT_RATIONALE.md` | Business, safety, originality and scaling rationale |
 
@@ -32,6 +33,7 @@ tracks are addressing typed assessment, consent/rights and pending-interest/chat
 gaps. Historical module reports are not the current global blocker list.
 
 Disposable local PostgreSQL migrations and selected transactions have passed.
-No hosted database provisioning, hosted seed, repository push or HTTPS deployment
-has been observed. Vercel/Supabase authorization and GitHub dry-run access were
-observed; runtime configuration and actual hosted acceptance remain separate.
+Hosted database provisioning is now observed in `HOSTED_SETUP.md`; hosted Auth
+seed, repository push and HTTPS deployment remain unobserved. Vercel/Supabase
+authorization and GitHub dry-run access were observed; runtime configuration and
+actual hosted acceptance remain separate.

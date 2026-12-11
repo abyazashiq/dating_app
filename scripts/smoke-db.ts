@@ -22,6 +22,9 @@ async function main() {
       $$;
       grant usage on schema public,auth,extensions to anon,authenticated,service_role;
       grant execute on function auth.uid(),auth.role() to anon,authenticated,service_role;
+      -- Match hosted projects with independent API-role defaults: revoking only
+      -- PUBLIC is insufficient when anon already has a direct EXECUTE grant.
+      alter default privileges in schema public grant execute on functions to anon,authenticated,service_role;
       -- Provider metadata fixtures only; no hosted Storage/API is simulated as passed.
       create schema storage;
       create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
@@ -34,6 +37,12 @@ async function main() {
       catch (error) { throw new Error(`Migration failed: ${name}`, { cause: error }); }
       console.log(`Applied ${name}`);
     }
+    const anonymousFunctions = await db.query<{ name: string }>(`
+      select p.proname as name from pg_proc p
+      join pg_namespace n on n.oid=p.pronamespace
+      where n.nspname='public' and has_function_privilege('anon',p.oid,'execute')
+    `);
+    assert.equal(anonymousFunctions.rows.length, 0, "No anonymous database RPC execution");
     const invite = "disposable-local-smoke-only";
     await db.query(`insert into public.invites(code_hash,expires_at,max_uses)
       values(encode(extensions.digest($1,'sha256'),'hex'),now()+interval '1 day',20)`, [invite]);

@@ -10,8 +10,9 @@
 - Local preview command: `npm run build` / `npm run start`; normally
   `http://127.0.0.1:3000`. Do not assume a preview process is running. It is not a
   public deployment.
-- No remote migration, seed, Auth login, hosting deployment, GitHub push or
-  HTTPS journey was performed. Repository remote:
+- Hosted schema provisioning is now observed; see `HOSTED_SETUP.md` for migration
+  history and authorization evidence. No actual Auth seed/login, hosting deployment,
+  GitHub push or HTTPS journey was performed. Repository remote:
   https://github.com/abyazashiq/dating_app; actual pushed revision remains unverified.
   Vercel selected; plan suitability and application URL remain unverified.
 - Current local evidence/remaining scope: `VERIFICATION.md` and `FEATURE_CHECKLIST.md`.
@@ -68,7 +69,7 @@ Reference: https://vercel.com/docs/functions/limitations#request-body-size.
 9. Execute all smoke gates below, fix failures, then provide submission details
    and credentials through separate private channels. No form URL was supplied.
 
-## Required live evidence (all currently unobserved)
+## Required live application evidence (all currently unobserved)
 
 | Gate | Evidence required |
 |---|---|

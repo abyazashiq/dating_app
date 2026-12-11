@@ -3,6 +3,21 @@
 Log actual mistakes here with date, impact, correction, and prevention. This is not
 a list of hypothetical incidents, and must not contain credentials or private data.
 
+## 2026-12-11 — Hosted default privileges differ from disposable PostgreSQL
+- Cause: the local fixture did not reproduce Supabase's independent default
+  EXECUTE grants to API roles. Revoking PUBLIC does not revoke a direct anon grant.
+- Impact: hosted advisors found 23 anonymously executable SECURITY DEFINER
+  functions (including the pre-existing infrastructure event-trigger function).
+  No user accounts existed at detection; no data exposure is claimed or observed.
+- Correction: additive `20261211175539_hosted_execute_privileges.sql` revokes
+  anonymous/public execution, tightens postgres-owned function defaults and
+  removes authenticated execution of the optional infrastructure trigger.
+- Prevention: disposable migration smoke now starts with independent API-role
+  grants and asserts zero anonymous-executable public functions. Hosted SQL and
+  three real anonymous REST denials verified the corrective migration.
+- Operational lesson: MCP generates remote migration versions. Preserve the
+  mapping in `HOSTED_SETUP.md`; reconcile history before any future CLI db push.
+
 ## 2026-12-11 — Documentation drift after integration and authorization
 - Cause: historical module handoffs and local-handoff status were copied into
   current summaries without dated supersession.

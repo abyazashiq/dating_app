@@ -2,7 +2,8 @@
 
 Authority: master section 15. Postgres is the only business-state authority.
 All integrated migrations have been applied to disposable local PostgreSQL during
-smoke checks. No hosted Supabase application is claimed.
+smoke checks. Hosted schema provisioning is now observed in `HOSTED_SETUP.md`;
+hosted application journeys and actual Auth seed remain unverified.
 
 | Range | Owner / tables |
 |---|---|
@@ -36,6 +37,7 @@ smoke checks. No hosted Supabase application is claimed.
 | 202612111217xx | Consent revalidation under the deletion/account lock |
 | 202612111218xx | Forward-only reviewed game sets and authorization revision vectors |
 | 202612111219xx | Narrow active/suspended own-topic withdrawal and restricted history purge |
+| 20261211175539 | Explicit anonymous/default function-execution revocation on hosted projects |
 
 Apply only in dependency order after review. UUID keys, explicit delete policies,
 timestamptz, indexes on ownership/FKs, idempotency uniqueness, no negative credits.
@@ -51,5 +53,6 @@ ledger events. Orders snapshot `active_days` as well as paise/credits/plan versi
 Matching cache/recommendation snapshots now default to `mutual-v4`; both current
 profile versions and model are checked. Older `mutual-v2` decisions remain
 historical and cannot authorize new introductions (including intermediate v3).
-Official hosted DB type
-generation remains pending.
+Official hosted public-schema types are generated in
+`../src/core/database.generated.ts`. They are a schema snapshot, not a claim that
+all existing domain clients have been converted to generated generics.

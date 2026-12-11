@@ -1,5 +1,13 @@
 # Observed verification — local handoff
 
+## Hosted provisioning continuation — 2026-12-11
+
+See `HOSTED_SETUP.md` for 31 actual hosted migrations, all 61 public tables with
+RLS, private bucket, 120 isolated research rows, generated types and three actual
+anonymous REST denials. Zero application accounts; no Auth seed or deployment.
+Ignored `.env.local` now exists but server key and support contact remain absent.
+The historical local checkpoint below predates this provisioning.
+
 ## Final integrated local checkpoint — 2026-12-11
 
 Scope: integrated completion wave, **not hosted acceptance**. The master remained
