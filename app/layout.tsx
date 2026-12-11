@@ -5,9 +5,9 @@ import { ServiceWorkerRegistration } from "@/components/shell/service-worker-reg
 import { brand } from "@/src/core/brand";
 import "./globals.css";
 
-const defaultUrl = process.env.VERCEL_URL
+const defaultUrl = process.env.APP_BASE_URL || (process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`
-  : "http://localhost:3000";
+  : "http://localhost:3000");
 
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),

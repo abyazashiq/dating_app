@@ -8,7 +8,8 @@ These files elaborate implementation, not replacement requirements:
 | `CONTRACTS.md` | Frozen DTO and module integration seams; primary |
 | `SCHEMA.md` | Migration ordering and database invariants; primary |
 | `modules/00-platform.md` through `12-seed-deploy-submit.md` | Executable work packets; primary |
-| `progress/Mxx.md` | Actual files, commands, evidence, limitations, handoff; assigned agent |
+| `progress/Mxx.md` | Agent handoff snapshots and primary integration notes; see current verification for resolved blockers |
+| `VERIFICATION.md` | Consolidated observed local gates and explicit unverified external checks; primary |
 | `DECISIONS.md` | Deviations and reasoning; primary |
 | `LESSONS.md` | Mistakes, corrections, prevention; primary |
 | `WORK_LOG.md` | Recovery checkpoint, verified gates and next integration tasks; primary |

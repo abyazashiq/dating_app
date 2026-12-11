@@ -31,6 +31,8 @@ function canonical(value: unknown): string {
  * Authored fictional choices, not a score fixture. Every non-sensitive applicable
  * question is answered through the real graph. A/B share a story variant; other
  * fixtures vary ordinary positions and explicitly accept a broader range.
+ * A/B explicitly accept their stated positions, so their real fit—not a forced
+ * recommendation or fake score—makes the evaluator pair stand out.
  * Optional restricted topics stay unconsented/unanswered.
  */
 export function buildFixtureCommands(profile: SeedProfile): FixtureCommand[] {
@@ -65,7 +67,7 @@ export function buildFixtureCommands(profile: SeedProfile): FixtureCommand[] {
     commands.push({
       type: "correction", correction: {
         featureId: definition.id, attribute: "acceptablePartner", action: "correct",
-        value: { type: "set", values: definition.essential ? [selected.label] : [...definition.options] },
+        value: { type: "set", values: definition.essential || variant === "pair" ? [selected.label] : [...definition.options] },
         visibility: "private", nonNegotiable: false,
         note: "Authored fictional fixture: explicitly acceptable partner positions, not inferred from my own answer.",
       },

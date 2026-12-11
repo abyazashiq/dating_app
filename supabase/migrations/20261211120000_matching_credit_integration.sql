@@ -17,6 +17,7 @@ create table public.matching_scores (
   feasibility double precision not null,
   rank_score double precision not null,
   eligible boolean not null,
+  model_version text not null default 'mutual-v2',
   explanation jsonb not null default '[]',
   expires_at timestamptz not null default now()+interval '2 minutes',
   primary key(user_id,candidate_id), check(user_id<>candidate_id)
@@ -71,6 +72,7 @@ returns boolean language sql stable security definer set search_path='' as $$
   join public.member_profiles ap on ap.user_id=a.id join public.member_profiles bp on bp.user_id=b.id
   join public.partner_preferences ax on ax.user_id=a.id join public.partner_preferences bx on bx.user_id=b.id
   where a.id=p_a and a.mode='evaluation' and b.mode=a.mode and a.cohort=b.cohort
+   and a.role='member' and b.role='member'
    and a.status='active' and b.status='active' and a.onboarding_complete and b.onboarding_complete
    and a.dob<=current_date-interval '18 years' and b.dob<=current_date-interval '18 years'
    and (not p_requester_paid or a.discovery_state='active') and b.discovery_state='active'
@@ -113,6 +115,7 @@ returns integer language sql stable security definer set search_path='' as $$
  select count(*)::integer from public.matching_scores s
  join public.accounts a on a.id=s.user_id join public.accounts b on b.id=s.candidate_id
  where s.user_id=p_user_id and s.expires_at>now() and s.profile_version=a.profile_version
+ and s.model_version='mutual-v2'
  and s.candidate_version=b.profile_version and s.eligible
  and s.directional_a>=0.55 and s.directional_b>=0.55 and s.mutual>=0.65 and s.coverage>=0.50
  and public.internal_pair_eligible(s.user_id,s.candidate_id,false);
@@ -158,7 +161,7 @@ returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); p public.plans; o public.orders;
 begin
  if not public.check_rate_limit('membership:order',10) then raise exception 'RATE_LIMITED'; end if;
- perform 1 from public.accounts where id=u and status='active' and mode='evaluation' and cohort='evaluation' for update;
+ perform 1 from public.accounts where id=u and role='member' and status='active' and mode='evaluation' and cohort='evaluation' for update;
  if not found then raise exception 'DEMO_ONLY'; end if;
  select * into o from public.orders where user_id=u and request_key=p_request_key;
  if found then return to_jsonb(o)-'user_id'-'request_key'; end if;
@@ -179,7 +182,7 @@ returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); o public.orders; m uuid;
 begin
  if not public.check_rate_limit('membership:pay',10) then raise exception 'RATE_LIMITED'; end if;
- perform 1 from public.accounts where id=u and status='active' and mode='evaluation' and cohort='evaluation' for update;
+ perform 1 from public.accounts where id=u and role='member' and status='active' and mode='evaluation' and cohort='evaluation' for update;
  if not found then raise exception 'DEMO_ONLY'; end if;
  select * into o from public.orders where id=p_order_id and user_id=u for update;
  if not found then raise exception 'NOT_FOUND'; end if;

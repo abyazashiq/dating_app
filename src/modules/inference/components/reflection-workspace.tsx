@@ -106,6 +106,7 @@ export function ReflectionWorkspace() {
 }
 function FeatureEditor({ state, busy, onSave, initialAttribute = "value" }: { state: FeatureState; busy: boolean; initialAttribute?: Attribute; onSave: (input: Record<string, unknown>) => void }) {
   const feature = featureById.get(state.featureId)!;
+  const canBeBoundary = ["scored", "gating"].includes(feature.role);
   const [attribute, setAttribute] = useState<Attribute>(initialAttribute);
   const [value, setValue] = useState(String(state.value ?? feature.options[0]));
   const [amount, setAmount] = useState(typeof state[initialAttribute] === "number" ? Number(state[initialAttribute]) : 0.5);
@@ -115,7 +116,7 @@ function FeatureEditor({ state, busy, onSave, initialAttribute = "value" }: { st
   const [note, setNote] = useState(typeof state.context.note === "string" ? state.context.note : "");
   return <form className="mt-6 space-y-4 border-t border-border pt-5" onSubmit={event => {
     event.preventDefault();
-    onSave({ featureId: state.featureId, attribute, action: "correct", value: attribute === "value" ? value : attribute === "acceptablePartner" ? { type: "set", values: accepted } : amount, visibility, nonNegotiable, note });
+    onSave({ featureId: state.featureId, attribute, action: "correct", value: attribute === "value" ? value : attribute === "acceptablePartner" ? { type: "set", values: accepted } : amount, visibility, nonNegotiable: canBeBoundary && nonNegotiable, note });
   }}>
     <label className="block">What would you like to edit?
       <select className="mt-2 block min-h-11 w-full rounded-lg border border-border bg-background p-2" value={attribute} onChange={event => setAttribute(event.target.value as Attribute)}>
@@ -134,7 +135,8 @@ function FeatureEditor({ state, busy, onSave, initialAttribute = "value" }: { st
       </label>}
     {attribute === "value" && <>
       <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={visibility === "shareable"} onChange={event => setVisibility(event.target.checked ? "shareable" : "private")} />Allow sharing this position, never its evidence</label>
-      <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={nonNegotiable} onChange={event => setNonNegotiable(event.target.checked)} />Non-negotiable (first save acceptable partner positions)</label>
+      {canBeBoundary ? <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={nonNegotiable} onChange={event => setNonNegotiable(event.target.checked)} />Non-negotiable (first save acceptable partner positions)</label>
+        : <p>This is context only, not a partner filter. Consent and protected identity are never negotiable scores.</p>}
     </>}
     <label className="block">Optional private context (not automatically scored)<textarea maxLength={500} className="mt-2 block w-full rounded-lg border border-border bg-background p-3" value={note} onChange={event => setNote(event.target.value)} /></label>
     <div className="flex flex-wrap gap-3"><button className={button} type="submit" disabled={busy}>Save this control</button>

@@ -46,7 +46,7 @@ export function handleApi<T>(handler: (context: ApiContext) => Promise<T>, optio
       if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) safeRequest = await boundedRequest(request, options.maxBodyBytes ?? 65536);
       const db = await createClient();
       const { data: allowed, error } = await db.rpc("check_rate_limit", {
-        p_scope: `${request.method}:${new URL(request.url).pathname}`.slice(0, 200),
+        p_scope: request.method === "GET" ? "http:read" : "http:write",
         p_limit: request.method === "GET" ? 120 : 40,
       });
       if (error) throw new AppError("DEPENDENCY_UNAVAILABLE", "Please try again shortly.", 503);

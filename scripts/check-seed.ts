@@ -4,13 +4,16 @@ import { runSeed } from "./seed";
 import { applyFixtureCommand, buildFixtureCommands, fixtureUuid } from "./seed-assessment";
 import { verifyResearchRelease } from "./seed-research";
 import { deriveEvidence, featureDefinitions, questionById, isEligible } from "../src/modules/assessment";
-import type { AssessmentSnapshot } from "../src/modules/assessment";
+import type { AssessmentSnapshot, FeatureState } from "../src/modules/assessment";
 import type { SeedProfile } from "./seed";
 import { aggregateProfile, assessmentReadiness } from "../src/modules/inference";
+import { scoreProfiles, toMatchingFeatures } from "../src/modules/matching/scoring";
+import { practicalFeasibility } from "../src/modules/matching/feasibility";
 
 async function main(): Promise<void> {
   let minimumResponses = Infinity;
   let minimumDomains = Infinity;
+  const fixtureStates = new Map<string, FeatureState[]>();
   const profiles: SeedProfile[] = [
     ...Array.from({ length: 25 }, (_, index): SeedProfile => ({
       key: index === 0 ? "member-a" : index === 1 ? "member-b" : `community-${index + 1}`,
@@ -31,6 +34,7 @@ async function main(): Promise<void> {
     const evidence = deriveEvidence(snapshot);
     const states = aggregateProfile(evidence, snapshot.corrections, 1 + snapshot.revision, "2026-12-11T00:00:00.000Z");
     const readiness = assessmentReadiness(states, snapshot.consentPurposes);
+    fixtureStates.set(profile.key, states);
     assert.equal(readiness.ready, true);
     assert.equal(readiness.missingEssentials.length, 0);
     assert.ok(snapshot.responses.length >= 120, "Meaningful broad coverage, not readiness-only filler");
@@ -42,6 +46,16 @@ async function main(): Promise<void> {
       .every(state => state.confirmed && state.nonNegotiable && state.acceptablePartner?.type === "set"));
     minimumResponses = Math.min(minimumResponses, snapshot.responses.length);
     minimumDomains = Math.min(minimumDomains, readiness.coveredDomains);
+  }
+  const aFeatures = toMatchingFeatures(fixtureStates.get("member-a")!, featureDefinitions);
+  const bFeatures = toMatchingFeatures(fixtureStates.get("member-b")!, featureDefinitions);
+  const pairPractical = practicalFeasibility(aFeatures, bFeatures, "bengaluru", "bengaluru");
+  const pair = scoreProfiles(aFeatures, bFeatures, pairPractical.score);
+  assert.ok(pair.eligible && pairPractical.eligible && pair.directionalA >= .55 && pair.directionalB >= .55 && pair.mutual >= .65 && pair.coverage >= .5, "A/B must qualify through real content scoring");
+  for (const profile of profiles.filter(p => p.key.startsWith("community-"))) {
+    const other = toMatchingFeatures(fixtureStates.get(profile.key)!, featureDefinitions);
+    const practical = practicalFeasibility(aFeatures, other, "bengaluru", "bengaluru");
+    assert.ok(scoreProfiles(aFeatures, other, practical.score).rank <= pair.rank, "Evaluator pair must stand out through declared preferences, never fabricated ranks");
   }
   assert.deepEqual(buildFixtureCommands({ ...profiles[0], scenario: "free" }), []);
   assert.deepEqual(buildFixtureCommands({ ...profiles[0], scenario: "moderator" }), []);
@@ -62,7 +76,7 @@ async function main(): Promise<void> {
     if (previousMode === undefined) delete process.env.APP_MODE;
     else process.env.APP_MODE = previousMode;
   }
-  console.log(`Offline seed checks: ${profiles.length} plans; minimum ${minimumResponses} real responses / ${minimumDomains} covered domains; direct essentials and actual readiness pass. Free/mod untouched. Live mode refused. Research contract/complement checks pass on authored inputs, not a remote release.`);
+  console.log(`Offline seed checks: ${profiles.length} plans; minimum ${minimumResponses} real responses / ${minimumDomains} covered domains; direct essentials, actual readiness and natural A/B fit/top-rank pass. Free/mod untouched. Live mode refused. Research contract/complement checks pass on authored inputs, not a remote release.`);
 }
 
 void main().catch(error => { console.error(error instanceof Error ? error.message : "Offline seed check failed."); process.exitCode = 1; });

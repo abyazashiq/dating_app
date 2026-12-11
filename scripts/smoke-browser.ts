@@ -10,12 +10,14 @@ async function main() {
   });
   try {
     await mkdir("private/screenshots", { recursive: true });
-    for (const [name, width, height] of [["mobile", 390, 844], ["desktop", 1440, 1000]] as const) {
-      const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
+    for (const [name, width, height, colorScheme] of [
+      ["mobile", 390, 844, "light"], ["desktop", 1440, 1000, "light"], ["small-dark", 320, 740, "dark"],
+    ] as const) {
+      const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce", colorScheme });
       const page = await context.newPage();
       const errors: string[] = [];
       page.on("pageerror", error => errors.push(error.message));
-      const response = await page.goto(base, { waitUntil: "networkidle" });
+      const response = await page.goto(base, { waitUntil: "load" });
       assert.equal(response?.status(), 200);
       assert.ok(await page.locator("h1").isVisible());
       assert.ok(await page.getByText(/fictional/i).count());
@@ -27,16 +29,21 @@ async function main() {
       assert.equal(manifest.display, "standalone");
       assert.ok(manifest.icons.some((icon: { sizes: string }) => icon.sizes === "512x512"));
       for (const route of ["/login", "/signup", "/faq", "/legal/privacy", "/legal/terms", "/safety"]) {
-        const result = await page.goto(`${base}${route}`, { waitUntil: "networkidle" });
+        const result = await page.goto(`${base}${route}`, { waitUntil: "load" });
         assert.equal(result?.status(), 200, route);
         assert.ok(await page.locator("h1").isVisible(), `${route}: heading`);
       }
       assert.deepEqual(errors, [], `${name}: browser runtime errors`);
+      await page.waitForFunction(() => "serviceWorker" in navigator && Boolean(navigator.serviceWorker.controller), undefined, { timeout: 15000 });
       const cacheUrls = await page.evaluate(async () => {
         const names = await caches.keys();
         return (await Promise.all(names.map(async name => (await (await caches.open(name)).keys()).map(r => new URL(r.url).pathname)))).flat();
       });
       assert.ok(cacheUrls.every(path => ["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png"].includes(path)), "Only public allowlisted assets may be cached");
+      assert.ok(cacheUrls.includes("/offline.html"), "The worker must actually install its public offline fallback");
+      const privateResponse = await context.request.get(`${base}/api/v1/discover`);
+      assert.ok([401, 503].includes(privateResponse.status()), "Anonymous clients must not receive discovery");
+      assert.ok(privateResponse.headers()["cache-control"]?.includes("no-store"));
       console.log(`PASS ${name}: public routes, no overflow/runtime errors, keyboard focus, manifest, allowlisted SW cache`);
       await context.close();
     }

@@ -13,7 +13,12 @@ this state before SQL rechecks. `feasibility.ts` separately compares curated acc
 cities and explicit predictable meeting windows. Variable schedules stay unresolved;
 known disjoint windows require clarification, never invented compromise.
 
-Heuristic coverage describes the relevant elicited union, not psychological
-accuracy or the fraction of all 240 registry keys answered. Categorical band
+Model `mutual-v2` normalizes fit only across comparable known dimensions. Optional
+unasked fields are not zero fit. Core-breadth coverage uses two comparable features
+per domain and a five-domain target, reduced for explicitly high-priority gaps.
+Only ordinary features get default importance; personal scoring needs explicit
+priority and acceptance. Hard boundaries still gate regardless of their weights.
+These are provisional engineering heuristics, not psychological accuracy or the
+fraction of all 240 registry keys answered. Categorical band
 comparators are supported; exact dates/typed set/range elicitation remains limited.
 Hosted content-based matching still requires authorized end-to-end verification.

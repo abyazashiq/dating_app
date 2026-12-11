@@ -25,4 +25,14 @@ assert.equal(practicalFeasibility(
   [feature({ id: "practical.time.meeting_availability", value: "Weekday evenings" })],
   [feature({ id: "practical.time.meeting_availability", value: "Weekends" })], "bengaluru", "bengaluru").eligible, false);
 assert.equal(practicalFeasibility([], [], "bengaluru", "bengaluru").unresolved[0], "meeting_schedule");
+const core = Array.from({ length: 10 }, (_, i) => feature({
+  id: `core.${i}`, domain: `domain-${Math.floor(i / 2)}`, dimension: `dimension-${i}`,
+}));
+const sparse = scoreProfiles(core, [...core, feature({ id: "optional.extra", domain: "new-domain", dimension: "new-dimension", importance: null })]);
+assert.equal(sparse.mutual, 1, "Unknown optional answers are not zero fit");
+assert.equal(sparse.coverage, 1, "Extra chapters completed by one person must not make a ready counterpart incomplete");
+assert.equal(scoreProfiles(
+  [feature({ value: .1, importance: 0, acceptablePartner: null })],
+  [feature({ value: .9, acceptablePartner: { type: "any" } })],
+).directionalA, 1, "Explicit zero importance is indifference, not an unknown or a penalty");
 console.log("PASS: mutual fit, private reason suppression, hard boundaries, unknowns, restricted exclusions, complementary interests");

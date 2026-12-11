@@ -2,6 +2,18 @@
 
 Authority and document relationships: `README.md` (this directory).
 
+## Final local handoff
+All implementation/refinement agent commits are integrated. Clean install,
+typecheck/lint/production build, content/seed/scoring/database invariants and public
+production-browser checks passed; see `VERIFICATION.md` for exact scope.
+The local production preview is `http://127.0.0.1:3000` during this session.
+It is not a public HTTPS deployment. Without Supabase setup, only public/setup
+flows can be exercised; no fake login or database substitute is enabled.
+
+The owner selected local handoff first. Remaining functional/P0 and provenance
+limitations are tracked in `FEATURE_CHECKLIST.md`; backend/host/repository access
+remains pending. The sections below preserve restart history, not an active queue.
+
 ## Saved source
 - Base scaffold: `f1ccb7e` (official Next.js/Supabase example).
 - Integrated identity, PWA, assessment/reflection, membership/matching/connections,
@@ -27,12 +39,12 @@ Authority and document relationships: `README.md` (this directory).
 - The disposable DB uses fixed scores solely to isolate SQL invariants. It is NOT
   hosted Supabase verification or evidence that real content ranking is calibrated.
 
-## Interrupted, not passed
+## Initially interrupted (later retried successfully)
 - Local dev process and public browser smoke were cancelled by server restart.
-- Native Edge screenshot attempt produced no screenshot. No visual-browser pass
-  is claimed. Playwright browser smoke is being retried with a managed Chromium.
+- Native Edge screenshot attempt produced no screenshot. Managed Playwright
+  Chromium subsequently passed public production checks at 320/390/1440px.
 
-## Pending integration owners
+## Recovery queue at restart — subsequently integrated
 1. Assessment agent: eight macrodomains, appropriate ordinary metadata, reflection/
    independent preference controls and short core path refinements.
 2. Trust agent: actual cross-domain block/release, export, deletion, focus-clock and
@@ -41,6 +53,10 @@ Authority and document relationships: `README.md` (this directory).
 4. Media agent: private raster upload/reencode/download/delete and own editor.
 5. Primary: integrate commits, connect photo UI/projections, refresh notices/docs,
    run clean install/content/typecheck/lint/build and targeted DB/browser gates.
+
+These five integration tasks are complete for the local handoff. They do not
+complete the remaining richer elicitation/personalization/pending-interest UX or
+the unobserved hosted Auth/Storage/deployment gates.
 
 ## External blockers
 Owner selected secure local access configuration. Last observed: no `.env.local`,

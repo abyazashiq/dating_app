@@ -50,3 +50,38 @@ a list of hypothetical incidents, and must not contain credentials or private da
   preference corrections by feature definitions/direct response, not question IDs.
 - Prevention: run the integrated seed check whenever content or graph shape changes;
   question and feature IDs are separate contracts even when many currently match.
+
+## 2026-12-11 — Security audit: bounded rate scopes and upload erasure race
+- Audit found arbitrary caller-supplied rate scopes could create unbounded counter
+  rows. HTTP now uses fixed read/write scopes, and SQL rejects non-allowlisted
+  operation scopes and caps the stored count.
+- Audit also found an in-flight Storage upload could race verified account erasure.
+  Persisted upload intents and deletion barriers are now integrated in migration
+  `20261211120800_media_intents.sql`; local ordering/state probes passed. Uncertain
+  writes deliberately stay pending, and service-role direct intent writes are
+  revoked so the application uses the narrowly scoped state-transition RPCs.
+- Static audit found no confirmed Critical/High auth, IDOR, cohort or pre-reveal
+  disclosure blocker in inspected source; this is not hosted verification.
+
+## 2026-12-11 — Browser smoke must not require network silence
+The production signup document returned HTTP 200, but the initial Playwright
+`networkidle` wait timed out amid background framework activity. Use the page load
+event, visible semantic content and explicit SW activation/cache assertions instead
+of treating total network quiescence as application readiness.
+
+## 2026-12-11 — Qualification must require participation as well as confirmation
+Final checklist review found two affirmative confirmations could consume credits
+without any recorded reciprocal activity. SQL now requires both participants'
+chat contributions or a jointly revealed optional round BEFORE accepting a positive
+confirmation. Neither activity alone nor message count alone consumes a credit.
+The missing-participation denial is covered by the ledger smoke.
+
+Context-only registry entries also cannot be labelled matching non-negotiables:
+the server now rejects that unsupported promise and the editor explains the limit.
+
+## 2026-12-11 — Evaluator pairing must emerge from real preferences
+Broad fixture acceptance made A/B compatible but tied them with the entire sample,
+so a small curated set did not necessarily surface the intended evaluator pair.
+A/B now explicitly declare narrower accepted positions in the same real correction
+pipeline. Offline validation checks their actual fit and rank against other authored
+fixtures; no recommendation or score is inserted just to force the demo.

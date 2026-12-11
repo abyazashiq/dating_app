@@ -16,3 +16,34 @@ request authorized Supabase/GitHub/host setup, never invent deployed URLs.
 Next's default Turbopack rejects the shared dependency junction used in isolated
 worktrees. Use supported `next dev --webpack` / `next build --webpack` rather than
 experimental toolchain changes or multiple costly dependency copies.
+
+## D005 — Assessment representation and current limits
+The registry contains all 240 keys across eight macrodomains and 40 dimensions,
+with 243 original prompts and explicit independent preference controls. The current
+elicitation chiefly records controlled categorical bands plus scenario/tradeoff
+choices. Exact geographic sets, date intervals and richer ranking/multi-select
+renderers are not complete. Do not mark those parts of P0 fully accepted or describe
+the categorical bands as validated psychological measurements.
+
+## D006 — Privacy before optimistic erasure
+Persist upload intent before image processing/Storage I/O. Deletion cannot issue a
+storage/Auth completion receipt while a writer is in flight or uncertain. A crashed
+or uncertain upload can block erasure until operator-verified quiescence and cleanup;
+no timeout is treated as proof that a provider stopped writing. There is no public
+commercial launch or pre-intent rollout to drain in this new local build.
+
+## D007 — Local handoff selected
+After source integration and local checks, the owner selected **Local handoff first**.
+Hosted migrations/Auth/Storage seed, repository push, HTTPS deployment and the
+authenticated two-browser production walkthrough remain pending authorized access.
+
+## D008 — Mutual scoring v2: do not penalize unequal optional coverage
+Completing more optional chapters must not turn the counterpart's unknown answers
+into zero fit. Fit now normalizes comparable known dimensions only; ordinary
+features alone receive conservative default importance. Personal features require
+explicit acceptance/importance; restricted data never receives a rank score.
+Confirmed hard unknowns still require clarification and hard conflicts still gate.
+Coverage is a separate provisional core-breadth heuristic (two comparable features
+per domain, five-domain target) reduced by unresolved explicitly high-priority gaps.
+It is neither all-240-key completion nor probability/psychological accuracy.
+The cache and recommendation snapshots record `mutual-v2`; SQL rejects other models.

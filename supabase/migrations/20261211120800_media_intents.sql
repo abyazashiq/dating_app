@@ -13,7 +13,7 @@ create table public.media_upload_intents (
 );
 create index media_upload_intents_owner_idx on public.media_upload_intents(user_id,state);
 alter table public.media_upload_intents enable row level security;
-revoke all on public.media_upload_intents from public,anon,authenticated;
+revoke all on public.media_upload_intents from public,anon,authenticated,service_role;
 -- Service code uses narrow RPCs, never direct intent UPDATE/DELETE.
 grant select on public.media_upload_intents to service_role;
 

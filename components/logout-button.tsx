@@ -15,13 +15,16 @@ export function LogoutButton() {
       const supabase = createClient();
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      if ("caches" in window) {
-        const names = await caches.keys();
-        await Promise.all(names.filter(name => name.startsWith("common-ground-public-")).map(name => caches.delete(name)));
+      try {
+        if ("caches" in window) {
+          const names = await caches.keys();
+          await Promise.all(names.filter(name => name.startsWith("common-ground-public-")).map(name => caches.delete(name)));
+        }
+        navigator.serviceWorker?.controller?.postMessage({ type: "CLEAR_APP_CACHES" });
+      } finally {
+        // Even blocked Cache Storage must not retain the private router/JS view.
+        window.location.replace(new URL("/login", window.location.origin).href);
       }
-      navigator.serviceWorker?.controller?.postMessage({ type: "CLEAR_APP_CACHES" });
-      // A document reload destroys private React/router state between accounts.
-      window.location.replace(new URL("/login", window.location.origin).href);
     } catch {
       setMessage("Could not sign out. Please retry.");
     } finally { setBusy(false); }

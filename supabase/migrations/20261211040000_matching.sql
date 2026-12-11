@@ -26,7 +26,7 @@ create table public.recommendations (
   user_id uuid not null references public.accounts(id) on delete cascade,
   candidate_id uuid not null references public.accounts(id) on delete cascade,
   rank integer not null,
-  model_version text not null default 'mutual-v1',
+  model_version text not null default 'mutual-v2',
   profile_versions jsonb not null,
   explanation jsonb not null default '[]',
   scores jsonb not null,

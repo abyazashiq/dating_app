@@ -4,29 +4,13 @@ import { AppError } from "@/src/core/errors";
 import type { Actor } from "@/src/contracts";
 import { featureDefinitions, type FeatureState } from "@/src/modules/assessment";
 import { assessmentReadiness } from "@/src/modules/inference";
-import { scoreProfiles } from "./scoring";
+import { scoreProfiles, toMatchingFeatures, scoringModel } from "./scoring";
 import { practicalFeasibility } from "./feasibility";
-import type { MatchingFeature } from "./types";
-
-const byId = new Map(featureDefinitions.map(f => [f.id, f]));
 const publicDomainNames: Record<string, string> = {
   A: "Relationship plans", B: "Values in everyday life", C: "Work and location",
   D: "Money and home", E: "Communication", F: "Home and belonging",
   G: "Everyday rhythms", H: "Practical plans",
 };
-function matchingFeatures(states: FeatureState[]): MatchingFeature[] {
-  return states.flatMap(state => {
-    const definition = byId.get(state.featureId);
-    if (!definition || !["scored", "gating"].includes(definition.role)) return [];
-    return [{
-      id: state.featureId, domain: definition.domain, dimension: definition.dimension,
-      kind: definition.kind, value: state.conflict ? null : state.value,
-      importance: state.importance, acceptablePartner: state.acceptablePartner,
-      nonNegotiable: state.nonNegotiable, confirmed: state.confirmed,
-      visibility: state.visibility, sensitivity: definition.sensitivity,
-    }];
-  });
-}
 
 /**
  * Privileged bounded computation, only after cookie authorization. No candidate
@@ -73,14 +57,14 @@ export async function recomputeMatches(actor: Actor): Promise<void> {
   const profileRows = await db.from("member_profiles").select("user_id,city_id").in("user_id", ids).limit(101);
   if (profileRows.error) throw new AppError("DEPENDENCY_UNAVAILABLE", "Practical preferences could not be checked.", 503);
   const cityById = new Map((profileRows.data ?? []).map(row => [row.user_id, row.city_id]));
-  const ownFeatures = matchingFeatures(ownStates);
+  const ownFeatures = toMatchingFeatures(ownStates, featureDefinitions);
   const computedAt = Date.now();
   const scores = candidateIds.flatMap(candidateId => {
     const candidate = accountById.get(candidateId);
     if (!candidate) return [];
     const theirs = states.get(candidateId) ?? [];
     const candidateReady = candidate.onboarding_complete && assessmentReadiness(theirs, purposes.get(candidateId) ?? []).ready;
-    const theirFeatures = matchingFeatures(theirs);
+    const theirFeatures = toMatchingFeatures(theirs, featureDefinitions);
     const practical = practicalFeasibility(ownFeatures, theirFeatures, cityById.get(actor.id) ?? "", cityById.get(candidateId) ?? "");
     const result = scoreProfiles(ownFeatures, theirFeatures, practical.score);
     const explanation = result.reasons.map(domain => publicDomainNames[domain]).filter(Boolean)
@@ -91,6 +75,7 @@ export async function recomputeMatches(actor: Actor): Promise<void> {
       candidate_version: candidate.profile_version, directional_a: result.directionalA,
       directional_b: result.directionalB, mutual: result.mutual, coverage: result.coverage,
       feasibility: result.feasibility, rank_score: result.rank, eligible: result.eligible && candidateReady && practical.eligible,
+      model_version: scoringModel.version,
       explanation, expires_at: new Date(computedAt + 120000).toISOString(),
     }];
   });

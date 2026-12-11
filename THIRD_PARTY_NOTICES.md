@@ -1,7 +1,7 @@
 # Third-party notices
 
 Generated offline by `npm exec -- tsx scripts/generate-notices.ts`.
-Lockfile SHA-256: `c55795673fac699c0152b4b1f7c53ec891d095ab030602c15811bff9cbe8a4bb`.
+Lockfile SHA-256: `25e64b95c77b0123e4925fd24ac3862f6d602ab2c40edca18feecae7584fc078`.
 This is an inventory of this lockfile, not a claim that every optional package is
 installed or shipped to browsers. Runtime/dev/nested packages are all included.
 Rerun after primary integrates dependency changes. 14 exact-installed packages
@@ -14,12 +14,12 @@ retain its upstream package and all notices when redistributing, not just this s
 
 | Component | Source / exact revision | License | Files reused | Modification / attribution | Reviewer |
 |---|---|---|---|---|---|
-| Next.js with-supabase starter | https://github.com/vercel/next.js/tree/canary/examples/with-supabase ; scaffold upstream commit not recorded, so exact source revision is unresolved (installed Next version appears below, not proof of template revision) | Next.js MIT; original scaffold provenance still requires owner verification | `lib/supabase/*`, `proxy.ts`, original `components/{login-form,forgot-password-form,update-password-form,auth-button,logout-button,theme-switcher,env-var-warning,hero,deploy-button,next-logo,supabase-logo}.tsx`, `components/tutorial/*`, starter auth routes and configuration | Cookie/auth and scaffold patterns adapted; starter tutorial/brand remnants may still exist. Preserve upstream MIT notice; never present upstream demo as this deployment. | M12 offline inventory; primary final review pending |
+| Next.js with-supabase starter | https://github.com/vercel/next.js/tree/canary/examples/with-supabase ; create-next-app 16.5.1, local original snapshot Git commit f1ccb7e; upstream example commit was not recorded (installed Next version is not proof of template revision) | Next.js MIT; exact upstream example revision remains a provenance limitation | `lib/supabase/*`, `proxy.ts`, `components/{update-password-form,logout-button,theme-switcher}.tsx`, retained auth recovery routes/configuration | Cookie/auth and scaffold patterns adapted. Unused starter tutorials, product logos, deploy prompts and obsolete forms were removed. Preserve upstream MIT notices. | Primary integrated-source review; hosted behavior not asserted |
 | shadcn/ui source primitives | https://github.com/shadcn-ui/ui ; exact registry snapshot not retained | MIT; copied-source revision verification pending | `components/ui/{badge,button,card,checkbox,dropdown-menu,input,label}.tsx`, `lib/utils.ts` | Editable primitives restyled by project; Radix, CVA, clsx and Tailwind Merge are separately inventoried below. Preserve shadcn MIT notice on distribution. | Primary must verify copied snapshot |
 | Lucide icons | https://github.com/lucide-icons/lucide ; exact installed version below | ISC (code) / applicable icon attribution as upstream license states | `node_modules/lucide-react/**`; imports in application components | No claim to original icon authorship; retain installed LICENSE text below. | M12 |
 | Supabase JS and SSR SDK | https://github.com/supabase/supabase-js ; https://github.com/supabase/ssr ; exact versions below | MIT SDKs; hosted service terms are separate | `node_modules/@supabase/**` | SDK imports, not copied Supabase platform or chat example product source. | M12 |
 | PGlite disposable PostgreSQL smoke infrastructure | https://github.com/electric-sql/pglite ; observed installed 0.6.3, source https://registry.npmjs.org/@electric-sql/pglite/-/pglite-0.6.3.tgz ; exact lock entry below (or explicitly marked supplement) | Apache-2.0 wrapper; bundled PostgreSQL/extensions retain applicable upstream terms | `node_modules/@electric-sql/pglite/**`; primary's `scripts/smoke-db.ts` imports | Dev-only actual local PostgreSQL/WASM smoke, not hosted Supabase proof, no M12 modifications. Preserve installed LICENSE and bundled upstream notices on redistribution. | M12 metadata; primary owns smoke evidence |
-| AI-assisted implementation | OpenAI GPT-6.1 Sol via OpenCode, M12 session dated 2026-12-11; other build sessions must supply their own model provenance | No third-party OSS license asserted for generated contributions; provider terms apply | M12 `scripts/{seed,seed-assessment,seed-research,check-seed,generate-notices}.ts`, `README.md`, this register, `docs/{DEPLOYMENT,SUBMISSION,PRODUCT_RATIONALE}.md`, `docs/progress/M12.md`; other modules disclose assistance through their handoffs | AI assisted code, documentation and license inventory; no runtime LLM. Human/primary review remains required. No proprietary assessment bank, real portraits, actual candidate records or complete dating app copied by M12. | Owner/primary review pending |
+| AI-assisted implementation | OpenAI GPT-6.1 Sol via OpenCode primary and delegated implementation/review sessions, 2026-12-11; module handoffs and Git commits record contributions | No third-party OSS license asserted for generated contributions; provider terms apply | Original domain code, SQL, UI, questions/scenes, scripts, documentation and reviews throughout this repository | AI assisted implementation and review; no runtime LLM or paid AI API. No proprietary assessment bank, real portraits, recruitment records or complete dating product copied. Human owner acceptance and legal review remain distinct from automated checks. | Primary source/invariant review; owner acceptance pending |
 | Product-specific content and abstract assets | Local repository and module commits; see Git history | Original project work; no blanket third-party license granted here | `src/modules/**`, `src/content/**`, original shell/avatars/PWA artwork where present | These are not claims of scientific validation or external provenance clearance. | Respective module owners |
 
 SurveyJS, dnd-kit, Serwist and OpenNext are specification references, not adopted
@@ -36,34 +36,21 @@ register above. Recheck after primary integration.
 
 | Reused/adapted local file | SHA-256 |
 |---|---|
-| `proxy.ts` | `c9d24b8829b67ab53f177fe1d04daad6aa35a53362e48900f3b637035baef422` |
-| `lib/utils.ts` | `8b3e9758def6bbd4fac8f40b5c8d6fd233cd84bf2025cb11045965fbcf3d6d61` |
-| `lib/supabase/client.ts` | `06465e0589c741ee1a79ccf5316a017a68b77782499e3a050932c46990857085` |
-| `lib/supabase/server.ts` | `9163e932ebf34a5b33457970463e187596d276b521f80a6611780c3dd64bf957` |
-| `lib/supabase/proxy.ts` | `9193abc2ab910bdda922f0e46422fcf9f93a1d971a10e0396816f8b427a1b2df` |
-| `components/login-form.tsx` | `79bc7f9fd4a1ab45532d22bf381e7b18c2a3b79e417479151e1a4170c611bdcc` |
-| `components/forgot-password-form.tsx` | `ef417bc63e74ad505a73fcaa03e269d9970952676ccf82ba7345194fd5e1ce2b` |
+| `proxy.ts` | `2004404ae085e3f8a3a2f387e3c3d74436f9b72adf89962b58e94f5bfeb58195` |
+| `lib/utils.ts` | `4aa70172946dd79ca0011e5b2fa74aea1ca078155cad88a48dbc3f4b982b112a` |
+| `lib/supabase/client.ts` | `7cad9c5ba99b7516d9b9768148a70a317e15456054d6c4e5d04056d431c1eba9` |
+| `lib/supabase/server.ts` | `8e2b325d5eb9f1746d78ad73613fc0f97e3b74553c73fb46d8184551c5f8acb1` |
+| `lib/supabase/proxy.ts` | `07667d55d2e3be4ff50c5435b6472e5720d3aaa55ff749dbb0544939111514da` |
 | `components/update-password-form.tsx` | `ca2fff1d8b0a01e2638d5a78ee3e94a84f1057d9f151162844a06b9515c4a501` |
-| `components/auth-button.tsx` | `4dce9dfd8a294a118a693b69c9cdc6f16af75d626b4caf0c2d8b393c002de4a7` |
-| `components/logout-button.tsx` | `5b1b26a9cbf3cc943f8ff4556267d94ca43aaea9da56ab124d320af14600dab9` |
-| `components/theme-switcher.tsx` | `d61bd11c32a91a8e52cd910b937cfba8e56fd0485157f40559d558d491e131aa` |
-| `components/env-var-warning.tsx` | `d6a1f45d6e38251e04104f37a0ba81f4a9e3a9a9bcdbc518de3ae0e4815caa48` |
-| `components/hero.tsx` | `e57cdd27b9eef7fd3ce055261be9c2fbf2e604479b0360c61c6a850a03d97621` |
-| `components/deploy-button.tsx` | `610951b37a06fd561ee6a771b6144bf3113dfcb3856a9733c98cec615f07889c` |
-| `components/next-logo.tsx` | `9350265300450fbd0c51404c53d5426e9d5d2f95e8934a134bf2fb14a524ae87` |
-| `components/supabase-logo.tsx` | `c2f4a4f5fb755233bbeee9388c8d6a8f16ba01df32241f2def0fa316dc4dd653` |
-| `components/ui/badge.tsx` | `3ae831f631bc3bd177fc4ecdfdfdf963bdf9b6e3c9bee0a353b2463b5bafd64e` |
-| `components/ui/button.tsx` | `252a4a469fed71c6ed59229add04f42fe0ba1bd34aea420e5709748255b21aba` |
-| `components/ui/card.tsx` | `a241894ca231537d3be9f104c0171b2f07db21a84b6ac65964150b129169ce08` |
-| `components/ui/checkbox.tsx` | `6185b2cbd0ca18401aed092be1793b3c1b86e4ecab5d072b72a5004eb9fdf126` |
-| `components/ui/dropdown-menu.tsx` | `456c7528292036aa0fdb8da0d66815dfb1a5e99569e11924080e5f615f792854` |
-| `components/ui/input.tsx` | `4ee1c239851691038ddef07a1cac8f3d348a35ff5816ecc296d20c9803b1c3de` |
-| `components/ui/label.tsx` | `beb4ba14b00e7aec2920c4bf7fa7568214ec2cd49b160cb8af7d8aa791d25a35` |
-| `components/tutorial/code-block.tsx` | `d45fcffad64ba336a0933d700ef48c98ff1ffbdce85f9e6702bca1131b593c78` |
-| `components/tutorial/connect-supabase-steps.tsx` | `04b77673623a322a118406cb4c250f1e48421b1c40d05d0281d0a9dc6f7889b2` |
-| `components/tutorial/fetch-data-steps.tsx` | `ef25e33c5ae049e30742f76c9ac5c5663647c1de1f772876979b970700b66ac9` |
-| `components/tutorial/sign-up-user-steps.tsx` | `837ecc80b4784b2cd53a62ba99fe8702184009878c9161c20fa4209b82228f39` |
-| `components/tutorial/tutorial-step.tsx` | `46c06c3adbeb4266b5fa4acaab83315ca477215605021f023c69552e0ecc3f1f` |
+| `components/logout-button.tsx` | `e85c19cd589c511b1539bacea7b6004c9d2dc7ff8b90e1e3774b3ecfa2f5396b` |
+| `components/theme-switcher.tsx` | `10df91cd8cae257244f8f3cadb79803927bad9adb198d433ea6353c7f67e4435` |
+| `components/ui/badge.tsx` | `81f4ea78729e7d77be773664b4a58c6b714333cec3c92fd82bcbb24136759bb0` |
+| `components/ui/button.tsx` | `d8e31f8a1e2baba44d1a67abd375892ac65c487572e4a2f2e5fea7135753eaa1` |
+| `components/ui/card.tsx` | `e78fcf14aff878d9aee58eb974bcb2b66cad3ab26da14b152dc459f9bc5b3008` |
+| `components/ui/checkbox.tsx` | `fa731ee7870ea0e364d0ea1e8eb36086fbaecd8f3c41b7fcbbe6d008898ce800` |
+| `components/ui/dropdown-menu.tsx` | `3719651a34287cc1eb8274dd9d34b644a1aea383b5f427ab87bb62428bbae672` |
+| `components/ui/input.tsx` | `92debb7d6d2d96d9e607a42d5ce8f37b2d63384ae5dd9ffbbf5f047b680ffb85` |
+| `components/ui/label.tsx` | `969f8597a2b03f89461728c6e271fd3b6c0d3e781c2e615552e73b0db3d0a2cc` |
 
 ## Exact locked dependency inventory
 
@@ -510,6 +497,8 @@ Reviewer: M12 automated offline register; release owner reviews unresolved entri
 | node_modules/picocolors | 1.1.1 | ISC | https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz; alexeyraspopov/picocolors | exact installed | `node_modules/picocolors/LICENSE` |
 | node_modules/picomatch | 2.3.2 | MIT | https://registry.npmjs.org/picomatch/-/picomatch-2.3.2.tgz; micromatch/picomatch | exact installed | `node_modules/picomatch/LICENSE` |
 | node_modules/pirates | 4.0.7 | MIT | https://registry.npmjs.org/pirates/-/pirates-4.0.7.tgz; https://github.com/danez/pirates.git | exact installed | `node_modules/pirates/LICENSE` |
+| node_modules/playwright | 1.66.0 | Apache-2.0 | https://registry.npmjs.org/playwright/-/playwright-1.66.0.tgz; git+https://github.com/microsoft/playwright.git | exact installed | `node_modules/playwright/LICENSE`, `node_modules/playwright/NOTICE` |
+| node_modules/playwright-core | 1.66.0 | Apache-2.0 | https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.0.tgz; git+https://github.com/microsoft/playwright.git | exact installed | `node_modules/playwright-core/LICENSE`, `node_modules/playwright-core/NOTICE` |
 | node_modules/possible-typed-array-names | 1.1.0 | MIT | https://registry.npmjs.org/possible-typed-array-names/-/possible-typed-array-names-1.1.0.tgz; git+https://github.com/ljharb/possible-typed-array-names.git | exact installed | `node_modules/possible-typed-array-names/LICENSE` |
 | node_modules/postcss | 8.5.34 | MIT | https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz; postcss/postcss | exact installed | `node_modules/postcss/LICENSE` |
 | node_modules/postcss-import | 15.1.0 | MIT | https://registry.npmjs.org/postcss-import/-/postcss-import-15.1.0.tgz; https://github.com/postcss/postcss-import.git | exact installed | `node_modules/postcss-import/LICENSE` |
@@ -8165,6 +8154,227 @@ SOFTWARE.
 
 ### Notice 169
 
+Sources: `node_modules/playwright/LICENSE`, `node_modules/playwright-core/LICENSE`
+
+~~~~text
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Portions Copyright (c) Microsoft Corporation.
+   Portions Copyright 2017 Google Inc.
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+~~~~
+
+### Notice 170
+
+Sources: `node_modules/playwright/NOTICE`, `node_modules/playwright-core/NOTICE`
+
+~~~~text
+Playwright
+Copyright (c) Microsoft Corporation
+
+This software contains code derived from the Puppeteer project (https://github.com/puppeteer/puppeteer),
+available under the Apache 2.0 license (https://github.com/puppeteer/puppeteer/blob/master/LICENSE).
+~~~~
+
+### Notice 171
+
 Sources: `node_modules/postcss-import/LICENSE`
 
 ~~~~text
@@ -8190,7 +8400,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 170
+### Notice 172
 
 Sources: `node_modules/postcss-import/node_modules/resolve/LICENSE`, `node_modules/resolve/LICENSE`, `node_modules/tailwindcss/node_modules/resolve/LICENSE`
 
@@ -8218,7 +8428,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 171
+### Notice 173
 
 Sources: `node_modules/postcss-js/LICENSE`
 
@@ -8245,7 +8455,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 172
+### Notice 174
 
 Sources: `node_modules/postcss-load-config/LICENSE`
 
@@ -8272,7 +8482,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 173
+### Notice 175
 
 Sources: `node_modules/postcss-nested/LICENSE`
 
@@ -8299,7 +8509,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 174
+### Notice 176
 
 Sources: `node_modules/postcss-selector-parser/LICENSE-MIT`
 
@@ -8328,7 +8538,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 175
+### Notice 177
 
 Sources: `node_modules/postcss-value-parser/LICENSE`
 
@@ -8357,7 +8567,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 176
+### Notice 178
 
 Sources: `node_modules/prop-types/LICENSE`
 
@@ -8385,7 +8595,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 177
+### Notice 179
 
 Sources: `node_modules/queue-microtask/LICENSE`, `node_modules/run-parallel/LICENSE`
 
@@ -8412,7 +8622,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 178
+### Notice 180
 
 Sources: `node_modules/react-is/LICENSE`
 
@@ -8440,7 +8650,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 179
+### Notice 181
 
 Sources: `node_modules/react-remove-scroll/LICENSE`, `node_modules/react-style-singleton/LICENSE`, `node_modules/use-callback-ref/LICENSE`, `node_modules/use-sidecar/LICENSE`
 
@@ -8468,7 +8678,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 180
+### Notice 182
 
 Sources: `node_modules/react-remove-scroll-bar/LICENSE`
 
@@ -8496,7 +8706,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 181
+### Notice 183
 
 Sources: `node_modules/read-cache/LICENSE`
 
@@ -8523,7 +8733,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 182
+### Notice 184
 
 Sources: `node_modules/readdirp/LICENSE`
 
@@ -8551,7 +8761,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 183
+### Notice 185
 
 Sources: `node_modules/regexp.prototype.flags/LICENSE`
 
@@ -8579,7 +8789,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 184
+### Notice 186
 
 Sources: `node_modules/reusify/LICENSE`
 
@@ -8607,7 +8817,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 185
+### Notice 187
 
 Sources: `node_modules/shebang-command/license`
 
@@ -8623,7 +8833,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 186
+### Notice 188
 
 Sources: `node_modules/source-map-js/LICENSE`
 
@@ -8658,7 +8868,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### Notice 187
+### Notice 189
 
 Sources: `node_modules/string.prototype.trim/LICENSE`
 
@@ -8686,7 +8896,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 188
+### Notice 190
 
 Sources: `node_modules/string.prototype.trimend/LICENSE`, `node_modules/string.prototype.trimstart/LICENSE`
 
@@ -8714,7 +8924,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 189
+### Notice 191
 
 Sources: `node_modules/styled-jsx/license.md`
 
@@ -8742,7 +8952,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 190
+### Notice 192
 
 Sources: `node_modules/sucrase/LICENSE`
 
@@ -8770,7 +8980,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 191
+### Notice 193
 
 Sources: `node_modules/tailwind-merge/LICENSE.md`
 
@@ -8798,7 +9008,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 192
+### Notice 194
 
 Sources: `node_modules/tailwindcss/LICENSE`
 
@@ -8826,7 +9036,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 193
+### Notice 195
 
 Sources: `node_modules/tailwindcss-animate/LICENSE`
 
@@ -8854,7 +9064,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 194
+### Notice 196
 
 Sources: `node_modules/thenify/LICENSE`
 
@@ -8883,7 +9093,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 195
+### Notice 197
 
 Sources: `node_modules/thenify-all/LICENSE`
 
@@ -8912,7 +9122,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 196
+### Notice 198
 
 Sources: `node_modules/tinyglobby/LICENSE`
 
@@ -8940,7 +9150,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 197
+### Notice 199
 
 Sources: `node_modules/tinyglobby/node_modules/fdir/LICENSE`
 
@@ -8954,7 +9164,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 198
+### Notice 200
 
 Sources: `node_modules/to-regex-range/LICENSE`
 
@@ -8982,7 +9192,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### Notice 199
+### Notice 201
 
 Sources: `node_modules/ts-api-utils/LICENSE.md`
 
@@ -9009,7 +9219,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 200
+### Notice 202
 
 Sources: `node_modules/tsconfig-paths/LICENSE`
 
@@ -9037,7 +9247,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 201
+### Notice 203
 
 Sources: `node_modules/tslib/LICENSE.txt`
 
@@ -9056,7 +9266,7 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### Notice 202
+### Notice 204
 
 Sources: `node_modules/tsx/LICENSE`
 
@@ -9084,7 +9294,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 203
+### Notice 205
 
 Sources: `node_modules/typescript/LICENSE.txt`
 
@@ -9146,7 +9356,7 @@ If the Work includes a "NOTICE" text file as part of its distribution, then any 
 END OF TERMS AND CONDITIONS
 ~~~~
 
-### Notice 204
+### Notice 206
 
 Sources: `node_modules/undici-types/LICENSE`
 
@@ -9174,7 +9384,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 205
+### Notice 207
 
 Sources: `node_modules/unrs-resolver/LICENSE`
 
@@ -9204,7 +9414,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 206
+### Notice 208
 
 Sources: `node_modules/update-browserslist-db/LICENSE`
 
@@ -9231,7 +9441,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 207
+### Notice 209
 
 Sources: `node_modules/uri-js/LICENSE`
 
@@ -9249,7 +9459,7 @@ THIS SOFTWARE IS PROVIDED BY GARY COURT "AS IS" AND ANY EXPRESS OR IMPLIED WARRA
 The views and conclusions contained in the software and documentation are those of the authors and should not be interpreted as representing official policies, either expressed or implied, of Gary Court.
 ~~~~
 
-### Notice 208
+### Notice 210
 
 Sources: `node_modules/util-deprecate/LICENSE`
 
@@ -9280,7 +9490,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 209
+### Notice 211
 
 Sources: `node_modules/which-builtin-type/LICENSE`
 
@@ -9308,7 +9518,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 210
+### Notice 212
 
 Sources: `node_modules/zod/LICENSE`
 
@@ -9336,7 +9546,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### Notice 211
+### Notice 213
 
 Sources: `node_modules/zod-validation-error/LICENSE`
 
@@ -9352,7 +9562,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### Notice 212
+### Notice 214
 
 Sources: `https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md (retrieved 2026-12-11; upstream file revision not pinned)`
 

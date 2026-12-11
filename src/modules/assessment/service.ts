@@ -62,7 +62,10 @@ export async function saveAssessment(userId: string, command: AssessmentCommand)
     }
   } else {
     const feature = featureById.get(command.featureId);
-    if (!feature) throw new AppError("NOT_FOUND", "Unknown topic.", 404);
+     if (!feature) throw new AppError("NOT_FOUND", "Unknown topic.", 404);
+     if (command.nonNegotiable && !["scored", "gating"].includes(feature.role)) {
+       throw new AppError("BOUNDARY_NOT_SUPPORTED", "This topic is contextual and is not used to filter partners. It cannot be marked as a matching non-negotiable.");
+     }
     if (feature.consentPurpose && !snapshot.consentPurposes.includes(feature.consentPurpose)) throw new AppError("CONSENT_REQUIRED", "Enable this optional topic before adding information.", 403);
     if (!isEligible(questionById.get(feature.id)!, snapshot)) throw new AppError("TOPIC_UNAVAILABLE", "Update the parent topic before correcting this conditional question.", 403);
     let value = command.value;

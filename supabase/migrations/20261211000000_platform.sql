@@ -13,12 +13,22 @@ create function public.check_rate_limit(p_scope text, p_limit integer default 40
 returns boolean language plpgsql security definer set search_path = '' as $$
 declare n integer;
 begin
-  if auth.uid() is null or p_limit < 1 or p_limit > 120 or length(p_scope) > 200 then return false; end if;
+  if auth.uid() is null or p_limit < 1 or p_limit > 120 or p_scope is null
+   or p_scope <> all(array[
+    'http:read','http:write','identity:profile','identity:consent',
+    'matching:availability','matching:waitlist','matching:refresh',
+    'membership:order','membership:pay','membership:cancel','membership:reconcile',
+    'connections:interest','connections:qualify','connections:close','connections:mode','connections:outcome',
+    'chat:send','chat:notification','account:activity','games:create','games:mutate',
+    'media:read','media:mutate','trust-rpc','trust:block','trust:unblock','trust:report',
+    'trust:settings','trust:moderate','trust:restore-credit','trust:case-context',
+    'trust:export','trust:record-export','trust:metrics'
+   ]) then return false; end if;
   insert into public.rate_limits(user_id,scope,window_start,count)
     values(auth.uid(),p_scope,date_trunc('minute',now()),1)
   on conflict(user_id,scope) do update set
     count = case when public.rate_limits.window_start = date_trunc('minute',now())
-      then public.rate_limits.count + 1 else 1 end,
+      then least(public.rate_limits.count + 1,121) else 1 end,
     window_start = date_trunc('minute',now())
   returning count into n;
   return n <= p_limit;

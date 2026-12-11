@@ -1,12 +1,14 @@
 # Evaluation submission handoff
 
 **Not submission-ready yet.** This file records real gaps, not a completed launch.
+The owner chose local handoff first. Current local gate evidence is
+`VERIFICATION.md`; incomplete functional/P0 scope is in `FEATURE_CHECKLIST.md`.
 
 | Required field | Verified value |
 |---|---|
 | Product | Common Ground — fictional, invite-gated evaluation; demo payment only |
-| Live HTTPS URL | Not deployed/observed by M12 |
-| GitHub repository URL | Not provided/verified by M12 |
+| Live HTTPS URL | Not deployed; local preview is `http://127.0.0.1:3000`, not a submission URL |
+| GitHub repository URL | Local Git repository only; no remote/push |
 | Deployed source revision | Not available |
 | Actual evaluator login results | Not observed; credentials unavailable to M12 |
 | Submission form | Not supplied; no form submitted |
@@ -62,18 +64,20 @@ architecture, assumptions, dependency reuse and AI-assisted development.
   M12; no deployment, DB seed or live test evidence exists from this module.
 - Actual assessment graph/evidence/aggregation adapters are now wired by default,
   persist via `commit_assessment`, and check real readiness. Remote seed has not
-  run. Primary's matching projection adapter must consume actual persisted states;
-  A/B recommendations remain unobserved.
+   run. The matching adapter consumes actual persisted states. Natural A/B fit/top-rank
+   is validated offline, while hosted A/B recommendations remain unobserved.
 - Research migration owns 120 isolated fictional consented rows. Default seed
   verifies authorized aggregate release/count/suppression contracts through a
   temporary moderator session; remote verification remains unobserved. No new
   cohort/schema or dating research consent is invented.
-- Local build/check outcomes are recorded only in `progress/M12.md`; they do not
+- Local build/check outcomes are consolidated in `VERIFICATION.md`; they do not
   establish remote RLS, game reveal, checkout concurrency or PWA correctness.
 - Copied starter/shadcn source revisions were not preserved in scaffold
   provenance; notice inventory makes that gap explicit for primary review.
 - Fictional supply/consent is not real participation. No identity verification,
   scientifically validated prediction, real gateway, traction or success claim.
+- Richer typed assessment inputs, complete shared-feature game personalization and
+  dedicated pending-interest listing/withdrawal remain incomplete.
 
 Owner must replace URL/revision gaps, finish live gates and verify credentials
 privately before submitting. Do not mark D02–D05 complete from this document.

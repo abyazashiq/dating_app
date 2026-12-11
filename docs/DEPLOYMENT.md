@@ -1,12 +1,16 @@
 # Deployment and verification
 
-## Observed status (M12, 2026-12-11)
+## Observed status (primary local handoff, 2026-12-11)
 
-- Worktree: `D:\Link_from_C\dating_app\.worktrees\seed`, branch `module/seed`.
-- No credentials were available to M12; `.env.local` secrets were not read.
+- Integrated source: `D:\Link_from_C\dating_app`, branch `master`; agent worktrees
+  and actual handoffs are preserved.
+- Owner selected **local handoff first**. No `.env.local` or Git remote is configured.
+- Local production preview: `http://127.0.0.1:3000` during this session; restart with
+  `npm run build` / `npm run start` when needed. This is not a public deployment.
 - No remote migration, seed, Auth login, hosting deployment, GitHub push or
   HTTPS journey was performed. No verified host/repository/application URL.
-- Local command evidence and integration blockers: `progress/M12.md`.
+- Current local evidence/remaining scope: `VERIFICATION.md` and `FEATURE_CHECKLIST.md`.
+  Historical module reports may mention blockers already fixed by integration.
 - Deployment revision, host, region, provider tier/terms check: **not available**.
 
 This is a runbook, not deployment evidence. The primary/owner must replace the
@@ -14,7 +18,8 @@ unobserved entries with actual command, timestamp, revision and redacted result.
 
 ## Owner-authorized launch procedure
 
-1. Integrate all module commits and additive migrations. Review RLS, trigger
+1. Source integration is complete for this local handoff. Finish remaining P0 scope
+   in the checklist before calling the submission complete. Review RLS, trigger
    metadata, grants, RPC search paths, credit/reveal invariants and cohort fences.
 2. Choose an authorized host without paid resources. Check current free-plan terms
    for this hiring evaluation; do not assume Vercel Hobby permits it. Node 24
@@ -37,8 +42,8 @@ unobserved entries with actual command, timestamp, revision and redacted result.
     setup window. Default assessment adapter uses actual graph/evidence and
     `commit_assessment`; research adapter uses a temporary real moderator session
     for the migration-owned 120-record release. Supply the public key as well as
-    service role. Exit 2 is not a fully verified seed. Primary must integrate the
-    real matching projection adapter; do not grant fake readiness/scores.
+     service role. Exit 2 is not a fully verified seed. The actual matching adapter
+     is integrated and runs on explicit refresh/checkout; never grant fake scores.
 7. In a normal non-junction checkout run `npm ci`;
     `npm exec -- tsx src/modules/assessment/validate.ts`;
     `npm exec -- tsx scripts/check-seed.ts`; `npm run typecheck`;
@@ -70,6 +75,12 @@ answers or service-role tokens. Owner hands private credential journal to
 evaluators via a secure channel; restrict Windows ACLs as well as Git ignores.
 
 ## Recovery and maintenance boundaries
+
+For an upgrade from any pre-intent media handler, stop/drain those old upload
+workers before rollout of migration `20261211120800_media_intents.sql` and the new
+app. An old worker cannot be assumed to participate in the intent barrier.
+Uncertain intents require operator-verified provider/worker quiescence; do not
+expire them by elapsed time or manually manufacture an erasure completion receipt.
 
 Do not reset a remote database, rotate evaluator passwords, refresh fixture
 activity, recreate deleted users or replenish consumed credits to repair a demo.

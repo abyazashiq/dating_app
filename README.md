@@ -5,10 +5,19 @@ compatibility, one-time introduction credits, and pair activities about **why**.
 All seeded people are fictional. Payment is simulated, not a real gateway.
 Adult attestation/email confirmation is **not** identity or age verification.
 
-**Delivery status:** implementation is being integrated. No application URL,
-repository URL, applied migration, remote seed, or live smoke pass was observed by
-M12. See [deployment](docs/DEPLOYMENT.md), [submission](docs/SUBMISSION.md), and
-module [progress reports](docs/progress/). Do not use a starter demo URL as ours.
+**Delivery status: local handoff, not a deployed submission.** Integrated source
+includes 240 registry keys, 243 authored questions, six game mechanics/24 scenes,
+SQL-backed membership/connections/chat, privacy/moderation/research and private
+profile media. Clean install, production build, local database invariants and
+public mobile/desktop/dark browser checks have passed.
+
+Supabase credentials are not configured: real signup/login, hosted persisted
+journeys, hosted seed and Storage remain unverified. The local app deliberately
+shows setup/unavailable states rather than fake accounts or localStorage data.
+No GitHub push, public HTTPS URL or live evaluation account credentials exist yet.
+The owner selected local handoff first. See [verification](docs/VERIFICATION.md),
+[checklist](docs/FEATURE_CHECKLIST.md), [deployment](docs/DEPLOYMENT.md), and
+[submission](docs/SUBMISSION.md).
 
 ## Local setup
 
@@ -24,6 +33,12 @@ module [progress reports](docs/progress/). Do not use a starter demo URL as ours
    using the authorized Supabase workflow. Never remote-reset the database.
 5. Run `npm run dev` and open `http://localhost:3000`.
 
+Without Supabase configuration, `npm ci` followed by `npm run dev` opens the public
+experience. Private APIs return an explicit 503; they cannot perform the dating
+journey until the managed backend is configured and migrations are applied.
+Configured services validate evaluation/demo flags at startup and require HTTPS
+for non-loopback application URLs.
+
 Existing commands:
 
 ```sh
@@ -31,10 +46,19 @@ npm run typecheck
 npm run lint
 npm run build
 npm run start
+npm run validate:content
+npm run check:seed
+npm run smoke:scoring
+npm run smoke:content-flow
+npm run smoke:db
 ```
 
-Validate the actual assessment bank with
-`npm exec -- tsx src/modules/assessment/validate.ts`. A normal Node production host runs
+`smoke:db` uses disposable in-memory PostgreSQL, never your hosted database.
+Public browser smoke is `npm run smoke:browser` after starting the app and installing
+Playwright Chromium (`npx playwright install chromium`). `SMOKE_BASE_URL` and
+`PLAYWRIGHT_BROWSERS_PATH` may override the URL/browser location. Windows scripted
+port flags can use `node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000`.
+A normal Node production host runs
 `npm ci`, `npm run build`, then `npm run start` with securely configured env.
 
 ## Fictional evaluation seed
@@ -121,9 +145,12 @@ the 24-hour release policy is not bypassed. Aggregate verification is not raw
 research access or proof of anonymity.
 
 No scores, matching-readiness cache, recommendations, interests, games or messages
-are fabricated. Primary owns the runtime adapter that derives real matching
-projections from these persisted states; it must be integrated before discovery
-can serve A/B. Compatibility is not proven solely by a seed plan.
+are fabricated by seed. The integrated server-only runtime adapter derives real
+matching projections from these persisted states during availability, checkout
+and discovery refresh. SQL rechecks both profile versions and current eligibility.
+Compatibility is not proven solely by an offline seed plan.
+A/B's specific declared acceptance makes their real-content fit stand out in the
+curated set; no recommendation or score is inserted to force an evaluator match.
 
 `scripts/seed.ts` reexports `seedAssessmentFixtures` / `seedResearchFixtures` and
 exports `runSeed`, `SeedContext`, `SeedIntegration`. For reviewed custom adapters,
@@ -176,3 +203,11 @@ No claim of clinical validation, genuine dating supply, verified humans, tractio
 successful relationships, production readiness, or completed live security
 checks is made. [Product rationale](docs/PRODUCT_RATIONALE.md) describes
 acquisition, pricing, privacy and future commercialization boundaries.
+
+Current functional limits: controlled categorical bands dominate assessment;
+exact date/set/range elicitation and richer ranking/multi-select formats remain
+incomplete. Game personalization uses independently permitted public city/intent
+and revealed choices, not the complete feature relation graph. Unknown in-flight
+uploads can block deletion pending operator-verified cleanup. These are documented
+limitations, not completed P0 claims. A dedicated pending-interest listing/withdrawal
+UI and official generated DB types also remain pending; see the checklist/module reports.

@@ -78,8 +78,8 @@ async function main() {
         [u, `Fixture ${String.fromCharCode(65 + i)}`]);
       await db.query(`insert into public.partner_preferences values($1,18,80,array['nonbinary'],array['bengaluru'],array['long-term'])`, [u]);
       if (i < 8) {
-        const order = await scalar<string>(`insert into public.orders(user_id,plan_id,plan_version,amount_paise,credits,status,request_key)
-          values($1,'groundwork-v1',1,59900,5,'succeeded',gen_random_uuid()) returning id as value`, [u]);
+        const order = await scalar<string>(`insert into public.orders(user_id,plan_id,plan_version,amount_paise,credits,active_days,status,request_key)
+          values($1,'groundwork-v1',1,59900,5,90,'succeeded',gen_random_uuid()) returning id as value`, [u]);
         await db.query(`insert into public.payments(order_id,user_id,provider_reference,status) values($1,$2,$3,'succeeded')`, [order, u, `demo:${order}`]);
         const membership = await scalar<string>(`insert into public.memberships(user_id,order_id,plan_id,credits_granted,clock_started_at)
           values($1,$2,'groundwork-v1',5,now()-interval '10 minutes') returning id as value`, [u, order]);
@@ -184,6 +184,7 @@ async function main() {
     check(await scalar("select status as value from public.memberships where user_id=$1", [f]) === "active", "Explicit discovery resume restarts membership");
 
     const fourth = await connection(g, h, true);
+    for (const u of [g, h]) { await actor(u); await db.query("select public.send_message($1,$2,'Fictional reciprocal participation')", [fourth.id, crypto.randomUUID()]); }
     for (const u of [g, h]) { await actor(u); await db.query("select public.qualify_connection($1,true)", [fourth.id]); }
     await actor(g);
     const consumedCase = await scalar<string>("select public.trust_report($1,'harassment','Fixture G details','Fixture G selected evidence') as value", [h]);
@@ -209,6 +210,7 @@ async function main() {
       await db.query(`insert into public.feature_states values($1,'fixture-feature','{"own":"state"}')`, [u]);
       await db.query(`insert into public.feature_corrections(user_id,feature_id,correction) values($1,'fixture-feature','{}')`, [u]);
     }
+    const priorOwnMessages = Number(await scalar("select count(*) as value from public.messages where sender_id=$1", [g]));
     await db.query(`insert into public.messages(connection_id,sender_id,client_message_id,body)
       values($1,$2,gen_random_uuid(),$3),($1,$4,gen_random_uuid(),'PARTNER_PRIVATE_MESSAGE')`,
       [fourth.id, g, `Hello Fixture H, write person@example.invalid or +91 98765 43210. ${h}`, h]);
@@ -217,7 +219,7 @@ async function main() {
     await actor(g);
     const exported = await scalar<{ status: string; sections: { ownMessages: unknown[] }; unavailable: string[] }>("select public.trust_export_own_data() as value");
     check(exported.status === "complete" && exported.unavailable.length === 0, "All known export adapters complete");
-    check(exported.sections.ownMessages.length === 1002, "Own export is not silently truncated at 1,000 rows");
+    check(exported.sections.ownMessages.length === priorOwnMessages + 1002, "Own export is not silently truncated at 1,000 rows");
     const serialized = JSON.stringify(exported);
     check(serialized.includes("OWN_ASSESSMENT") && !serialized.includes("PARTNER_SECRET"), "Only own assessment exported");
     check(!serialized.includes("PARTNER_PRIVATE_MESSAGE") && !serialized.includes(h) && !serialized.includes(fourth.id), "No partner message/UUID or connection identifier in export");
@@ -241,9 +243,10 @@ async function main() {
 
     const fifth = await connection(g, d);
     await db.exec("reset role");
-    await db.query(`insert into storage.objects values('avatars',$1,$2),('files',$3,$2),('avatars',$4,$5),('avatars',$6,$5)`,
-      [`${g}/portrait.png`, g, `${g}/note.txt`, `${h}/keep.png`, h, `${g}/foreign-owned.png`]);
-    await db.query(`insert into public.media(user_id,path,mime_type,size_bytes) values($1,$2,'image/png',100)`, [g, `avatars/${g}/portrait.png`]);
+    const portrait = `${g}/${crypto.randomUUID()}.jpg`;
+    await db.query(`insert into storage.objects values('profile-media',$1,$2),('files',$3,$2),('profile-media',$4,$5),('profile-media',$6,$5)`,
+      [portrait, g, `${g}/note.txt`, `${h}/keep.png`, h, `${g}/foreign-owned.png`]);
+    await db.query(`insert into public.media(user_id,path,mime_type,size_bytes) values($1,$2,'image/jpeg',100)`, [g, portrait]);
     await db.query("insert into auth.sessions values(gen_random_uuid(),$1),(gen_random_uuid(),$2)", [g, h]);
     await db.query("insert into auth.refresh_tokens values(1,$1),(2,$2)", [g, h]);
     await actor(g);

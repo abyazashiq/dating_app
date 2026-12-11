@@ -22,6 +22,11 @@ async function main() {
       $$;
       grant usage on schema public,auth,extensions to anon,authenticated,service_role;
       grant execute on function auth.uid(),auth.role() to anon,authenticated,service_role;
+      -- Provider metadata fixtures only; no hosted Storage/API is simulated as passed.
+      create schema storage;
+      create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+      create table storage.objects(bucket_id text,name text,owner_id text);
+      alter table storage.objects enable row level security;
     `);
     const files = (await readdir("supabase/migrations")).filter(f => f.endsWith(".sql")).sort();
     for (const name of files) {
@@ -69,6 +74,9 @@ async function main() {
       return result.rows[0].value;
     }
     await actor(users[0]);
+    for (let i = 0; i < 5; i++) {
+      assert.equal(await value<boolean>("select public.check_rate_limit($1,120) as value", [`arbitrary:${crypto.randomUUID()}`]), false);
+    }
     assert.equal((await value<{ sufficient: boolean }>("select public.refresh_availability() as value")).sufficient, true);
     await assert.rejects(() => db.query("select public.get_discovery()"), /NOT_ACTIVATED/);
     const key = crypto.randomUUID();
@@ -103,6 +111,10 @@ async function main() {
     await actor(target);
     await db.query("select public.reconcile_reservations()");
     assert.deepEqual(await value("select public.membership_balance() as value"), { available: 5, reserved: 0, consumed: 0 });
+    await assert.rejects(() => db.query("select public.qualify_connection($1,true)", [c]), /PARTICIPATION_REQUIRED/);
+    await actor(users[0]);
+    await db.query("select public.send_message($1,$2,'A reciprocal fictional reply')", [c, crypto.randomUUID()]);
+    await actor(target);
     await db.query("select public.qualify_connection($1,true)", [c]);
     assert.deepEqual(await value("select public.membership_balance() as value"), { available: 5, reserved: 0, consumed: 0 });
     await actor(users[0]);
@@ -119,6 +131,35 @@ async function main() {
     await db.query("select public.close_connection($1)", [c]);
     await assert.rejects(() => db.query("select public.send_message($1,$2,'Blocked after close')", [c, crypto.randomUUID()]), /NOT_FOUND|CONNECTION_CLOSED/);
     console.log("PASS: third-account isolation, direct profile RLS, no role escalation, closed send denial");
+    await db.exec("reset role");
+    await db.query("update public.partner_preferences set city_ids=array['kolkata'] where user_id=$1", [users[7]]);
+    await actor(users[7]);
+    const noSupply = await value<{ sufficient: boolean; label: string }>("select public.refresh_availability() as value");
+    assert.equal(noSupply.sufficient, false);
+    assert.equal(noSupply.label.includes("Not enough"), true);
+    await assert.rejects(() => db.query("select public.create_demo_order('groundwork-v1',$1)", [crypto.randomUUID()]), /INSUFFICIENT_SUPPLY/);
+    assert.deepEqual(await value("select public.join_waitlist() as value"), { waiting: true });
+    console.log("PASS: suppressed no-supply state, no checkout, persisted waitlist");
+    await actor("", "service_role");
+    const uploadId = crypto.randomUUID(), uploadPath = `${users[7]}/${crypto.randomUUID()}.jpg`;
+    await db.query("select public.begin_profile_media_upload($1,$2,$3)", [uploadId, users[7], uploadPath]);
+    const deletionId = await value<string>("select public.trust_begin_deletion($1) as value", [users[7]]);
+    assert.equal(await value("select public.trust_media_intents_ready($1) as value", [deletionId]), false);
+    assert.equal(await value("select public.trust_verify_storage_cleanup($1) as value", [deletionId]), false);
+    assert.equal(await value("select public.trust_claim_deletion($1) as value", [deletionId]), null);
+    await db.exec("reset role");
+    await assert.rejects(() => db.query("delete from auth.users where id=$1", [users[7]]), /MEDIA_UPLOAD_CLEANUP_PENDING/);
+    await actor(users[7]);
+    await assert.rejects(() => db.query("select public.begin_profile_media_upload($1,$2,$3)", [crypto.randomUUID(), users[7], uploadPath]), /permission denied/);
+    await actor("", "service_role");
+    assert.equal(await value("select public.ack_profile_media_upload($1,'cleaned') as value", [uploadId]), true);
+    assert.equal(await value("select public.trust_verify_storage_cleanup($1) as value", [deletionId]), true);
+    console.log("PASS: in-flight upload blocks storage receipt/Auth cascade; worker acknowledgment is required; browser cannot forge intents");
+    await actor(users[7]);
+    assert.equal((await db.query("select * from public.member_profiles")).rows.length, 0);
+    assert.equal(await value("select public.membership_balance() as value"), null);
+    await assert.rejects(() => db.query("select public.record_outcome('exploring')"), /NOT_FOUND/);
+    console.log("PASS: arbitrary counter scopes rejected; old deleted-account JWT cannot read private rows or mutate outcomes");
     await db.exec("reset role");
     await db.query("update public.memberships set active_seconds=90*86400,clock_started_at=null where user_id=$1", [users[6]]);
     await actor(users[6]);

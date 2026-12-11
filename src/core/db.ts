@@ -17,6 +17,7 @@ export async function rpc<T>(name: string, args: Record<string, unknown> = {}): 
       STALE_STATE: ["This page changed. Refresh before trying again.", 409],
       DEMO_ONLY: ["Only simulated evaluation payments are enabled.", 403],
       RATE_LIMITED: ["Please wait a moment before trying again.", 429],
+      PARTICIPATION_REQUIRED: ["Wait until you have both participated in a conversation or optional activity before confirming.", 409],
     };
     const found = Object.keys(codes).find(code => error.message.includes(code));
     if (found) throw new AppError(found, codes[found][0], codes[found][1]);

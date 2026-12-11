@@ -12,7 +12,7 @@ begin
  from public.recommendations r join public.accounts a on a.id=r.candidate_id
  join public.member_profiles p on p.user_id=a.id
  join public.accounts viewer on viewer.id=u
- where r.user_id=u and r.status='open' and r.expires_at>now()
+ where r.user_id=u and r.status='open' and r.expires_at>now() and r.model_version='mutual-v2'
  and (r.profile_versions->>'viewer')::integer=viewer.profile_version
  and (r.profile_versions->>'candidate')::integer=a.profile_version
  and public.internal_pair_eligible(u,a.id,true);
@@ -40,6 +40,7 @@ begin
  jsonb_build_object('mutual',s.mutual,'coverage',s.coverage,'feasibility',s.feasibility)
  from public.matching_scores s join public.accounts b on b.id=s.candidate_id
  where s.user_id=u and s.profile_version=pv and s.candidate_version=b.profile_version
+ and s.model_version='mutual-v2'
  and s.expires_at>now() and s.eligible and s.directional_a>=0.55 and s.directional_b>=0.55
  and s.mutual>=0.65 and s.coverage>=0.5 and public.internal_pair_eligible(u,b.id,true)
  order by s.rank_score desc,
@@ -111,7 +112,7 @@ begin
  select id into c from public.connections where user_low=least(u,target) and user_high=greatest(u,target) and state in ('reserved','qualified');
  if c is not null and r.status='interested' and p_action='interest' then return jsonb_build_object('connectionId',c); end if;
  if r.status='passed' and p_action='pass' then return '{"connectionId":null}'::jsonb; end if;
- if r.expires_at<=now() or r.status not in ('open','interested') then raise exception 'STALE_STATE'; end if;
+ if r.expires_at<=now() or r.model_version<>'mutual-v2' or r.status not in ('open','interested') then raise exception 'STALE_STATE'; end if;
  select profile_version into pv from public.accounts where id=u;
  select profile_version into cv from public.accounts where id=target;
  if (r.profile_versions->>'viewer')::integer<>pv or (r.profile_versions->>'candidate')::integer<>cv then raise exception 'STALE_STATE'; end if;
@@ -125,7 +126,11 @@ begin
  update public.recommendations set status='interested' where id=r.id;
  insert into public.interests(user_id,target_id,recommendation_id,status) values(u,target,r.id,'pending')
  on conflict(user_id,target_id) do update set status='pending',recommendation_id=excluded.recommendation_id;
- if exists(select 1 from public.interests where user_id=target and target_id=u and status='pending') then
+ if exists(select 1 from public.interests i join public.recommendations previous on previous.id=i.recommendation_id
+  where i.user_id=target and i.target_id=u and i.status='pending'
+   and previous.model_version='mutual-v2' and previous.expires_at>now()
+   and (previous.profile_versions->>'viewer')::integer=cv
+   and (previous.profile_versions->>'candidate')::integer=pv) then
   insert into public.connections(user_low,user_high,cohort)
   select least(u,target),greatest(u,target),cohort from public.accounts where id=u returning id into c;
   insert into public.connection_members(connection_id,user_id) values(c,u),(c,target);
@@ -139,6 +144,16 @@ end $$;
 revoke all on function public.respond_recommendation(uuid,text) from public;
 grant execute on function public.respond_recommendation(uuid,text) to authenticated;
 
+create function public.internal_reciprocal_participation(p_connection_id uuid)
+returns boolean language sql stable security definer set search_path='' as $$
+ select (select count(distinct sender_id) from public.messages
+  where connection_id=p_connection_id and deleted_at is null)=2
+ or exists(select 1 from public.game_rounds r join public.game_sessions s on s.id=r.session_id
+  where s.connection_id=p_connection_id and r.state='revealed'
+   and (select count(*) from public.game_answers a where a.round_id=r.id)=2);
+$$;
+revoke all on function public.internal_reciprocal_participation(uuid) from public,anon,authenticated;
+
 create function public.get_connection(p_connection_id uuid)
 returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare result jsonb;
@@ -146,6 +161,7 @@ begin
  if not public.can_access_connection(p_connection_id,false) then raise exception 'NOT_FOUND'; end if;
  select jsonb_build_object('id',c.id,'display_name',p.display_name,'state',c.state,
  'state_version',c.state_version,'created_at',c.created_at,'partnerId',p.user_id,'fictional',true,
+ 'reciprocalParticipation',public.internal_reciprocal_participation(c.id),
  'ownConfirmation',(select confirmed from public.qualification_confirmations q where q.connection_id=c.id and q.user_id=auth.uid()))
  into result from public.connections c join public.member_profiles p
  on p.user_id=case when c.user_low=auth.uid() then c.user_high else c.user_low end where c.id=p_connection_id;
@@ -173,6 +189,7 @@ begin
  select * into c from public.connections where id=p_connection_id for update;
  if not public.can_access_connection(c.id,true) then raise exception 'NOT_FOUND'; end if;
  if c.state='qualified' then return public.get_connection(c.id); end if;
+ if p_confirmed and not public.internal_reciprocal_participation(c.id) then raise exception 'PARTICIPATION_REQUIRED'; end if;
  insert into public.qualification_confirmations(connection_id,user_id,confirmed) values(c.id,auth.uid(),p_confirmed)
  on conflict(connection_id,user_id) do update set confirmed=excluded.confirmed,created_at=now();
  if (select count(*) from public.qualification_confirmations where connection_id=c.id and confirmed)=2 then
