@@ -57,7 +57,7 @@ export function GameList({ connectionId }: { connectionId: string }) {
       </Link></p>)}
     </div>
     <label className={styles.option}><input type="checkbox" checked={publicTopics} onChange={e => setPublicTopics(e.target.checked)} />
-      Use exact matches in our public city and relationship intention to choose everyday topics, only if my partner also agrees. Otherwise use generic scenes. Bios and private assessment answers are never used.</label>
+      Use only positions we have each explicitly marked shareable about leisure interests, free-day planning and meeting availability, if my partner also agrees for this activity. Otherwise use generic scenes. Private answers and bios are never used.</label>
     <label className={styles.option}><input type="checkbox" checked={deeper} onChange={e => setDeeper(e.target.checked)} />
       I’m comfortable inviting a hypothetical future-planning activity. My partner must also opt in.</label>
     <div className={styles.grid}>{mechanics.map(m => <article className={styles.card} key={m.id}>
@@ -173,17 +173,18 @@ export function GameView({ gameId }: { gameId: string }) {
     <div className={styles.actions}><button disabled={busy} onClick={() => void refresh().catch(() => {})}>Refresh saved state</button>
       {active && <button disabled={busy} onClick={() => void action(me.paused ? "resume" : "pause")}>{me.paused ? "Resume" : "Pause"}</button>}
       {["active", "invited"].includes(game.stage) && <button disabled={busy} onClick={() => void action("close")}>End activity</button>}
+      {me.public_topics_consent && <button disabled={busy} onClick={() => void action("withdraw_personalization")}>Withdraw topic permission and end activity</button>}
     </div>
     {game.stage === "invited" && <div className={styles.card}><h2>An invitation, not an obligation</h2>
       <p>{me.consent ? "Your invitation is waiting for your partner. No scene needs answering yet." : "Would you like to join three short rounds? Declining leaves your chat open."}</p>
       {game.mechanic === "life" && !me.consent && <label className={styles.option}><input type="checkbox" checked={deeper} onChange={e => setDeeper(e.target.checked)} />I independently opt into hypothetical future planning.</label>}
-      {!me.consent && <label className={styles.option}><input type="checkbox" checked={publicTopics} onChange={e => setPublicTopics(e.target.checked)} />Optionally use exact matches in our already-public city and relationship intention to select everyday topics. Both must allow this. No bio parsing or private answers.</label>}
+      {!me.consent && <label className={styles.option}><input type="checkbox" checked={publicTopics} onChange={e => setPublicTopics(e.target.checked)} />Optionally use only our explicitly shareable leisure, free-day planning and meeting-availability positions. Both must independently allow this activity. No private answers or bio parsing.</label>}
       <div className={styles.actions}>{!me.consent && <button disabled={busy || (game.mechanic === "life" && !deeper)} onClick={() => void action("join", { deeperConsent: deeper, publicTopicsConsent: publicTopics })}>Join activity</button>}
         <button disabled={busy} onClick={() => void action("join", { decision: "decline" })}>Decline invitation</button></div>
     </div>}
     {active && round && <article className={styles.card} key={round.id}>
       <p className={styles.eyebrow}>Round {round.ordinal} of {game.rounds.length}</p>
-      <p>{game.personalization_source === "mutually_permitted_public_topics" ? "Everyday topics selected using only mutually permitted, exact public city/intention matches." : "Generic scenes selected independently of private profile or assessment answers."}</p>
+      <p>{game.personalization_source === "mutually_shared_positions" ? "Everyday topics selected from explicitly shareable positions with both people’s permission. Different choices do not tell us why, or imply agreement." : "Generic scenes selected independently of private profile or assessment answers."}</p>
       {paused && <p role="status" className={styles.note}>This activity is paused. Both people must be ready before answering or continuing.</p>}
       <h2>{round.snapshot.scene}</h2>
       {round.state === "open" && <>

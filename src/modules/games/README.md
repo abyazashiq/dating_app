@@ -41,19 +41,59 @@ then weather change; its third scene uses history/tie-break selection.
 - Build a Life: creator and invitee separately opt into hypothetical future planning. Neither API nor REST returns scenes until both consent.
 - Something New: independent curiosity selection followed by explicitly shared recommendation/experiment.
 
-Joint same/different choices select a neutral WHY prompt and the next round's framing.
-Public-topic personalization is optional and independently permitted by both people for
-each activity. The internal allowlisted adapter reads only exact public `city_id` and
-`intention` matches, after checking both permissions. A shared city prioritizes locally
-oriented scenes; a shared public long-term/marriage intention prioritizes everyday routines.
-Neither mapping infers motivation or commits someone to a future plan. It returns topic
-IDs only, not raw profiles. Bios, preferences, scores, feature_states, private assessment
-values and sensitive consents never enter selection, prompt composition or seed.
+Joint same/different gameplay choices select a neutral WHY prompt and next-round framing.
+W09 replaces the old city/intention adapter with three reviewed ordinary feature rules.
+Both participants must independently grant `publicTopicsConsent` for this activity
+(the existing wire name is retained). Each position must also be explicitly confirmed/
+corrected, `visibility: shareable`, nonconflicting and not suppressed. The adapter reads
+only `feature_states`, never raw responses, notes, evidence or private acceptance rules.
 
-Without both permissions (or matching supported fields), selection uses a generic pair UUID
-seed plus prior template exposures. Rounds are generated only when both join, then frozen.
+| Allowlisted categorical position | Bounded relation / neutral topic |
+|---|---|
+| `life.leisure.interest_set` | Equal: common ground; different reviewed leisure areas: complementary interests / creative exchange |
+| `life.routine.planning_style` | Equal: common ground; only “Plan in advance” vs “Have one anchor and leave room”: manageable difference / fictional flexible planning |
+| `practical.time.meeting_availability` | Equal, fixed reviewed band: practical / shared time; variable or different bands: unknown |
+
+“Manageable difference” is only a candidate fictional planning experiment, **not**
+inferred acceptance, flexibility, compatibility, motivation or advice to compromise.
+All other differences are unknown. Unsupported/new typed value shapes fail closed to
+generic scenes; the legacy categorical options remain supported. No registry-wide
+dynamic feature discovery: extending this list requires another explicit safety review.
+The pure public interface is `safePairRelations` / `PairRelation` from
+`@/src/modules/games` (server barrel), or `@/src/modules/games/relations` for pure tests.
+It returns only allowlisted rule/topic/kind IDs, never positions or evidence.
+SQL is authoritative; the same rules are exhaustively parity-tested.
+Private/personal/restricted positions, bios, city, intention, scores, acceptable-partner
+rules, importance, flexibility and motivation never enter selection or seed.
+
+Without both permissions (or comparable explicitly shared positions), selection uses a
+generic pair UUID seed plus prior template exposures, invariant under private changes.
+Rounds are generated only when both join, then frozen; bundle version is now 2.
 Build a Life still requires separate independent hypothetical-future consent on both sides;
-public-topic consent never substitutes for that permission. The UI labels the source.
+topic consent never substitutes for that permission. The UI labels the source.
+
+### Live sharing withdrawal
+
+Apply **additive** `20261211121200_pair_relations.sql` after the integrated migrations.
+It stores only authorizing relation IDs in RLS-locked `game_relation_authorizations`,
+not raw positions. Every snapshot and direct-table read rechecks that the authorizing
+edges still exist under current bilateral permissions. Losing any edge suppresses
+**all** old rounds, branches, answers and reflections, including revealed history,
+and projects a generic closed session. It never sends an unsafe snapshot merely marked
+closed. Direct REST SELECT is also denied by restrictive policies on every game table
+that could expose those clues. Legacy city/intention-personalized bundles lack safe
+provenance and are likewise suppressed. Generic bundles remain independent of sharing.
+Unsafe action attempts can only close/suppress, never submit/reveal/advance; they retain
+account → connection → game locking, version/key validation and fixed rate limits.
+Position withdrawal does not mutate assessment, connections or credits.
+
+The activity UI also offers **Withdraw topic permission and end activity**; this
+independent, versioned/idempotent action revokes the caller's per-game opt-in, closes
+the activity and suppresses personalized snapshots for both participants. Ending via
+the ordinary close button stops gameplay without revoking previously shared choices.
+Already delivered content cannot be recalled from another person's memory/browser.
+Server reauthorization applies immediately on subsequent reads; polling/manual refresh
+updates open views. A read whose database snapshot predates withdrawal is not recalled.
 
 ## Storage/security
 
@@ -83,6 +123,7 @@ API prefix `/api/v1`:
 - POST `/games/{id}/reflect` (`kind`, `body`; explicit sharing only)
 - POST `/games/{id}/arrange` (`body`) and `/agree` (adventure only)
 - POST `/games/{id}/perspective` (`choice`; post-reveal Switch Perspectives only)
+- POST `/games/{id}/withdraw_personalization` (revokes own opt-in and ends activity)
 
 Mutations require UUID `requestId`, positive integer session `version`. Creation instead
 requires `mechanic`, `requestId`, optional `deeperConsent` and `publicTopicsConsent`.
@@ -104,6 +145,7 @@ Existing notification UI already routes connection IDs through the authorized sh
 
 ```powershell
 npx tsx src/content/games/validate.ts
+npx tsx src/modules/games/relations.test.ts
 npm run typecheck
 npx eslint src/modules/games src/content/games "app/api/v1/games" "app/api/v1/connections/[id]/activities" "app/(member)/connections/[id]/activities"
 npm run build
@@ -115,6 +157,7 @@ For isolated SQL/RLS checks use the primary's installed PGlite dependency:
 
 ```powershell
 node src/modules/games/smoke.mjs
+npm run smoke:db
 ```
 
 An external installation is also supported without editing package configuration:
@@ -124,7 +167,9 @@ $env:PGLITE_PACKAGE='ABSOLUTE_PATH_TO_EXTERNAL_PACKAGE/dist/index.js'
 node src/modules/games/smoke.mjs
 ```
 
-This uses real embedded Postgres and actual game migrations plus the actual late
+Node 24 may print a harmless module-type warning when smoke imports the pure TS
+adapter; no package/config change is required.
+This uses real embedded Postgres and actual game migrations (including W09) plus the actual late
 connection helper. Minimal external-domain prerequisite tables are test scaffolding,
 not application fixtures. It does not prove remote Supabase grants/integration,
 true multi-process lock contention, browser usability or deployment. See `docs/progress/M07.md`.

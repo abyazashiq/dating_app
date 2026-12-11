@@ -3,7 +3,7 @@ export type GameSummary = {
   id: string; connection_id: string; mechanic: Mechanic;
   stage: "invited" | "active" | "completed" | "declined" | "closed";
   state_version: number; current_round: number; created_by: string;
-  personalization_source: "generic_pair_seed" | "mutually_permitted_public_topics";
+  personalization_source: "generic_pair_seed" | "mutually_shared_positions";
 };
 export type GameRound = {
   id: string; ordinal: number; state: "open" | "revealed" | "skipped" | "closed";
@@ -16,6 +16,6 @@ export type GameRound = {
 };
 export type GameSnapshot = GameSummary & {
   viewer_id: string;
-  participants: { user_id: string; consent: boolean; paused: boolean }[];
+  participants: { user_id: string; consent: boolean; public_topics_consent: boolean; paused: boolean }[];
   rounds: GameRound[];
 };

@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
+import { relationRules, safePairRelations } from "./relations.ts";
 const { PGlite } = process.env.PGLITE_PACKAGE
   ? await import(pathToFileURL(process.env.PGLITE_PACKAGE).href) : await import("@electric-sql/pglite");
 const db = new PGlite();
@@ -27,7 +28,7 @@ create table public.blocks(blocker_id uuid,blocked_id uuid);
 create table public.trust_restrictions(user_id uuid);
 create table public.trust_settings(user_id uuid primary key,notifications_enabled boolean not null default true);
 create table public.member_profiles(user_id uuid primary key,city_id text,intention text,bio text);
-create table public.feature_states(user_id uuid,private_value text);
+create table public.feature_states(user_id uuid,feature_id text,state jsonb,primary key(user_id,feature_id));
 create table public.outbox(event_key text unique,category text,entity_id uuid);
 insert into public.accounts(id) values('${a}'),('${b}'),('${outsider}');
 insert into auth.users values('${a}'),('${b}'),('${outsider}');
@@ -44,6 +45,13 @@ const integration = sql("20261211120100_discovery_connections.sql");
 const helper = integration.slice(integration.indexOf("create function public.can_access_connection"), integration.indexOf("create function public.internal_reserve"));
 await db.exec(helper);
 await db.exec(sql("20261211120200_game_access.sql"));
+const entryOids = (await db.query(`select 'public.get_game(uuid)'::regprocedure::oid as snapshot,
+ 'public.game_action(uuid,text,integer,uuid,jsonb)'::regprocedure::oid as action`)).rows[0];
+await db.exec("prepare before_upgrade_get(uuid) as select public.get_game($1) as result");
+await db.exec(sql("20261211121200_pair_relations.sql"));
+assert.deepEqual((await db.query(`select 'public.get_game(uuid)'::regprocedure::oid as snapshot,
+ 'public.game_action(uuid,text,integer,uuid,jsonb)'::regprocedure::oid as action`)).rows[0], entryOids,
+ "public entry point OIDs preserved for already-prepared callers");
 await db.exec(`insert into public.connections(id,user_low,user_high,cohort) values('${connection}','${a}','${b}','fictional');
 insert into public.connection_members(connection_id,user_id) values('${connection}','${a}'),('${connection}','${b}');`);
 let sequence = 20;
@@ -175,12 +183,12 @@ await db.exec("reset role");
 await db.exec("delete from public.trust_restrictions");
 await db.exec("delete from public.rate_limits");
 // Compare actual bundles against identical game history, not just adapter output.
-async function previewBundle(publicTopics) {
+async function previewBundle(publicTopics, partnerTopics = publicTopics) {
   await db.exec("begin");
   try {
     let candidate = await create("mind", false, publicTopics);
     await actor(b);
-    candidate = await action(candidate, "join", { publicTopicsConsent: publicTopics });
+    candidate = await action(candidate, "join", { publicTopicsConsent: partnerTopics });
     return candidate.rounds.map(r => r.snapshot);
   } finally { await db.exec("rollback"); }
 }
@@ -188,7 +196,8 @@ const genericBefore = await previewBundle(false);
 const publicBefore = await previewBundle(true);
 await db.exec("reset role");
 await db.exec(`update public.member_profiles set bio='mountains, beach, family, all ignored';
- insert into public.feature_states values('${a}','hidden-before'),('${b}','hidden-before');`);
+ insert into public.feature_states values('${a}','world.belief.self_declared_belief','{"value":"hidden-before","visibility":"shareable","confirmed":true,"source":"confirmed","conflict":false}'),
+ ('${b}','world.belief.self_declared_belief','{"value":"hidden-before","visibility":"shareable","confirmed":true,"source":"confirmed","conflict":false}');`);
 assert.deepEqual(await previewBundle(false), genericBefore);
 assert.deepEqual(await previewBundle(true), publicBefore, "private values and bios cannot alter actual scene snapshots");
 await db.exec("reset role");
@@ -196,26 +205,126 @@ await db.exec(`update public.member_profiles set city_id='mumbai',intention='exp
 assert.deepEqual(await previewBundle(false), genericBefore, "without mutual permission even public fields cannot affect scenes");
 await db.exec("reset role");
 await db.exec(`update public.member_profiles set city_id='pune',intention='long-term' where user_id='${b}'`);
+// Exact JSON persisted by inference: confirmed/corrected categorical value with
+// explicit shareable visibility. No evidence or acceptablePartner projection.
+const shared = value => ({ value, source: "confirmed", confirmed: true, conflict: false, visibility: "shareable", context: {} });
+async function position(user, feature, state) {
+  await db.exec("reset role");
+  await db.query(`insert into public.feature_states values($1,$2,$3::jsonb)
+   on conflict(user_id,feature_id) do update set state=excluded.state`, [user,feature,JSON.stringify(state)]);
+}
+const interest = "life.leisure.interest_set", planning = "life.routine.planning_style", time = "practical.time.meeting_availability";
+await position(a, interest, shared("Arts and making"));
+await position(b, interest, shared("Books and ideas"));
 // Permission matrix: creator-only and invitee-only opt-in both use generic fallback.
 for (const [creatorAllows, partnerAllows] of [[true,false],[false,true],[true,true]]) {
   let personalized = await create("mind", false, creatorAllows);
   await actor(b);
   personalized = await action(personalized, "join", { publicTopicsConsent: partnerAllows });
-  assert.equal(personalized.personalization_source, creatorAllows && partnerAllows ? "mutually_permitted_public_topics" : "generic_pair_seed");
+  assert.equal(personalized.personalization_source, creatorAllows && partnerAllows ? "mutually_shared_positions" : "generic_pair_seed");
   if (creatorAllows && partnerAllows) {
-    assert.equal(personalized.rounds[0].snapshot.id === "mind-window" || personalized.rounds[0].snapshot.id === "mind-sound", true);
+    assert.equal(personalized.rounds[0].snapshot.id, "mind-surprise");
     await assert.rejects(() => rpc("internal_game_public_topics", [personalized.id]), /permission denied/);
+    await assert.rejects(() => rpc("internal_game_pair_relations", [personalized.id]), /permission denied/);
+    await assert.rejects(() => db.query("select * from public.game_relation_authorizations"), /permission denied/);
     await db.exec("reset role");
     const topics = await rpc("internal_game_public_topics", [personalized.id]);
-    assert.deepEqual(topics, ["local_outing","everyday_routines"]);
+    assert.deepEqual(topics, ["creative_exchange"]);
     await db.exec(`update public.member_profiles set bio='beach mountain secret relocation anything';
-      insert into public.feature_states values('${a}','secret-mountains'),('${b}','secret-beach');`);
+      update public.feature_states set state='{"value":"secret-changed"}' where feature_id like 'world.%';`);
     assert.deepEqual(await rpc("internal_game_public_topics", [personalized.id]), topics, "bios/private feature values cannot change public topics");
     await db.exec(`update public.member_profiles set city_id='mumbai',intention='exploring' where user_id='${b}'`);
-    assert.deepEqual(await rpc("internal_game_public_topics", [personalized.id]), [], "nonmatching public values do not invent a shared topic");
+    assert.deepEqual(await rpc("internal_game_public_topics", [personalized.id]), topics, "public city/intention no longer influences selection");
   }
   await actor(a);
   await action(await get(personalized.id), "close");
+}
+// Real bundle invariance and live revocation, not just adapter projections.
+await db.exec("reset role");
+await db.exec("delete from public.rate_limits");
+const shareableBefore = await previewBundle(true);
+assert.deepEqual(await previewBundle(true, false), await previewBundle(false));
+assert.deepEqual(await previewBundle(false, true), await previewBundle(false));
+await position(a, interest, { ...shared("Arts and making"), importance: 1, flexibility: 0,
+  acceptablePartner: { type: "set", values: ["private"] }, context: { note: "private motivation" }, evidenceIds: ["secret"] });
+await position(b, "life.habits.smoking_preference", shared("I smoke regularly"));
+assert.deepEqual(await previewBundle(true), shareableBefore, "private attributes and restricted positions cannot change actual snapshots");
+assert.deepEqual(await previewBundle(true, false), await previewBundle(false), "one-sided game consent remains invariant under private mutations");
+// One private position, inferred position, conflict, suppression, unknown typed value:
+// all must fall back independently of the private value.
+for (const patch of [{ visibility: "private" }, { confirmed: false }, { source: "inferred" },
+  { conflict: true }, { context: { suppressed: true } }, { value: { type: "set", values: ["Books and ideas"] } }]) {
+  await position(b, interest, { ...shared("Books and ideas"), ...patch });
+  assert.deepEqual(await previewBundle(true), await previewBundle(false));
+}
+await position(b, interest, shared("Books and ideas"));
+let revoked = await create("mind", false, true);
+await actor(b);
+revoked = await action(revoked, "join", { publicTopicsConsent: true });
+await actor(a);
+revoked = await action(revoked, "answer", { roundId: revoked.rounds[0].id, choice: 1 });
+await position(b, interest, { ...shared("Books and ideas"), visibility: "private" });
+await actor(a);
+assert.deepEqual((await get(revoked.id)).rounds, [], "withdrawal suppresses even a partially answered snapshot");
+assert.deepEqual((await db.query(`execute before_upgrade_get('${revoked.id}')`)).rows[0].result.rounds, [], "prepared pre-upgrade caller cannot bypass revocation");
+assert.equal((await get(revoked.id)).stage, "closed");
+assert.equal((await rpc("list_games", [connection])).find(g => g.id === revoked.id).personalization_source, "generic_pair_seed");
+assert.equal((await db.query("select * from public.game_sessions where id=$1", [revoked.id])).rows.length, 0, "REST session source also suppressed");
+assert.equal((await db.query("select * from public.game_rounds where session_id=$1", [revoked.id])).rows.length, 0, "REST hides snapshot topic clues");
+assert.equal((await db.query("select * from public.game_answers where round_id=$1", [revoked.rounds[0].id])).rows.length, 0);
+assert.equal((await action(revoked, "answer", { roundId: revoked.rounds[0].id, choice: 1 })).stage, "closed", "unsafe stale action cannot reveal");
+await position(b, interest, shared("Books and ideas"));
+let withdrawn = await create("mind", false, true);
+await actor(b);
+withdrawn = await action(withdrawn, "join", { publicTopicsConsent: true });
+const withdrawalKey = key();
+const withdrew = await action(withdrawn, "withdraw_personalization", {}, withdrawalKey);
+assert.equal(withdrew.stage, "closed");
+assert.deepEqual(withdrew.rounds, []);
+assert.deepEqual((await action(withdrawn, "withdraw_personalization", {}, withdrawalKey)).rounds, []);
+await actor(a);
+assert.deepEqual((await get(withdrawn.id)).rounds, [], "per-game opt-out suppresses clues for partner too");
+// Withdrawal also suppresses previously revealed choices and shared reflections:
+// preserving their old scene would leak the now-unshared selecting topic.
+let revealedWithdrawal = await create("story", false, true);
+await actor(b);
+revealedWithdrawal = await action(revealedWithdrawal, "join", { publicTopicsConsent: true });
+revealedWithdrawal = await action(revealedWithdrawal, "answer", { roundId: revealedWithdrawal.rounds[0].id, choice: 0 });
+await actor(a);
+revealedWithdrawal = await action(await get(revealedWithdrawal.id), "answer", { roundId: revealedWithdrawal.rounds[0].id, choice: 1 });
+revealedWithdrawal = await action(revealedWithdrawal, "reflect", { kind: "why", body: "A deliberately shared fictional explanation." });
+assert.equal(revealedWithdrawal.rounds[0].state, "revealed");
+await position(b, interest, { ...shared("Books and ideas"), visibility: "private" });
+await actor(a);
+assert.deepEqual((await get(revealedWithdrawal.id)).rounds, []);
+for (const table of ["game_answers", "game_reflections", "game_continuations"]) {
+  assert.equal((await db.query(`select * from public.${table} where round_id=$1`, [revealedWithdrawal.rounds[0].id])).rows.length, 0, `REST revokes ${table}`);
+}
+await position(b, interest, shared("Books and ideas"));
+// Check every relation kind against SQL, with only mutually shared position inputs.
+await db.exec("reset role");
+const graph = id => rpc("internal_game_pair_relations", [id]);
+// Use the still-consented revoked game: a position withdrawal closed it but must
+// never mutate either person's private assessment or per-game permission.
+await position(a, planning, shared("Plan in advance"));
+await position(b, planning, shared("Have one anchor and leave room"));
+await position(a, time, shared("Weekends"));
+await position(b, time, shared("Weekends"));
+assert.deepEqual((await graph(revoked.id)).map(e => e.kind), ["complementary_interests","manageable_difference","practical"]);
+await position(b, interest, shared("Arts and making"));
+assert.equal((await graph(revoked.id))[0].kind, "common_ground");
+await position(b, planning, shared("Keep it largely unplanned"));
+assert.equal((await graph(revoked.id)).some(e => e.kind === "manageable_difference"), false, "no invented tolerance for arbitrary differences");
+// Exhaustive approved categorical matrix agrees with the public pure interface.
+await db.exec("delete from public.feature_states");
+for (const rule of relationRules) {
+  for (const av of rule.values) for (const bv of rule.values) {
+    await position(a, rule.featureId, shared(av));
+    await position(b, rule.featureId, shared(bv));
+    assert.deepEqual(await graph(revoked.id),
+      safePairRelations({ [rule.featureId]: shared(av) }, { [rule.featureId]: shared(bv) }, true, true));
+  }
+  await db.exec("delete from public.feature_states");
 }
 // Notifications are generic connection pointers and must obey per-recipient preferences.
 await db.exec("reset role");
@@ -249,4 +358,4 @@ await db.query("update public.rate_limits set count=60,window_start=date_trunc('
 await actor(a);
 await assert.rejects(() => action(replayed, "close"), /RATE_LIMITED/);
 await db.close();
-console.log("PASS: migration order; six interactive mechanics; independent deeper/public-topic permissions; private/bio invariance; independent hidden answers; REST RLS; atomic reveal/outbox; branches; stale/idempotent transitions; skip; mutual advance; pause; completion; arrangement consent; decline/close; outsider/block/restriction denial; preference-aware opaque notifications; fixed direct-RPC mutation rate limits.");
+console.log("PASS: additive migration order; six mechanics/24 scenes/three rounds; bilateral shareable-position permissions; exhaustive SQL/pure rule parity; private/bio invariance; live feature/per-game revocation across RPC and REST, including revealed history; hidden answers; atomic reveal/outbox; branches; stale/idempotent transitions; skip; mutual advance; pause; completion; arrangement consent; outsider/block/restriction denial; opaque notifications; fixed direct-RPC rate limits.");
