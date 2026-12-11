@@ -1,5 +1,104 @@
 # M08 private profile media — local implementation handoff
 
+## Security follow-up: upload intents / account-erasure fence
+
+Merged the requested latest `master` before this fix. The following supersedes the
+original orphan-failure semantics described further below. No changes to root,
+packages, UI, or migration 120400 in this follow-up.
+
+### Files and protocol
+
+- Updated `src/modules/chat/media.ts`: creates a durable unique upload intent under
+  the account row lock **before Sharp or any Storage call**. Account deletion uses
+  the same account lock when hiding the account. A hidden/deletion-requested
+  account cannot start/register another upload, even using a previously checked
+  actor. Each intent has exactly one upload attempt; no retry reuses its ID/path.
+- New `20261211120800_media_intents.sql`: service-only intent table and narrow RPCs.
+  States: `writing` (worker may still upload), `uncertain` (provider may still
+  write), `registered` (successful registration and no-more-writes ack atomically),
+  `cleanup_pending` (worker has stopped writing; known path needs cleanup),
+  `cleaned` (no write attempted, or completed write removed and metadata absent).
+  All retain random owner-folder paths. Service-role code has SELECT, not direct
+  UPDATE/DELETE grants on intents; authenticated/anon have neither table access nor
+  mutation RPC access.
+- Validation/begin failure attempts a safe no-write acknowledgment. A successful
+  Storage response followed by failed registration first acknowledges
+  `cleanup_pending`, then attempts removal and verifies absence before `cleaned`.
+  A failed acknowledgment leaves the intent blocking erasure, not forgotten.
+- Any unsuccessful/throwing Storage upload is conservatively `uncertain`:
+  removing an object at that instant cannot prove a delayed provider write will
+  not arrive. Neither age, deletion retry, an empty folder, nor a cleanup request
+  clears that state. Crashed `writing` workers likewise do not time out to clean.
+- Updated explicitly delegated `src/modules/trust/deletion.ts`: calls
+  `trust_media_intents_ready` before any deletion work; checks boolean **true**,
+  not merely absence of an RPC error, for storage/session verification.
+- New SQL overrides gate storage receipts, deletion claim, and successful finish
+  on current intent/storage verification, not stale receipts. The storage manifest
+  also finds intent paths with a non-user Storage owner field. Live/uncertain
+  intents invalidate storage receipts. Reconciled registered/cleanup-pending
+  intents become cleaned only once the manifest is empty.
+- Intent FK rows survive ordinary domain purge and remain until actual
+  Auth/account deletion. An account BEFORE DELETE guard rejects any non-cleaned
+  intent, preventing Auth cascades from silently discarding a live writer.
+  Successful Auth deletion cascades the cleaned rows, verified in the local probe.
+
+### Follow-up observed evidence
+
+- `npm run lint`, `npm run typecheck`, `npm run validate:content`: passed.
+  An initial typecheck was run concurrently with `next build`, and failed with
+  disappearing generated `.next/types` files; standalone rerun passed. These two
+  commands share generated files and should not be run concurrently.
+- `npm run smoke:db`: all migrations including 120800 and existing assertions
+  passed in PGlite without a Storage schema.
+- `npm run build`: passed, including a final rerun after all code changes.
+- Temporary `scripts/.media-intents-smoke.ts` (removed after execution), run with
+  `npx tsx scripts/.media-intents-smoke.ts`, passed against all actual migrations
+  and mocked Auth/Storage tables:
+  - intent-before-deletion: empty folder cannot create receipt; stale receipt
+    cannot authorize claim; delayed write then failed registration retains path;
+    non-user Storage owner is found; failed cleanup cannot verify;
+    worker acknowledgment + verified removal permits purge/claim/Auth completion;
+    intent stays until actual Auth cascade and no new intent can start afterward;
+  - deletion-before-intent: new intent denied;
+  - uncertain write: even 10-year-old timestamps, expired processing window,
+    empty Storage, and worker cleanup acknowledgment cannot authorize receipt,
+    claim, successful finish, or Auth cascade;
+  - successful registration updates intent atomically; registered/cleaned IDs
+    cannot be registered again; pre-Storage validation failure can acknowledge
+    no-write cleanup; browser/table and mutation privilege boundaries deny access;
+  - installed Sharp decode/re-encode, <=1600px, EXIF absent, pixel-limit rejection.
+  These are deterministic local SQL **interleaving/state assertions**, not a
+  parallel hosted-worker or actual provider-network concurrency test.
+- Existing broader `npx tsx src/modules/trust/checks/integration-smoke.ts` could
+  not reach its tests: its preexisting order fixture omits required `active_days`
+  (NOT NULL). Not changed under this assignment; primary should repair the fixture.
+
+### Operational limits / rollout requirements
+
+**Drain old pre-intent upload handlers before allowing erasure on the upgraded
+deployment.** Existing old-version requests cannot be retroactively discovered
+from Postgres. This migration cannot fence a worker running the previous code.
+
+There is deliberately no automatic timeout/reaper or UI to force-clear
+`writing`/`uncertain`. They may block erasure indefinitely if a process dies or a
+provider upload outcome is unknown. Explicit operator reconciliation must first
+prove the old worker and provider request can no longer write, then remove any
+objects and verify absence before a privileged reviewed state repair. No
+time-based/empty-folder-only repair is safe; no such force-clear RPC is exposed.
+`cleanup_pending` has a no-more-writes acknowledgment and can be safely reconciled
+by the existing explicit deletion retry path. Registered/cleaned intent history
+is retained until account erasure; no per-intent retention worker was added.
+
+This is safety over availability, not a claim of guaranteed completion. No remote
+migration, real Storage request, hosted Auth deletion, HTTP fault injection, or
+deployment verification was performed. Existing service credentials remain
+trusted; a privileged operator bypassing these checks is outside the fence.
+
+Lesson request for primary: cross-system erasure needs a durable writer fence, not
+just an empty-bucket observation, and ambiguous provider failures must not be
+turned into success by retries/timeouts. Avoid parallel Next build/typecheck
+because they mutate/read the same generated type directory.
+
 ## Owned files / integration
 
 - `src/modules/chat/media.ts`: server-only `listProfileMedia()`,

@@ -67,6 +67,10 @@ async function processDeletion(admin: ReturnType<typeof deletionAdmin>, requestI
     return { id: requestId, status: "pending", message: "This deletion is already being processed or its safe retry window has not opened." };
   }
   try {
+    // An empty folder is not sufficient: an upload that began before hiding the
+    // account may still write. Never age out or cancel a live/uncertain intent.
+    const intents = await admin.rpc("trust_media_intents_ready", { p_request: requestId });
+    if (intents.error || intents.data !== true) throw new Error("upload acknowledgment pending");
     const manifest = await admin.rpc("trust_deletion_storage_manifest", { p_request: requestId });
     if (manifest.error) throw new Error("storage manifest unavailable");
     const objects = (manifest.data as { available: boolean; objects: Array<{ bucket: string; name: string }> }).objects;
@@ -83,7 +87,7 @@ async function processDeletion(admin: ReturnType<typeof deletionAdmin>, requestI
       }
     }
     const storage = await admin.rpc("trust_verify_storage_cleanup", { p_request: requestId });
-    if (storage.error) throw new Error("storage verification pending");
+    if (storage.error || storage.data !== true) throw new Error("storage verification pending");
     // The first attempt also uses Auth's global signOut. This SQL retry erases
     // only the already-hidden subject's sessions and never exposes token values.
     const receipt = await admin.from("privacy_cleanup_receipts").select("scope")
@@ -91,7 +95,7 @@ async function processDeletion(admin: ReturnType<typeof deletionAdmin>, requestI
     if (receipt.error) throw new Error("session receipt unavailable");
     if (!receipt.data) {
       const sessions = await admin.rpc("trust_revoke_deletion_sessions", { p_request: requestId });
-      if (sessions.error) throw new Error("session revocation pending");
+      if (sessions.error || sessions.data !== true) throw new Error("session revocation pending");
     }
     const purge = await admin.rpc("trust_purge_known_scopes", { p_request: requestId });
     if (purge.error) throw new Error("domain purge pending");

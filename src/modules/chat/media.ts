@@ -76,24 +76,55 @@ export async function uploadProfileMedia(request: Request) {
   if (!(file instanceof File) || form.getAll("file").length !== 1 || [...form.keys()].some(key => key !== "file")) {
     throw new AppError("INVALID_INPUT", "Upload one photo at a time.", 400);
   }
-  const output = await normalizePhoto(file);
   const id = crypto.randomUUID();
   const path = `${actor.id}/${crypto.randomUUID()}.jpg`;
   const admin = adminClient();
-  const { error: uploadError } = await admin.storage.from(BUCKET).upload(path, output, {
-    contentType: "image/jpeg", upsert: false, cacheControl: "0",
+  // Persist before Sharp/Storage. Deletion takes the same account lock and must
+  // wait for this worker's no-more-writes acknowledgment, never just a timeout.
+  const { error: intentError } = await admin.rpc("begin_profile_media_upload", {
+    p_id: id, p_owner_id: actor.id, p_path: path,
   });
-  if (uploadError) throw unavailable();
+  if (intentError) {
+    // A transport error may hide a committed begin. No Storage call occurred,
+    // so it is safe to acknowledge this known ID without ever uploading.
+    await admin.rpc("ack_profile_media_upload", { p_id: id, p_state: "cleaned" });
+    throw new AppError("UPLOAD_NOT_STARTED", "Photo upload could not start. Your account may be unavailable or other uploads are pending.", 409);
+  }
+  let output: Buffer;
+  try { output = await normalizePhoto(file); }
+  catch (error) {
+    // No Storage call has happened, and this branch returns without writing.
+    // A failed acknowledgment deliberately leaves a deletion-blocking intent.
+    await admin.rpc("ack_profile_media_upload", { p_id: id, p_state: "cleaned" });
+    throw error;
+  }
+  let uploaded = false;
+  try {
+    const { error: uploadError } = await admin.storage.from(BUCKET).upload(path, output, {
+      contentType: "image/jpeg", upsert: false, cacheControl: "0",
+    });
+    uploaded = !uploadError;
+  } catch { /* A transport failure cannot prove that the provider stopped writing. */ }
+  if (!uploaded) {
+    // Do NOT remove-and-complete: an uncertain provider request may write later.
+    // There is no retry/second upload for this intent, including after this ack.
+    await admin.rpc("ack_profile_media_upload", { p_id: id, p_state: "uncertain" });
+    throw new AppError("CLEANUP_PENDING", "The upload outcome is uncertain. Account erasure will remain blocked until this upload is safely reconciled. Please contact support.", 503);
+  }
   const { error } = await admin.rpc("register_profile_media", {
     p_id: id, p_owner_id: actor.id, p_path: path, p_size_bytes: output.length,
   });
-  if (error) {
-    // Compensate rather than leave an accessible object without a DB reference.
-    const { error: cleanupError } = await admin.storage.from(BUCKET).remove([path]);
-    if (cleanupError) throw new AppError("CLEANUP_PENDING", "Upload failed and storage cleanup could not be confirmed. Please contact support before retrying.", 503);
-    throw new AppError("UPLOAD_NOT_SAVED", "Photo was not saved. Remove an existing photo if you have six, then retry.", 409);
-  }
-  return { id };
+  if (!error) return { id };
+  // Successful Storage response establishes that this one write has finished.
+  // Acknowledge no more writes BEFORE cleanup, so deletion can safely reconcile
+  // the retained path even if this process dies during removal.
+  const ack = await admin.rpc("ack_profile_media_upload", { p_id: id, p_state: "cleanup_pending" });
+  if (ack.error || ack.data !== true) throw new AppError("CLEANUP_PENDING", "Upload was not saved and cleanup is pending. Please contact support.", 503);
+  const { error: cleanupError } = await admin.storage.from(BUCKET).remove([path]);
+  if (cleanupError) throw new AppError("CLEANUP_PENDING", "Upload failed and storage cleanup could not be confirmed. Please contact support before retrying.", 503);
+  const cleaned = await admin.rpc("ack_profile_media_upload", { p_id: id, p_state: "cleaned" });
+  if (cleaned.error || cleaned.data !== true) throw new AppError("CLEANUP_PENDING", "Photo access is revoked, but cleanup verification is pending. Please contact support.", 503);
+  throw new AppError("UPLOAD_NOT_SAVED", "Photo was not saved. Your account may be unavailable or your photo limit was reached.", 409);
 }
 
 export async function deleteProfileMedia(id: string) {
