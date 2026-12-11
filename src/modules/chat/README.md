@@ -1,4 +1,7 @@
 # Chat and notifications
+Private media administration requires server-only `SUPABASE_SECRET_KEY`
+(`sb_secret_…`), never a browser key or legacy JWT API key.
+
 Plain text persisted messages; no HTML, presence, external tracking or E2E encryption
 claim. API uses authenticated participant RPCs with immediate block/state rechecks.
 Client UUID deduplicates retry. Both backward and ascending `(created_at,id)`

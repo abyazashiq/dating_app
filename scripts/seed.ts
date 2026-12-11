@@ -89,7 +89,9 @@ function checkEnvironment(): { url: string; key: string } {
   if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostname)) {
     throw new Error("Remote Supabase requires HTTPS");
   }
-  return { url: url.origin, key: required("SUPABASE_SERVICE_ROLE_KEY") };
+  const key = required("SUPABASE_SECRET_KEY");
+  if (!key.startsWith("sb_secret_")) throw new Error("SUPABASE_SECRET_KEY must be a modern Supabase secret key");
+  return { url: url.origin, key };
 }
 function newJournal(projectUrl: string): Journal {
   const fixtures: Fixture[] = names.map((name, i) => ({

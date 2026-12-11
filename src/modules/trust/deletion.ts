@@ -8,8 +8,8 @@ import { trustRpc } from "./repository";
 // Never export this client. Only deletion-specific operations are permitted here.
 function deletionAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new AppError("DEPENDENCY_UNAVAILABLE", "Deletion service is not configured.", 503);
+  const key = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !key?.startsWith("sb_secret_")) throw new AppError("DEPENDENCY_UNAVAILABLE", "Deletion service is not configured.", 503);
   return createSupabaseClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 

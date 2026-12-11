@@ -41,7 +41,10 @@ Reference: https://vercel.com/docs/functions/limitations#request-body-size.
    requires separate compatibility verification, not an installed adapter claim.
 3. Configure `.env.example` variables securely on host/Supabase. Evaluation/demo
    flags remain enforced. Validate the service role is server-only, actual support
-   contact exists, job secret is random and never public. Never include secrets
+   contact exists, job secret is random and never public. Use modern
+   `SUPABASE_SECRET_KEY` (`sb_secret_…`) privately and
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`) publicly; SQL
+   service_role grants still apply to the modern secret key. Never include secrets
    or seed credentials in build output/artifacts/repository.
 4. Configure Supabase Site URL and precise HTTPS auth callbacks/recovery redirects;
    no wildcard untrusted redirects. Confirm actual email policies. Seed uses

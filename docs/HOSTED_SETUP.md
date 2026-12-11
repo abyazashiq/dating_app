@@ -91,8 +91,8 @@ complete, but this is **not** a clean overall advisor result:
 
 ## Secure owner prerequisites
 
-1. In the ignored root `.env.local`, set `SUPABASE_SERVICE_ROLE_KEY` from this
-   project's API keys dashboard. Never paste it into chat or commit it.
+1. In the ignored root `.env.local`, set `SUPABASE_SECRET_KEY` (`sb_secret_…`) from
+   this project's API keys dashboard. Never paste it into chat or commit it.
 2. Set `SUPPORT_EMAIL` to an actual monitored support contact.
 3. Continue with private-journal ACL setup, actual fictional Auth seed and hosted
    journey checks in `DEPLOYMENT.md`. Auth URL/mail configuration, Vercel plan

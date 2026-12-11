@@ -30,8 +30,8 @@ export async function commitAssessment(input: {
   response: Response | null; correction: Correction | null; evidence: Evidence[]; states: FeatureState[]; withdrawn: string[];
 }): Promise<number> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !secret) throw new AppError("DEPENDENCY_UNAVAILABLE", "Saving requires the configured evaluation database and private server key. Nothing was saved.", 503);
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !secret?.startsWith("sb_secret_")) throw new AppError("DEPENDENCY_UNAVAILABLE", "Saving requires the configured evaluation database and private server key. Nothing was saved.", 503);
   const db = createSupabaseClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await db.rpc("commit_assessment", {
     p_user_id: input.userId, p_expected_revision: input.expectedRevision, p_key: input.key,

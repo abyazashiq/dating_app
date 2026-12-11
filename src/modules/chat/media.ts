@@ -11,8 +11,8 @@ const MAX_BYTES = PROFILE_IMAGE_MAX_BYTES;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function adminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new AppError("DEPENDENCY_UNAVAILABLE", "Photo storage is not configured.", 503);
+  const key = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !key?.startsWith("sb_secret_")) throw new AppError("DEPENDENCY_UNAVAILABLE", "Photo storage is not configured.", 503);
   return createSupabaseClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 function unavailable() {

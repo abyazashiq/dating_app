@@ -42,7 +42,7 @@ Public server seam: `server.ts` exports `getAssessment`, `saveAssessment` and
 body-supplied user ID. All browser reads/writes use protected no-store APIs.
 
 `repository.ts` reads cookie/RLS owner state; saving requires the private
-`SUPABASE_SERVICE_ROLE_KEY` and executes `commit_assessment` (service_role only).
+`SUPABASE_SECRET_KEY` (`sb_secret_…`) and executes `commit_assessment` (service_role only).
 Completed identity onboarding and adult DOB are required; save rechecks under lock.
 The SQL locks the account, deduplicates request hashes, checks session revision,
 appends response history, updates active evidence/states, increments account

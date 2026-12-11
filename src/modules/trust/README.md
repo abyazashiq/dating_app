@@ -132,7 +132,7 @@ membership expiry. The case UI only lists that report's own connection context.
 ### Deletion intentionally fails closed
 
 Only deletion-specific code creates a nonpersistent service-role client.
-`SUPABASE_SERVICE_ROLE_KEY` must be configured server-side. It is not exposed by
+`SUPABASE_SECRET_KEY` (`sb_secret_…`) must be configured server-side. It is not exposed by
 the public API. A request is not marked complete merely because it was accepted.
 Eleven cleanup scopes are required before any Auth deletion claim:
 `identity`, `assessment`, `inference`, `matching`, `membership`, `connections`,

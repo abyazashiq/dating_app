@@ -1,5 +1,6 @@
 /** Offline derivation/guard checks; never supplies credentials or contacts a DB. */
 import assert from "node:assert/strict";
+import { createClient } from "@supabase/supabase-js";
 import { runSeed } from "./seed";
 import { applyFixtureCommand, buildFixtureCommands, fixtureUuid } from "./seed-assessment";
 import { verifyResearchRelease } from "./seed-research";
@@ -76,6 +77,40 @@ async function main(): Promise<void> {
     if (previousMode === undefined) delete process.env.APP_MODE;
     else process.env.APP_MODE = previousMode;
   }
+  const setup = {
+    APP_MODE: "evaluation", PAYMENT_MODE: "demo", ALLOW_REAL_PAYMENTS: "false",
+    ALLOW_LIVE_SIGNUPS: "false", SEED_CONFIRM: "fictional-evaluation-only",
+    NEXT_PUBLIC_SUPABASE_URL: "https://offline-check.example.invalid",
+    SUPABASE_SECRET_KEY: "eyJ.offline-legacy-placeholder.not-a-key",
+  };
+  const previous = Object.fromEntries(Object.keys(setup).map(name => [name, process.env[name]]));
+  try {
+    Object.assign(process.env, setup);
+    await assert.rejects(runSeed(), /SUPABASE_SECRET_KEY must be a modern Supabase secret key/);
+    delete process.env.SUPABASE_SECRET_KEY;
+    await assert.rejects(runSeed(), /Missing environment variable: SUPABASE_SECRET_KEY/);
+  } finally {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
+  // Exercise the installed SDK using a synthetic key and intercepted requests;
+  // no actual credentials, network, Auth accounts or seed journal are involved.
+  let requests = 0;
+  const mockKey = "sb_secret_offline-placeholder-not-a-real-key";
+  const client = createClient("https://offline-check.example.invalid", mockKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: async (input, init) => {
+      assert.equal(new Headers(init?.headers).get("apikey"), mockKey);
+      requests++;
+      return Response.json(String(input).includes("/auth/v1/") ? { users: [] } : []);
+    } },
+  });
+  assert.equal((await client.from("accounts").select("id")).error, null);
+  assert.equal((await client.auth.admin.listUsers()).error, null);
+  assert.equal(requests, 2);
+  console.log("PASS: modern secret-key SDK database/Auth admin requests; legacy/missing seed keys refused offline.");
   console.log(`Offline seed checks: ${profiles.length} plans; minimum ${minimumResponses} real responses / ${minimumDomains} covered domains; direct essentials, actual readiness and natural A/B fit/top-rank pass. Free/mod untouched. Live mode refused. Research contract/complement checks pass on authored inputs, not a remote release.`);
 }
 

@@ -3,6 +3,16 @@
 Log actual mistakes here with date, impact, correction, and prevention. This is not
 a list of hypothetical incidents, and must not contain credentials or private data.
 
+## 2026-12-11 — Use modern API keys in runtime setup
+- Cause: the runtime/server seed configuration retained the master example's
+  legacy service-role key variable while public setup already used publishable keys.
+- Correction: per owner direction and current Supabase guidance, private clients
+  and seed use `SUPABASE_SECRET_KEY` with an `sb_secret_` prefix, not legacy JWT
+  keys. Current setup docs and the ignored empty local placeholder are updated.
+- Prevention: offline seed checks refuse missing/legacy secret keys and exercise
+  the installed SDK's database/Auth admin requests using an intercepted synthetic
+  secret key. SQL service_role grants are roles, not legacy API keys; preserve them.
+
 ## 2026-12-11 — Hosted default privileges differ from disposable PostgreSQL
 - Cause: the local fixture did not reproduce Supabase's independent default
   EXECUTE grants to API roles. Revoking PUBLIC does not revoke a direct anon grant.

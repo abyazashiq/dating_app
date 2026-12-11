@@ -30,7 +30,9 @@ See the [completion queue](docs/REMAINING_WORK.md),
 3. Copy `.env.example` to an ignored `.env.local`; configure your authorized
    Supabase project and application URL privately. Keep `APP_MODE=evaluation`,
    `PAYMENT_MODE=demo`, `ALLOW_REAL_PAYMENTS=false`, `ALLOW_LIVE_SIGNUPS=false`.
-   Never use a service-role key in a `NEXT_PUBLIC_*` variable.
+   Use `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_…` for public clients
+   and `SUPABASE_SECRET_KEY=sb_secret_…` for the server. Never put a secret key in
+   a `NEXT_PUBLIC_*` variable. Legacy JWT API keys are not used.
 4. Have the primary review/integrate migrations under `supabase/migrations` in
    filename order, including cross-module integration migrations, then apply them
    using the authorized Supabase workflow. Never remote-reset the database.
@@ -73,7 +75,7 @@ A normal Node production host runs
 ## Fictional evaluation seed
 
 Owner-only; requires applied identity/membership migrations and an actual
-`SUPABASE_SERVICE_ROLE_KEY`. The script **does not load any env file**. Inject the
+`SUPABASE_SECRET_KEY` (`sb_secret_…`). The script **does not load any env file**. Inject the
 required `.env.example` values securely into the shell process; do not paste
 secret-valued commands into shared history or logs. Additionally set:
 

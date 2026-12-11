@@ -8,6 +8,12 @@ anonymous REST denials. Zero application accounts; no Auth seed or deployment.
 Ignored `.env.local` now exists but server key and support contact remain absent.
 The historical local checkpoint below predates this provisioning.
 
+Owner-directed key update: private clients/seed now require `SUPABASE_SECRET_KEY`
+(`sb_secret_…`); actual public configuration has the modern publishable prefix.
+Offline missing/legacy seed rejection and mocked SDK database/Auth admin checks
+passed. Lint/build/sequential typecheck/content/docs/host-limit checks passed.
+Actual secret remains unconfigured; no hosted secret-authentication pass claimed.
+
 ## Final integrated local checkpoint — 2026-12-11
 
 Scope: integrated completion wave, **not hosted acceptance**. The master remained

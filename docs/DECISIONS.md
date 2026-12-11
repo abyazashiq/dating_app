@@ -1,5 +1,16 @@
 # Decisions
 
+## D014 — Modern Supabase API keys (2026-12-11)
+Owner explicitly requested publishable/secret API keys instead of deprecated
+JWT-based anon/service_role keys. Public clients retain
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`); private clients and
+the owner-only seed now require `SUPABASE_SECRET_KEY` (`sb_secret_…`), with no
+legacy fallback. This supersedes the master environment example's legacy key
+name without editing the controlling specification. SQL role `service_role`
+remains correct: modern secret keys map to that role and still bypass RLS.
+No keys are rotated/deactivated by this source change. Official guidance:
+https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys.
+
 ## D009 — Completion wave and access supersession (2026-12-11)
 The owner authorized implementation after the completion audit. D003/D007 record
 the original unavailable-access/local-handoff decision, not current account access.
