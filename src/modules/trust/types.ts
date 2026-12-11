@@ -9,7 +9,8 @@ export const reportSchema = targetSchema.extend({
 }).strict();
 export const moderationSchema = z.object({
   reportId: z.uuid(),
-  action: z.enum(["review", "warn", "restrict", "suspend", "restore", "dismiss"]),
+  action: z.enum(["review", "warn", "restrict", "suspend", "restore", "dismiss", "restore_credit"]),
+  connectionId: z.uuid().optional(),
   reason: z.string().trim().min(10).max(1000),
   version: z.number().int().positive(),
 }).strict();

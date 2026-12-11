@@ -35,13 +35,24 @@ external research release or proof of anonymity/differential privacy.
 
 ## Operational metrics
 
+`20261211120400_trust_integration.sql` replaces initial null metric stubs with
+actual joins over the implemented membership/payment/connection/outcome tables.
 Actual counts from evaluation accounts, excluding staff and deleted accounts.
 Separately count active, paused, suspended, exited-with-unknown-outcome, last-active
 unknown, inactivity over 30 days, self-reported positive/dissatisfied/unknown and
 no feedback. States overlap and there is no invented conversion rate.
-Membership activations, mutual interests, qualified introductions and classified
-exits remain **null/unavailable**, not zero or fake achievements, until owning
-modules supply approved queries. No real business traction is claimed.
+Demo activations/paying-cohort denominator require succeeded simulated order and
+payment records attached to memberships. Mutual interests count persisted bilateral
+connections; qualified introductions count qualified state or both confirmations,
+including closed qualified connections. Latest explicit exit feedback separates
+`found_connection`, `dissatisfied`, and unknown/no response, and is counted as an
+exit only when discovery is exited. Experience feedback remains separately labelled.
+There is no inferred conversion rate or real business traction claim.
+
+All known research consent/history/feedback rows are erased and verified by the
+scoped deletion pipeline. Synthetic research fixtures contain no member IDs and
+are not affected by app-account erasure. The predefined aggregate/suppression
+boundary is unchanged.
 
 Routes: `/admin/metrics`, `/admin/research`;
 GET/POST `/api/v1/research/consent`; POST `/api/v1/research/outcome`;

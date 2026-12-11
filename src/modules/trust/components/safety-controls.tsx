@@ -16,13 +16,13 @@ export function SafetyControls({ initialTarget = "" }: { initialTarget?: string 
     try {
       const result = await privateRequest<{ id: string }>(block ? "/api/v1/blocks" : "/api/v1/reports", "POST",
         block ? { targetId } : { targetId, category, notes, evidence, evidenceNoticeAccepted: accepted });
-      setStatus(block ? "Block saved. Pair access is denied by the trust gate; connection closure and credit release require the integration consumer." : `Report received. Your private case ID is ${result.id}. This did not block the member.`);
+      setStatus(block ? "Block saved. Pair connections and activities are closed, and unconsumed reservations were released in the same transaction." : `Report received. Your private case ID is ${result.id}. This did not block the member.`);
     } catch (error) { setStatus(error instanceof Error ? error.message : "This action could not be saved."); }
     finally { setBusy(false); }
   }
   return <section className={styles.card}>
     <h2>Block or report a member</h2>
-    <p>In the evaluation, use the member ID supplied by a profile or connection. Do not include addresses, passwords, private questionnaire answers or unnecessary third-party information.</p>
+    <p>Use a member ID from a recommendation or connection you have actually received. Unknown same-cohort IDs are not accepted. Do not include addresses, passwords, private questionnaire answers or unnecessary third-party information.</p>
     <fieldset disabled={busy}>
       <label>Member ID<input required value={targetId} onChange={e => setTarget(e.target.value)} /></label>
       <button disabled={!targetId} onClick={() => act(true)}>Block member</button>

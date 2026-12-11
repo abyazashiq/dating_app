@@ -29,33 +29,9 @@ export async function ownTrustSettings(userId: string) {
 }
 
 /** Explicit ownership and field projections; shared conversation data is excluded. */
-export async function exportOwnData(userId: string) {
-  const db = await createClient();
-  const sources = [
-    { table: "accounts", owner: "id", fields: "id,role,mode,cohort,status,dob,onboarding_complete,discovery_state,last_active,profile_version" },
-    { table: "member_profiles", owner: "user_id", fields: "display_name,city_id,bio,gender,intention,avatar_seed" },
-    { table: "partner_preferences", owner: "user_id", fields: "min_age,max_age,genders,city_ids,intentions" },
-    { table: "consents", owner: "user_id", fields: "purpose,version" },
-    { table: "reports", owner: "reporter_id", fields: "id,category,status,created_at" },
-    { table: "privacy_requests", owner: "subject_id", fields: "id,kind,status,created_at,completed_at" },
-    { table: "research_consent", owner: "user_id", fields: "scope,version,active,updated_at" },
-    { table: "research_consent_history", owner: "user_id", fields: "version,active,created_at" },
-    { table: "trust_settings", owner: "user_id", fields: "notifications_enabled,focus_mode,updated_at" },
-    { table: "metric_events", owner: "user_id", fields: "outcome,updated_at" },
-  ] as const;
-  const sections: Record<string, unknown> = {};
-  const unavailable: string[] = [];
-  await Promise.all(sources.map(async ({ table, owner, fields }) => {
-    const { data, error } = await db.from(table).select(fields).eq(owner, userId).limit(1000);
-    if (error) unavailable.push(table);
-    else sections[table] = data;
-  }));
-  return {
-    generatedAt: new Date().toISOString(),
-    status: "partial" as const,
-    sections,
-    unavailable: unavailable.sort(),
-    omitted: ["partner identifiers and private data", "shared messages and submitted evidence", "assessment, inference, matching, membership, connections, games, chat and media exports await domain adapters"],
-    limit: "At most 1,000 records per section. This is not yet a complete portability export.",
-  };
+export async function exportOwnData() {
+  return trustRpc<{
+    generatedAt: string; status: "complete" | "partial"; sections: Record<string, unknown>;
+    unavailable: string[]; redactions: string;
+  }>("trust_export_own_data");
 }

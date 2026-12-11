@@ -9,7 +9,8 @@ export function requireModerator(actor: Actor) {
 }
 export const getSettings = (actor: Actor) => ownTrustSettings(actor.id);
 export async function getOwnExport(actor: Actor) {
-  const data = await exportOwnData(actor.id);
+  if (!actor.id) throw new AppError("UNAUTHENTICATED", "Sign in to export your data.", 401);
+  const data = await exportOwnData();
   const requestId = await trustRpc<string>("trust_record_export");
   return { ...data, requestId };
 }
@@ -17,7 +18,7 @@ export const updateSettings = (input: { notificationsEnabled: boolean; focusMode
   trustRpc("trust_update_settings", { p_notifications: input.notificationsEnabled, p_focus: input.focusMode, p_pause: input.pauseDiscovery });
 export async function blockUser(targetId: string) {
   const id = await trustRpc<string>("trust_block", { p_target: targetId });
-  return { id, blocked: true, lifecycle: "Credit release and connection closure await the integration outbox consumer." };
+  return { id, blocked: true, lifecycle: "Pair connections closed, activities stopped and unconsumed reservations released atomically." };
 }
 export const unblockUser = (targetId: string) => trustRpc<boolean>("trust_unblock", { p_target: targetId });
 export async function reportUser(input: ReportInput) {
@@ -28,10 +29,15 @@ export async function reportUser(input: ReportInput) {
 }
 export async function getReports(actor: Actor) {
   requireModerator(actor);
-  return trustRpc<Array<{ id: string; target_id: string | null; category: string; notes: string; evidence: string; status: string; severity: string; version: number; created_at: string }>>("trust_report_queue");
+  return trustRpc<Array<{ id: string; target_id: string | null; category: string; notes: string; evidence: string; status: string; severity: string; version: number; created_at: string;
+    connections: Array<{ id: string; state: string; reporterCredit: string | null }> }>>("trust_moderation_cases");
 }
 export async function moderate(actor: Actor, input: ModerationInput) {
   requireModerator(actor);
+  if (input.action === "restore_credit") {
+    if (!input.connectionId) throw new AppError("INVALID_INPUT", "Select the reported connection for a credit restoration.", 400);
+    return trustRpc("trust_restore_credit", { p_report: input.reportId, p_connection: input.connectionId, p_reason: input.reason, p_version: input.version });
+  }
   return trustRpc("trust_moderate", { p_report: input.reportId, p_action: input.action, p_reason: input.reason, p_version: input.version });
 }
 export async function pairAllowed(a: string, b: string) {

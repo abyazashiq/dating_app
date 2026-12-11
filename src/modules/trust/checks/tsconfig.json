@@ -1,0 +1,13 @@
+{
+  "extends": "../../../../tsconfig.json",
+  "compilerOptions": { "incremental": false },
+  "include": [
+    "../../../../next-env.d.ts",
+    "../**/*.ts",
+    "../**/*.tsx",
+    "../../research/**/*.ts",
+    "../../research/**/*.tsx",
+    "../../../../app/(member)/settings/**/*.tsx"
+  ],
+  "exclude": ["../../../../node_modules"]
+}

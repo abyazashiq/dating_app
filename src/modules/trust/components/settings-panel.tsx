@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { privateRequest } from "./request";
 import styles from "./panel.module.css";
@@ -14,7 +13,6 @@ type Settings = {
   research: { current: { active: boolean }; history: Array<{ active: boolean; version: string; created_at: string }> };
 };
 export function SettingsPanel() {
-  const router = useRouter();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("Loading your private settings…");
@@ -25,6 +23,7 @@ export function SettingsPanel() {
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [deleted, setDeleted] = useState(false);
+  const [deletionComplete, setDeletionComplete] = useState(false);
   async function refresh() {
     const data = await privateRequest<Settings>("/api/v1/privacy/settings");
     setSettings(data); setNotifications(data.preferences.notifications_enabled);
@@ -52,18 +51,24 @@ export function SettingsPanel() {
     <p className={styles.intro}>Choose what you share, take a pause, or leave. Research is always separate from dating. Every profile in this evaluation is fictional.</p>
     <nav className={styles.nav} aria-label="Account links"><Link href="/profile">My profile</Link><Link href="/membership">Membership & credits</Link><Link href="/safety">Safety & contact</Link><Link href="/legal/privacy">Privacy notice</Link></nav>
     {status && <p role="status" className={styles.status}>{status}</p>}
-    {!settings && <button className={styles.button} disabled={busy} onClick={() => run(async () => { await refresh(); return "Settings loaded."; })}>Retry loading settings</button>}
-    {deleted ? <p className={styles.status}>Your account is hidden. Keep the request ID above for support. Deletion is pending; this is not an erasure completion receipt.</p> : <fieldset disabled={busy || !settings} className={styles.grid}>
+    {!settings && !deleted && <button className={styles.button} disabled={busy} onClick={() => run(async () => { await refresh(); return "Settings loaded."; })}>Retry loading settings</button>}
+    {deleted ? <p className={styles.status}>{deletionComplete ? "Application data cleanup and Auth erasure have been verified. Provider backups follow their retention schedules." : "Your account is hidden. Keep the request ID above for support. Cleanup or Auth erasure is still pending; this is not a completion receipt."}</p> : <fieldset disabled={busy || !settings} className={styles.grid}>
       <section className={styles.card}>
         <h2>Your pace</h2>
         <label><input type="checkbox" checked={notifications} onChange={e => setNotifications(e.target.checked)} />In-app notification preference</label>
         <label><input type="checkbox" checked={focus} onChange={e => setFocus(e.target.checked)} />Focus on existing connections</label>
         <label><input type="checkbox" checked={pause} onChange={e => setPause(e.target.checked)} />Pause discovery now</label>
-        <p>Preferences are saved here. Discovery and notification delivery must honor them through module integration. Pausing does not erase conversations or claim a successful outcome. Resume through an eligibility check, not automatic paid activation.</p>
+        <p>Pause and focus both stop new discovery and the active membership delivery clock. Existing conversations remain available. Turning focus off does not resume the clock until you explicitly resume discovery.</p>
         <button onClick={() => run(async () => {
           await privateRequest("/api/v1/privacy/settings", "POST", { notificationsEnabled: notifications, focusMode: focus, pauseDiscovery: pause });
-          setPause(false); return "Preferences saved. Any selected pause is now recorded.";
+          setPause(false); return focus || pause ? "Preferences saved. Discovery and the membership delivery clock are paused." : "Preferences saved. Discovery was not automatically resumed.";
         })}>Save preferences</button>
+        <button onClick={() => run(async () => {
+          await privateRequest("/api/v1/privacy/settings", "POST", { notificationsEnabled: notifications, focusMode: false, pauseDiscovery: false });
+          setFocus(false);
+          await privateRequest("/api/v1/me/discovery", "PATCH", { state: "active" });
+          return "Discovery resumed after the server eligibility check. The applicable membership delivery clock is running.";
+        })}>Resume discovery</button>
       </section>
       <section className={styles.card}>
         <h2>Research is a separate choice</h2>
@@ -94,14 +99,15 @@ export function SettingsPanel() {
       </section>
       <section className={styles.card}>
         <h2>Your data</h2>
-        <p>Download the currently integrated own-data sections as authenticated JSON. Partner identifiers, messages and private answers are excluded. This export is clearly marked partial until all domain adapters are connected.</p>
+        <p>Download your account, profile, consent, assessment, inference, membership, credit, activity and privacy data as authenticated JSON. Only your authored messages are included, with known member names and contact identifiers redacted; partner messages and private answers are excluded.</p>
         <button onClick={() => run(async () => {
-          const data = await privateRequest("/api/v1/privacy/export", "POST");
+          const data = await privateRequest<{ status: string; unavailable: string[] }>("/api/v1/privacy/export", "POST");
           const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-          const link = document.createElement("a"); link.href = url; link.download = "common-ground-own-data-partial.json";
+          const link = document.createElement("a"); link.href = url; link.download = "common-ground-own-data.json";
           link.click(); URL.revokeObjectURL(url);
-          return "Partial own-data export downloaded. The file lists missing sections and redactions.";
-        })}>Download partial export</button>
+          await refresh();
+          return data.status === "complete" ? "Own-data export downloaded. The file explains deliberate partner-data redactions." : `Partial export downloaded. Missing sections: ${data.unavailable.join(", ")}.`;
+        })}>Download own-data export</button>
         <details><summary>Data request status</summary><ul className={styles.list}>
           {settings?.requests.map(item => <li key={item.id}>{item.kind} · {item.status} · {item.id}</li>)}
           {!settings?.requests.length && <li>No recorded data requests.</li>}
@@ -109,20 +115,28 @@ export function SettingsPanel() {
       </section>
       <section className={styles.card}>
         <h2>Tell us how it went</h2>
-        <p>Optional self-reported feedback, not a verified relationship outcome. Inactivity is never counted as success.</p>
-        {(["positive", "dissatisfied", "unknown"] as const).map(outcome => <button key={outcome} onClick={() => run(async () => {
-          await privateRequest("/api/v1/research/outcome", "POST", { outcome }); return "Your self-reported feedback was saved.";
-        })}>{outcome === "positive" ? "A positive experience" : outcome === "dissatisfied" ? "Not satisfied" : "Prefer not to say"}</button>)}
+        <p>Optional self-reported feedback, not a verified relationship outcome. Saving feedback does not leave discovery. Inactivity is never counted as success.</p>
+        {([
+          ["found_connection", "Found a connection"], ["exploring", "Still exploring"], ["taking_break", "Taking a break"],
+          ["dissatisfied", "Not satisfied"], ["prefer_not_to_say", "Prefer not to say"],
+        ] as const).map(([category, label]) => <button key={category} onClick={() => run(async () => {
+          await privateRequest("/api/v1/me/outcome", "POST", { category }); return "Your self-reported outcome was saved.";
+        })}>{label}</button>)}
+        <button onClick={() => run(async () => {
+          await privateRequest("/api/v1/me/discovery", "PATCH", { state: "exited" });
+          return "You have left discovery. The delivery clock is stopped; your account remains available.";
+        })}>Leave discovery (keep account)</button>
       </section>
       <section className={`${styles.card} ${styles.danger}`}>
         <h2>Leave & request deletion</h2>
-        <p>Re-enter your password. This immediately hides your account and denies application access. Cleanup and Auth deletion remain pending until verified. Shared safety evidence may need limited retention; provider backups cannot be erased instantly.</p>
+        <p>Re-enter your password. This hides your account, closes introductions, releases unconsumed reservations and stops delivery clocks before cleanup. Shared conversations and activities are erased with your connections. Safety case metadata is retained with identifying prose removed. Completion is shown only after storage, domain data, sessions and Auth erasure are verified; failed steps remain retryable. Provider backups cannot be erased instantly.</p>
         <label>Password<input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} /></label>
         <label>Type DELETE MY ACCOUNT<input value={confirmation} autoComplete="off" onChange={e => setConfirmation(e.target.value)} /></label>
         <button disabled={!password || confirmation !== "DELETE MY ACCOUNT"} onClick={() => run(async () => {
           try {
-            const result = await privateRequest<{ id: string; message: string }>("/api/v1/privacy/deletion", "POST", { password, confirmation });
-            setDeleted(true); return `Request ${result.id}. ${result.message}`;
+            const result = await privateRequest<{ id: string; status: string; message: string }>("/api/v1/privacy/deletion", "POST", { password, confirmation });
+            setDeleted(true); setDeletionComplete(result.status === "completed"); setSettings(null);
+            return `Request ${result.id}. ${result.message}`;
           } finally { setPassword(""); setConfirmation(""); }
         })}>Hide account & request deletion</button>
       </section>
@@ -131,7 +145,18 @@ export function SettingsPanel() {
       const db = createClient(); const { error } = await db.auth.signOut();
       if (error) throw new Error("Sign out failed. Try again.");
       setSettings(null); setPassword(""); setConfirmation("");
-      router.replace("/login"); router.refresh(); return "Signed out.";
+      try {
+        navigator.serviceWorker?.controller?.postMessage({ type: "CLEAR_APP_CACHES" });
+        if ("caches" in window) {
+          const names = await window.caches.keys();
+          await Promise.all(names.filter(name => name.startsWith("common-ground-public-"))
+            .map(name => window.caches.delete(name)));
+        }
+      } finally {
+        // A full same-origin document navigation destroys private router/JS state.
+        window.location.assign(new URL("/login", window.location.origin).href);
+      }
+      return "Signed out.";
     })}>Sign out</button>}
   </main>;
 }
