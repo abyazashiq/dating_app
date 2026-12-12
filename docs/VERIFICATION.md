@@ -1,5 +1,28 @@
 # Observed verification — local handoff
 
+## Current supersession — 2026-12-13
+
+Source `4f87560` built and deployed via authorized Vercel CLI on Hobby, Node24,
+iad1: https://common-ground-evaluation.vercel.app. Production build succeeded
+from 432 uploaded files; private/env/worktree files explicitly excluded.
+Actual HTTPS browser checks passed:
+- Independent A/B Auth login, session persistence, sufficient supply and bilateral
+  recommendations; A/B still unconnected, no reserved/consumed credits.
+- Cross-user private profile REST denial, free discovery denial, genuine no supply.
+- 390px mobile, 1440px desktop and 320px dark: public routes, keyboard focus, no
+  overflow/runtime errors, manifest, actual service-worker allowlisted cache and
+  neutral offline fallback for private navigation; private API denial/no-store.
+
+Local root gates: lint, content/docs/host limits/seed checks, production build then
+standalone typecheck; full 33-migration DB smoke; arrangement pure/SQL; incremental
+1,042 oracle transitions and 13 SQL commits; communication two replays; games
+1,086 SQL/pure parity comparisons; rights 46 assertions.
+All 62 hosted public tables have RLS, anon public execute zero, authority v6.
+Seed complete, 34 accounts/31 memberships/32 assessments/one aggregate release.
+These observations supersede historical partial seed/support/types/deployment
+claims below. Full lifecycle/provider media/privacy/concurrency, email delivery,
+manual PWA install, human review and provenance gaps remain; no final acceptance.
+
 ## Current audit snapshot — 2026-12-12
 
 `COMPLETION_AUDIT.md` supersedes stale blocker statements below. Modern secret

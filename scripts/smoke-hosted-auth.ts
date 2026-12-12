@@ -18,8 +18,13 @@ let stage = "validate private configuration";
 
 async function main() {
   const base = process.env.SMOKE_BASE_URL || "http://127.0.0.1:3210";
-  assert.ok(["127.0.0.1", "localhost"].includes(new URL(base).hostname),
-    "This smoke is a local production app with a hosted backend, not HTTPS acceptance");
+  const destination = new URL(base);
+  const local = destination.protocol === "http:" &&
+    ["127.0.0.1", "localhost"].includes(destination.hostname);
+  const production = destination.origin === "https://common-ground-evaluation.vercel.app";
+  assert.ok((local || production) && !destination.username && !destination.password &&
+    destination.pathname === "/" && !destination.search && !destination.hash,
+  "Smoke credentials are restricted to localhost or the exact authorized production HTTPS origin");
   const journal = JSON.parse(await readFile("private/evaluation.credentials.json", "utf8")) as Journal;
   assert.equal(journal.projectUrl, process.env.NEXT_PUBLIC_SUPABASE_URL);
   assert.equal(journal.integrations.assessment?.complete, true);

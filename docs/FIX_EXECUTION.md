@@ -194,7 +194,10 @@ Recorded **before this corrective seed change**, after the original seed complet
 - Acceptance: real pushed/deployed revision, HTTPS journeys/PWA/install/offline/
   private-cache checks and documented operator/evaluator handoff.
 - **Before status:** access authorized; host eligibility/config/deployment pending.
-- **After:** not yet deployed.
+- **After:** source `4f87560` deployed on Hobby/Node24/iad1 as
+  `8JH3Z7iUVfvcaLbiQ8GChiCr1fhX`, aliased to
+  https://common-ground-evaluation.vercel.app. HTTPS A/B browser subset and
+  public mobile/desktop/dark/offline/cache checks pass. Full acceptance remains.
 - **2026-12-13 owner/provider evidence:** owner confirmed personally owned unpaid
   portfolio/job-application demo, not client/company commercial operation. Actual
   team plan is Hobby. After owner disabled data sharing in dashboard, read-only
@@ -207,7 +210,8 @@ Recorded **before this corrective seed change**, after the original seed complet
   Node baseline corrected from auto-selected 26.x to 24.x. `.vercelignore`
   explicitly excludes private/env/worktree/build files. Owner reports Supabase
   Site URL and both exact callback/recovery URLs saved; this is owner attestation,
-  not independently observed email delivery. No deployment or push yet.
+  not independently observed email delivery. Deployment is now observed; push
+  remains unobserved.
 
 ## F10 — Integration, documentation and final gates
 
@@ -222,6 +226,14 @@ Recorded **before this corrective seed change**, after the original seed complet
 - **After:** pending.
 
 ## Execution journal
+
+### HTTPS smoke extension — requirements before change (2026-12-13)
+The existing hosted-backend browser smoke deliberately permits localhost only.
+After actual deployment, extend its destination guard to permit only the exact
+assigned production HTTPS origin, without wildcard/subdomain matching, URL
+credentials, custom ports or non-root paths. Never send private fixture
+credentials to an arbitrary `SMOKE_BASE_URL`. Keep original A/B credits and
+connections untouched. Passing this subset does not mean full HTTPS acceptance.
 
 | Date | Item | Action / evidence | Result / limitation |
 |---|---|---|---|
@@ -238,3 +250,4 @@ Recorded **before this corrective seed change**, after the original seed complet
 | 2026-12-13 | F02/F04 | Reviewed integration; arrangement pure/SQL, incremental oracle/SQL, full DB smoke | Passed; v5 then forward v6 migrations applied remotely; all 62 public tables have RLS, anon function execute count zero |
 | 2026-12-13 | F06 | Production build then standalone typecheck, lint; communication/games/rights suites | Passed; communication replayed all 33 migrations twice; rights 46 assertions, games 1,086 SQL/pure parity comparisons |
 | 2026-12-13 | F05/F06a | Additive seed complete; actual hosted Auth browser smoke | Passed; 34 accounts, 31 memberships, 32 assessment sessions, one aggregate release, zero connections |
+| 2026-12-13 | F09 | `vercel deploy --prod` from 4f87560; exact-production-origin hosted Auth smoke; `npm run smoke:browser` against HTTPS | Build/alias and all selected checks passed; no full lifecycle/manual install/mail delivery claim |

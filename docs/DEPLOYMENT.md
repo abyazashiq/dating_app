@@ -11,12 +11,16 @@ incomplete; these checks are not full lifecycle acceptance.
 Owner confirmed personal unpaid demo use. Vercel API verifies Hobby and
 data-sharing consent refused after owner's dashboard change. Project
 `common-ground-evaluation` exists, linked to the authorized repository; assigned
-domain is `https://common-ground-evaluation.vercel.app`, **not yet deployed**.
+domain is `https://common-ground-evaluation.vercel.app`, **now deployed**.
 Production modern keys and demo/evaluation flags configured privately. Project
 Node version is 24.x. Upload boundary excludes env/private/worktree artifacts.
 Owner attests production Supabase Site URL and exact normal/recovery callbacks
 saved; actual confirmation/recovery email delivery remains unverified.
-No GitHub push or deployed revision observed yet. Historical notes below remain
+Deployment `8JH3Z7iUVfvcaLbiQ8GChiCr1fhX` built source `4f87560` on Node24 in
+iad1 and aliased successfully. HTTPS A/B Auth/supply/discovery/denials and public
+320/390/1440 browser/SW/offline/no-private-cache checks pass. No full lifecycle
+acceptance or manual PWA install claimed. No GitHub push observed yet.
+Historical notes below remain
 for provenance and are superseded where this paragraph states newer evidence.
 
 ## Observed status (primary local handoff, 2026-12-11)
