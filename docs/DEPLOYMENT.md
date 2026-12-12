@@ -19,7 +19,10 @@ saved; actual confirmation/recovery email delivery remains unverified.
 Deployment `8JH3Z7iUVfvcaLbiQ8GChiCr1fhX` built source `4f87560` on Node24 in
 iad1 and aliased successfully. HTTPS A/B Auth/supply/discovery/denials and public
 320/390/1440 browser/SW/offline/no-private-cache checks pass. No full lifecycle
-acceptance or manual PWA install claimed. No GitHub push observed yet.
+acceptance or manual PWA install claimed. Actual authorized
+`git push origin master` succeeded through `4cbab3d` (including all application
+fixes and deployment evidence). CLI deployment above was built from `4f87560`;
+do not conflate a later Git-triggered build with that observed deployment.
 Historical notes below remain
 for provenance and are superseded where this paragraph states newer evidence.
 

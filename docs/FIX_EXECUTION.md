@@ -211,7 +211,7 @@ Recorded **before this corrective seed change**, after the original seed complet
   explicitly excludes private/env/worktree/build files. Owner reports Supabase
   Site URL and both exact callback/recovery URLs saved; this is owner attestation,
   not independently observed email delivery. Deployment is now observed; push
-  remains unobserved.
+  succeeded through `4cbab3d` with actual `git push origin master`.
 
 ## F10 — Integration, documentation and final gates
 
@@ -251,3 +251,4 @@ connections untouched. Passing this subset does not mean full HTTPS acceptance.
 | 2026-12-13 | F06 | Production build then standalone typecheck, lint; communication/games/rights suites | Passed; communication replayed all 33 migrations twice; rights 46 assertions, games 1,086 SQL/pure parity comparisons |
 | 2026-12-13 | F05/F06a | Additive seed complete; actual hosted Auth browser smoke | Passed; 34 accounts, 31 memberships, 32 assessment sessions, one aggregate release, zero connections |
 | 2026-12-13 | F09 | `vercel deploy --prod` from 4f87560; exact-production-origin hosted Auth smoke; `npm run smoke:browser` against HTTPS | Build/alias and all selected checks passed; no full lifecycle/manual install/mail delivery claim |
+| 2026-12-13 | F09/F10 | Post-smoke lint/typecheck/docs checks; commit 4cbab3d and actual `git push origin master` | Passed; remote advanced from 2857cac to 4cbab3d, including all reviewed fixes; full product acceptance incomplete |

@@ -12,15 +12,15 @@ Baseline `e9599e8`: integrated local implementation, 20 migrations; historical g
 in `VERIFICATION.md`. Vercel authentication, project-scoped Supabase access and a
 GitHub dry-run push were observed. Hosted schema/types and anonymous REST denials
 are now observed in `HOSTED_SETUP.md`. Production deployment of `4f87560` is live
-at https://common-ground-evaluation.vercel.app. Actual push and full lifecycle
-acceptance remain separate gates.
+at https://common-ground-evaluation.vercel.app. Actual push through `4cbab3d`
+succeeded; full lifecycle acceptance remains a separate gate.
 Latest source/status reconciliation: `COMPLETION_AUDIT.md`. Modern runtime keys
 and support email are now supplied. F01 now renders validated request-time support
 contact, checked in a production-localhost browser. Original and additive seed
 completed. Real HTTPS A/B login/supply/discovery and public browser/offline checks
 pass; full journeys remain incomplete. Evidence is in `FIX_EXECUTION.md`.
 Repository: https://github.com/abyazashiq/dating_app (remote configured; pushed
-revision not verified). Supabase project: `zmiblgenvquuyvowkruc`.
+revision `4cbab3d` verified by successful actual push). Supabase project: `zmiblgenvquuyvowkruc`.
 
 Statuses: **open**, **implementing**, **local evidence**, **hosted pending**,
 **owner/provider dependency**, **accepted**. Only observed results move a task.
@@ -50,7 +50,7 @@ Do not derive a completion percentage from the checklist's local checkmarks.
 | W18 Hosted schema/types | Primary / hosted evidence, follow-up pending | §§15,18; T05,D02 | 33 migrations applied; 62 public tables all RLS; model v6, anon execute zero. History reconciliation and advisor follow-up remain in HOSTED_SETUP.md | Local gates,W17 |
 | W19 Actual evaluator seed | Primary / hosted evidence | §18; D02,M04,M06,R01 | Preserved original journal; original/additive seed complete; 34 accounts, 31 memberships, 32 assessments, one aggregate release; A/B unconnected, no reserved/consumed credits | W18 |
 | W20 Provider journeys/races | Primary / partial hosted evidence | §18.1; D03 and operational IDs | HTTPS independent A/B login/supply/reciprocal discovery and cross-user/free/no-supply denials pass. Full pay/match/reveal/chat/qualification/privacy/media/concurrency remain | W19 |
-| W21 Push/deployment | Primary / deployment observed, push pending | §§17–18; D01–D04 | Source 4f87560 built/deployed on Hobby, iad1, Node24; https://common-ground-evaluation.vercel.app. Reviewed GitHub push remains | W14–W20 |
+| W21 Push/deployment | Primary / observed, acceptance incomplete | §§17–18; D01–D04 | Source 4f87560 built/deployed on Hobby, iad1, Node24; https://common-ground-evaluation.vercel.app. Actual GitHub push through 4cbab3d succeeded; full acceptance remains | W14–W20 |
 | W22 Hosted acceptance/handoff | Primary / partial hosted evidence | §§4.3,18.1,20–22; D03–D05 | HTTPS 320/390/1440 public keyboard/manifest/SW/offline/no-private-cache checks pass; full lifecycle, manual install and handoff remain | W21 |
 
 ## Provider-backed acceptance matrix
