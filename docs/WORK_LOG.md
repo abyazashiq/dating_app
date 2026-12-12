@@ -1,5 +1,16 @@
 # Build recovery checkpoint
 
+## Current recovery/audit — 2026-12-12
+
+Source `fb9eb52`; master/source audit in `COMPLETION_AUDIT.md`, executable queue
+in `REMAINING_WORK.md`. Modern keys/support configured and actual privileged
+database/Auth preflight passed. 31 migrations applied remotely. Seed was
+interrupted by tooling restart after 28 Auth/app accounts and 25 bootstrap
+memberships; assessment/research completion is pending. Preserve private journal.
+No current seed node process observed; recheck before handling its stale lock.
+Do not repeat the historical no-access/empty-database blockers below.
+Temporary production preview was intentionally stopped; no deployment/push yet.
+
 Authority and document relationships: `README.md` (this directory).
 
 ## Active completion wave — 2026-12-11

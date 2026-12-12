@@ -3,6 +3,18 @@
 Log actual mistakes here with date, impact, correction, and prevention. This is not
 a list of hypothetical incidents, and must not contain credentials or private data.
 
+## 2026-12-12 — Current status must supersede historical handoffs explicitly
+- Cause: local-handoff and initial-provisioning summaries stayed prominent after
+  runtime keys, hosted schema and partial Auth seeding became real.
+- Impact: docs incorrectly described missing keys/empty DB/no credentials, while
+  older module gaps could be mistaken for unfinished integrated source.
+- Correction: master-to-source audit and current queue/checklist/README/recovery
+  notes now distinguish actual gaps, unobserved acceptance and historical evidence.
+  Interrupted seed is explicitly partial, not complete; its journal is preserved.
+- Prevention: update current summaries when provider state changes; keep dated
+  evidence intact. Verify configuration is consumed by UI, not merely present:
+  the audit found that configured support email still is not displayed.
+
 ## 2026-12-11 — Use modern API keys in runtime setup
 - Cause: the runtime/server seed configuration retained the master example's
   legacy service-role key variable while public setup already used publishable keys.

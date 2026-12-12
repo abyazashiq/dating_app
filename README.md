@@ -5,18 +5,21 @@ compatibility, one-time introduction credits, and pair activities about **why**.
 All seeded people are fictional. Payment is simulated, not a real gateway.
 Adult attestation/email confirmation is **not** identity or age verification.
 
-**Delivery status: local handoff, not a deployed submission.** Integrated source
+**Delivery status: hosted setup in progress, not a deployed submission.** Integrated source
 includes 240 registry keys, version-aware authored questions, six mechanics/24 scenes,
 SQL-backed membership/connections/chat, privacy/moderation/research and private
 profile media. Clean install, production build, local database invariants and
 public mobile/desktop/dark browser checks have passed.
 
-Supabase credentials are not configured: real signup/login, hosted persisted
-journeys, hosted seed and Storage remain unverified. The local app deliberately
-shows setup/unavailable states rather than fake accounts or localStorage data.
-No GitHub push, public HTTPS URL or live evaluation account credentials exist yet.
-The original local handoff is followed by Vercel/Supabase authorization and a
-GitHub dry-run access check; runtime/hosted setup is still pending.
+Modern Supabase credentials and support env are configured privately. 31 hosted
+migrations are applied; the actual seed was interrupted after 28 Auth/app accounts
+and 25 bootstrap memberships. Complete assessment/research seed, real browser
+journeys and provider media behavior remain unverified. Credentials exist only in
+the ignored private journal, not here. No GitHub push or public HTTPS URL is
+observed. Vercel/Supabase authorization and GitHub dry-run access are verified;
+host eligibility, Auth production config and release acceptance remain pending.
+See the [master/source audit](docs/COMPLETION_AUDIT.md) for actual implementation
+gaps, distinct from missing verification.
 See the [completion queue](docs/REMAINING_WORK.md),
 [verification](docs/VERIFICATION.md),
 [checklist](docs/FEATURE_CHECKLIST.md), [deployment](docs/DEPLOYMENT.md), and
@@ -133,8 +136,9 @@ bootstrap is resumable but not one SQL transaction spanning Auth and ledger.
 ### Actual assessment and research adapters
 
 The CLI now runs `scripts/seed-assessment.ts` and `scripts/seed-research.ts` by
-default. No optional module configuration is required. Remote execution remains
-unobserved until owner credentials are supplied.
+default. No optional module configuration is required. The first remote run was
+interrupted; preserve its private journal and resume safely as recorded in
+`docs/HOSTED_SETUP.md`. Complete remote verification is not yet claimed.
 
 Assessment plans cover the applicable original non-sensitive question bank using
 the public graph/eligibility functions, real option effects and evidence derivation.

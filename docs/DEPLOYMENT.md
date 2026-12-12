@@ -6,13 +6,15 @@
   and actual handoffs are preserved.
 - Historical local handoff is followed by authorized Vercel login, project-scoped
   Supabase access and GitHub dry-run push to `abyazashiq/dating_app`. Runtime
-  credentials/configuration remain a separate unverified step.
+   keys and support env are now supplied privately; production configuration
+   remains unverified.
 - Local preview command: `npm run build` / `npm run start`; normally
   `http://127.0.0.1:3000`. Do not assume a preview process is running. It is not a
   public deployment.
 - Hosted schema provisioning is now observed; see `HOSTED_SETUP.md` for migration
-  history and authorization evidence. No actual Auth seed/login, hosting deployment,
-  GitHub push or HTTPS journey was performed. Repository remote:
+  history and authorization evidence. Actual Auth seed partially ran, then was
+  interrupted; completion and browser login remain unverified. No hosting
+  deployment, GitHub push or HTTPS journey was performed. Repository remote:
   https://github.com/abyazashiq/dating_app; actual pushed revision remains unverified.
   Vercel selected; plan suitability and application URL remain unverified.
 - Current local evidence/remaining scope: `VERIFICATION.md` and `FEATURE_CHECKLIST.md`.

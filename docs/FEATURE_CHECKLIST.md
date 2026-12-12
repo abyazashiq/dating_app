@@ -3,8 +3,10 @@
 Authority: master §20. An unchecked item may have implementation in progress;
 it is not accepted until the corresponding functional checks are observed.
 Module handoffs: `progress/Mxx.md`. Current queue: `REMAINING_WORK.md`.
-Provider access is authorized; runtime configuration and hosted gates remain pending.
-The owner selected **local handoff first**. Checked items below have local source/
+Provider access and modern runtime keys are configured; full hosted gates remain
+pending. Latest master/source reconciliation: `COMPLETION_AUDIT.md`.
+The historical **local handoff first** decision was superseded by hosted-setup
+authorization. Checked items below have local source/
 PostgreSQL/browser evidence, not a claim of hosted acceptance. Unchecked items name
 actual remaining scope or external verification; not all P0 requirements are complete.
 
@@ -27,9 +29,9 @@ actual remaining scope or external verification; not all P0 requirements are com
 - [x] A09 User-facing private neutral reflection with own evidence, confirm/correct/remove and optional clarification, editable sharing controls.
 - [x] A10 Optional chapters recommended based on information gaps; more responses improve evidence, not guaranteed scores; first useful reflection in short onboarding.
 
-Acceptance follow-up: local checkmarks above do not accept missing typed formats,
-conflict-targeted selection/chapter recaps or public-story preview. W02–W05 track
-those master requirements; hosted save/resume remains unverified.
+Acceptance follow-up: typed formats, conflict-targeted selection/chapter recaps
+and public-story preview are integrated with local evidence. W02–W05 still need
+authenticated mounted-browser checks; hosted save/resume remains unverified.
 
 ## Matching and monetization
 - [x] M01 Hard reciprocal eligibility, explicit boundaries, block/suspension/cohort and activity/capacity enforcement.
@@ -60,8 +62,8 @@ those master requirements; hosted save/resume remains unverified.
 - [x] T02 Adult attestation and clear verification limits, safe meeting guidance, support, evaluation isolation and no real payment.
 - [x] T03 Required/versioned consent, optional sensitive packs, separate opt-in research, withdraw without service penalty.
 
-Consent follow-up W11/W12: reconcile profile/settings research authorities and allow
-restricted members their own privacy rights without restoring dating access.
+Consent follow-up W11/W12 is implemented locally: one research authority and narrow
+restricted-member own rights. Actual provider/browser acceptance is still pending.
 - [ ] T04 User correction/export/deletion actual workflows, retention and minimal audit; no private chat research export.
 - [ ] T05 RLS and server authorization, secrets server-only, request validation, rate limits, safe storage, no cross-account/cohort leaks.
 - [x] R01 Safe aggregate-only synthetic research dashboard, minimum group/complement, suppression, no raw data export or recruiter sharing.
@@ -97,9 +99,9 @@ observed local gates; no row asserts a successful hosted journey.
 | G02 | M07 shareable-position permissions | Three-feature scalar/set common-ground/complementary/manageable/practical graph; RPC/REST/client revocation regressions; mounted browser/provider verification pending |
 | H01 | M08 messages/chat component | Actual SQL history/dedup/access denial; bounded visible polling/retry implemented; real cross-device hosted/browser journey pending |
 | H02 | M08 notifications/media | Local generic notification/Sharp/Storage-policy/intent probes; hosted upload/download/provider behavior unverified |
-| T01,T02,T03 | M01/M09/M10 trust/consents/legal | 76 integrated trust assertions, no privileged profile browser; support contact still needs owner before public launch |
+| T01,T02,T03 | M01/M09/M10 trust/consents/legal | 76 integrated trust assertions, no privileged profile browser; support env supplied but contact not yet rendered in safety/legal UI |
 | T04,T05 | M09 privacy/RLS + media intents | Scoped suspended rights, pack purge and locked withdrawal checked locally (46 assertions); actual Auth/Storage erasure/direct hosted authorization unverified |
 | R01,R02 | M10 research/metrics, product rationale | Isolated authored 120-record cohort, group/complement ≥30, suppression, actual local metrics/unknown exits verified |
 | D01 | M00–M12 packets/reports, notices | Actual subagent commits integrated; copied-source revision unresolved; 3 notice gaps recovered from pinned/embedded text, 11 remain |
-| D02 | M12 seed/migrations/private journal | 26 offline actual-content plans, minimum 222 responses/eight domains, idempotent guards pass; hosted seed/evaluator passwords not created |
+| D02 | M12 seed/migrations/private journal | 31 hosted migrations; interrupted real seed created 28 Auth/app accounts and private journal, 25 bootstrap memberships; assessment/research completion and evaluator logins still unverified |
 | D03,D04,D05 | M12 deployment/submission | Local install/build/smokes observed; provider auth and GitHub remote/dry-run verified later; no actual push, HTTPS URL, live credentials or production walkthrough |

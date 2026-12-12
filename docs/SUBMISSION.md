@@ -1,7 +1,7 @@
 # Evaluation submission handoff
 
 **Not submission-ready yet.** This file records real gaps, not a completed launch.
-The owner chose local handoff first. Current local gate evidence is
+The original local handoff was followed by authorized hosted setup. Current gate evidence is
 `VERIFICATION.md`; incomplete functional/P0 scope is in `FEATURE_CHECKLIST.md`.
 
 | Required field | Verified value |
@@ -10,7 +10,7 @@ The owner chose local handoff first. Current local gate evidence is
 | Live HTTPS URL | Not deployed; local preview is `http://127.0.0.1:3000`, not a submission URL |
 | GitHub repository URL | https://github.com/abyazashiq/dating_app — remote/dry-run access verified; pushed revision unverified |
 | Deployed source revision | Not available |
-| Actual evaluator login results | Not observed; credentials unavailable to M12 |
+| Actual evaluator login results | Not observed; partial seed created private journal/28 Auth accounts, complete seed and browser verification pending |
 | Submission form | Not supplied; no form submitted |
 | Feature evidence | `docs/progress/` and primary-maintained `FEATURE_CHECKLIST.md`; no unchecked requirement implied complete |
 
@@ -29,7 +29,7 @@ Never paste them here, into issues, Git, screenshots or public README.
 - Invite code: lets a disposable additional adult synthetic account test signup.
   Actual use cap/expiry are enforced; no automatic renewal on seed rerun.
 
-The private journal is not produced until an authorized seed is actually run.
+The private journal now exists from the interrupted authorized seed; preserve it.
 Passwords are randomized, not standard demo passwords. If evaluators changed a
 password or deleted an account, rerunning seed intentionally does not reset it.
 
@@ -61,11 +61,12 @@ architecture, assumptions, dependency reuse and AI-assisted development.
 ## Known blockers and honest limitations
 
 - Host/repository/project access is now authorized (superseding M12's original
-  access blocker); runtime secrets, deployment, DB seed and live tests remain
-  separate gates. Track current work in `REMAINING_WORK.md`.
+  access blocker); runtime keys are supplied and hosted schema applied. Complete
+  seed, deployment and live tests remain separate gates. Track current work in
+  `REMAINING_WORK.md` and `COMPLETION_AUDIT.md`.
 - Actual assessment graph/evidence/aggregation adapters are now wired by default,
-  persist via `commit_assessment`, and check real readiness. Remote seed has not
-   run. The matching adapter consumes actual persisted states. Natural A/B fit/top-rank
+  persist via `commit_assessment`, and check real readiness. Remote seed partially
+  ran before interruption. The matching adapter consumes actual persisted states. Natural A/B fit/top-rank
    is validated offline, while hosted A/B recommendations remain unobserved.
 - Research migration owns 120 isolated fictional consented rows. Default seed
   verifies authorized aggregate release/count/suppression contracts through a

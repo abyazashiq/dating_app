@@ -13,8 +13,16 @@ Windows inheritance was removed from `.env.local` and `private`; access is
 limited to the current user and SYSTEM before credential generation.
 
 The actual seed was launched with the evaluation-only confirmation and ignored
-local env. Its completion is not yet observed. Do not start a concurrent seed or
-remove its lock. The observations below predate this active seed.
+local env, then interrupted by a tooling/server restart. A 2026-12-12 read-only
+snapshot observed 28 Auth/app accounts, 25 bootstrap memberships, 18 assessment
+sessions, 4,009 response revisions and no aggregate releases. Both integration
+completion flags remain unrecorded. A process check found no seed node process;
+recheck exclusivity before removing only its stale lock and resuming the original
+journal. See `COMPLETION_AUDIT.md`. The observations below predate this seed.
+
+Audit discovery: the supplied support email is not consumed by application code;
+legal/safety pages still show configuration prose. Env setup alone did not
+complete the support-contact UI requirement.
 
 ## Observed
 
@@ -106,7 +114,7 @@ complete, but this is **not** a clean overall advisor result:
 
 1. Modern secret and support contact are now configured privately; never paste
    them into chat or commit them. Actual secret Auth/database preflight passed.
-2. Private-journal directory ACL setup passed; await the active seed's result.
+2. Private-journal directory ACL setup passed; safely resume the interrupted seed.
 3. Continue with actual fictional Auth seed verification and hosted
    journey checks in `DEPLOYMENT.md`. Auth URL/mail configuration, Vercel plan
    eligibility and actual HTTPS deployment remain unverified.

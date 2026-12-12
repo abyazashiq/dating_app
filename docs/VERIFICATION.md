@@ -1,5 +1,16 @@
 # Observed verification — local handoff
 
+## Current audit snapshot — 2026-12-12
+
+`COMPLETION_AUDIT.md` supersedes stale blocker statements below. Modern secret
+and support env are now supplied; actual database/Auth admin access passed.
+31 hosted migrations and generated types exist. Actual seed was interrupted by
+restart: read-only provider counts were 28 Auth/app accounts, 25 bootstrap
+memberships, 18 assessment sessions and 4,009 response revisions; no approved
+aggregate release. This is partial initialization, not completed seed/journeys.
+Support contact still needs UI wiring. No real HTTPS deployment/push observed.
+Historical local/initial-provisioning evidence below retains its original scope.
+
 ## Hosted provisioning continuation — 2026-12-11
 
 See `HOSTED_SETUP.md` for 31 actual hosted migrations, all 61 public tables with
