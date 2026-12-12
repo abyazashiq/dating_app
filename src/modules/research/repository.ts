@@ -1,8 +1,9 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { AppError } from "@/src/core/errors";
+import type { FunctionCall } from "@/src/core/database-types";
 
-export async function researchRpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
+export async function researchRpc<T = unknown>(...[name, args]: FunctionCall): Promise<T> {
   const db = await createClient();
   const { data, error } = await db.rpc(name, args);
   if (error) throw new AppError(error.code === "42501" ? "FORBIDDEN" : "DEPENDENCY_UNAVAILABLE",

@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AppError } from "@/src/core/errors";
 import type { Message, Notification } from "./types";
 export const getMessages = (connectionId: string, beforeTime?: string, beforeId?: string) =>
-  rpc<Message[]>("get_messages", { p_connection_id: connectionId, p_before_time: beforeTime ?? null, p_before_id: beforeId ?? null });
+  rpc<Message[]>("get_messages", { p_connection_id: connectionId, p_before_time: beforeTime, p_before_id: beforeId });
 export const getMessagesAfter = (connectionId: string, afterTime: string, afterId: string) =>
   rpc<Message[]>("get_messages_after", { p_connection_id: connectionId, p_after_time: afterTime, p_after_id: afterId });
 export const sendMessage = (connectionId: string, clientMessageId: string, body: string) =>

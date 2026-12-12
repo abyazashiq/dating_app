@@ -1,6 +1,7 @@
 import "server-only";
 import sharp from "sharp";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/src/core/database.generated";
 import { createClient } from "@/lib/supabase/server";
 import { requireActor } from "@/src/core/auth";
 import { AppError } from "@/src/core/errors";
@@ -13,7 +14,7 @@ function adminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key?.startsWith("sb_secret_")) throw new AppError("DEPENDENCY_UNAVAILABLE", "Photo storage is not configured.", 503);
-  return createSupabaseClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return createSupabaseClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 function unavailable() {
   return new AppError("DEPENDENCY_UNAVAILABLE", "Photo storage could not complete this request. Please retry.", 503);

@@ -21,7 +21,7 @@ export const getPrivacyRequests = () => trustRpc<Array<{
 export async function getDeletionJobs(actor: Actor, requestId?: string) {
   if (actor.role !== "admin") throw new AppError("FORBIDDEN", "Administrator access is required.", 403);
   return trustRpc<Array<{ id: string; status: string; attempts: number; lastError: string | null;
-    createdAt: string; nextAttemptAt: string; missingScopes: string[]; uncertainUploads: number }>>("privacy_admin_deletions", { p_request: requestId ?? null });
+    createdAt: string; nextAttemptAt: string; missingScopes: string[]; uncertainUploads: number }>>("privacy_admin_deletions", { p_request: requestId });
 }
 export async function runPrivacyRetention(actor: Actor) {
   if (actor.role !== "admin") throw new AppError("FORBIDDEN", "Administrator access is required.", 403);

@@ -1,8 +1,10 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { AppError } from "./errors";
+import type { FunctionCall } from "./database-types";
 
-export async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
+/** T is the domain-owned result assertion; the generated schema checks the call. */
+export async function rpc<T = unknown>(...[name, args]: FunctionCall): Promise<T> {
   const db = await createClient();
   const { data, error } = await db.rpc(name, args);
   if (error) {

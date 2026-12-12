@@ -42,7 +42,7 @@ export async function recomputeMatches(actor: Actor): Promise<void> {
         db.from("assessment_topic_consents").select("user_id,purpose").in("user_id", chunk).is("withdrawn_at", null).limit(100),
       ]);
       if (features.error || consents.error) throw new AppError("DEPENDENCY_UNAVAILABLE", "Your current story could not be checked.", 503);
-      for (const row of features.data ?? []) states.get(row.user_id)?.push(row.state as FeatureState);
+      for (const row of features.data ?? []) states.get(row.user_id)?.push(row.state as unknown as FeatureState);
       for (const row of consents.data ?? []) purposes.get(row.user_id)?.push(row.purpose);
     }));
   }

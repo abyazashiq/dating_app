@@ -5,6 +5,8 @@ import { AppError } from "@/src/core/errors";
 import { allQuestionVersions } from "./content";
 import { allFeatureVersions } from "@/src/content/features";
 import type { AssessmentSnapshot, Correction, Evidence, FeatureState, Response } from "./types";
+import type { Database } from "@/src/core/database.generated";
+import { toJson } from "@/src/core/database-types";
 
 export async function loadAssessment(userId: string): Promise<{ snapshot: AssessmentSnapshot; states: FeatureState[]; profileVersion: number }> {
   const db = await createClient();
@@ -21,8 +23,8 @@ export async function loadAssessment(userId: string): Promise<{ snapshot: Assess
     throw new AppError("ONBOARDING_REQUIRED", "Complete adult eligibility, consent and your essentials before starting private chapters.", 403);
   }
   return {
-    snapshot: (session.data?.snapshot ?? { revision: 0, responses: [], corrections: [], consentPurposes: [] }) as AssessmentSnapshot,
-    states: (states.data ?? []).map(row => row.state as FeatureState), profileVersion: account.data.profile_version,
+    snapshot: (session.data?.snapshot ?? { revision: 0, responses: [], corrections: [], consentPurposes: [] }) as unknown as AssessmentSnapshot,
+    states: (states.data ?? []).map(row => row.state as unknown as FeatureState), profileVersion: account.data.profile_version,
   };
 }
 export async function commitAssessment(input: {
@@ -32,12 +34,12 @@ export async function commitAssessment(input: {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const secret = process.env.SUPABASE_SECRET_KEY;
   if (!url || !secret?.startsWith("sb_secret_")) throw new AppError("DEPENDENCY_UNAVAILABLE", "Saving requires the configured evaluation database and private server key. Nothing was saved.", 503);
-  const db = createSupabaseClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
+  const db = createSupabaseClient<Database>(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await db.rpc("commit_assessment", {
     p_user_id: input.userId, p_expected_revision: input.expectedRevision, p_key: input.key,
-    p_command: { sha256: input.commandHash }, p_snapshot: input.snapshot, p_response: input.response,
-    p_correction: input.correction, p_evidence: input.evidence, p_states: input.states,
-    p_features: allFeatureVersions, p_questions: allQuestionVersions, p_withdraw_features: input.withdrawn,
+    p_command: { sha256: input.commandHash }, p_snapshot: toJson(input.snapshot), p_response: toJson(input.response),
+    p_correction: toJson(input.correction), p_evidence: toJson(input.evidence), p_states: toJson(input.states),
+    p_features: toJson(allFeatureVersions), p_questions: toJson(allQuestionVersions), p_withdraw_features: input.withdrawn,
   });
   if (error) {
     if (error.code === "40001") throw new AppError("STATE_CONFLICT", "Your story changed in another tab. Reload before editing again.", 409);

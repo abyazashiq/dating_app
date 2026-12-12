@@ -4,13 +4,14 @@ import { createClient } from "@/lib/supabase/server";
 import { AppError } from "@/src/core/errors";
 import type { Actor } from "@/src/contracts";
 import { trustRpc } from "./repository";
+import type { Database } from "@/src/core/database.generated";
 
 // Never export this client. Only deletion-specific operations are permitted here.
 function deletionAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key?.startsWith("sb_secret_")) throw new AppError("DEPENDENCY_UNAVAILABLE", "Deletion service is not configured.", 503);
-  return createSupabaseClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return createSupabaseClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
 export async function requestOwnDeletion(actor: Actor, password: string) {
@@ -18,7 +19,7 @@ export async function requestOwnDeletion(actor: Actor, password: string) {
   const { data: { user }, error } = await db.auth.getUser();
   if (error || user?.id !== actor.id || !user.email) throw new AppError("UNAUTHENTICATED", "Sign in again before deleting.", 401);
   const admin = deletionAdmin();
-  const verifier = createSupabaseClient(
+  const verifier = createSupabaseClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     { auth: { persistSession: false, autoRefreshToken: false } },

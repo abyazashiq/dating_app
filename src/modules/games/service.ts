@@ -5,8 +5,12 @@ import { createClient } from "@/lib/supabase/server";
 import { AppError } from "@/src/core/errors";
 import { requireParticipant } from "@/src/modules/connections";
 import type { GameSnapshot, GameSummary } from "./types";
+import type { FunctionArgs } from "@/src/core/database-types";
 
-async function gameMutation(name: string, args: Record<string, unknown>): Promise<GameSnapshot> {
+async function gameMutation(...[name, args]:
+  [name: "create_game", args: FunctionArgs<"create_game">] |
+  [name: "game_action", args: FunctionArgs<"game_action">]
+): Promise<GameSnapshot> {
   const db = await createClient();
   const { data, error } = await db.rpc(name, args);
   if (error) {

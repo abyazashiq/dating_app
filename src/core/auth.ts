@@ -2,6 +2,12 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Actor } from "@/src/contracts";
 import { AppError } from "./errors";
+import { z } from "zod";
+
+const actorRowSchema = z.object({
+  id: z.uuid(), role: z.enum(["member", "moderator", "admin"]),
+  cohort: z.string(), mode: z.enum(["evaluation", "live"]), status: z.string(),
+});
 
 export async function requireActor(): Promise<Actor> {
   return verifiedActor(false);
@@ -22,13 +28,16 @@ async function verifiedActor(rightsOnly: boolean): Promise<Actor> {
   const result = rightsOnly
     ? await db.rpc("privacy_own_actor")
     : await db.from("accounts").select("id,role,cohort,mode,status").eq("id", user.id).single();
-  const { data: account, error: accountError } = result;
-  if (accountError || !account) throw new AppError("ACCOUNT_REQUIRED", "Complete your invited account setup.", 403);
+  const { data, error: accountError } = result;
+  if (accountError || !data) throw new AppError("ACCOUNT_REQUIRED", "Complete your invited account setup.", 403);
+  const parsed = actorRowSchema.safeParse(data);
+  if (!parsed.success) throw new AppError("ACCOUNT_UNAVAILABLE", "This account is not available.", 403);
+  const account = parsed.data;
   if (account.id !== user.id || ![...(rightsOnly ? ["suspended"] : []), "active"].includes(account.status)) {
     throw new AppError("ACCOUNT_UNAVAILABLE", "This account is not available.", 403);
   }
   if (account.mode !== "evaluation" || account.cohort !== "evaluation") {
     throw new AppError("DEMO_ONLY", "Only the invited evaluation environment is enabled.", 403);
   }
-  return { id: account.id, role: account.role, cohort: account.cohort, mode: account.mode } as Actor;
+  return { id: account.id, role: account.role, cohort: account.cohort, mode: account.mode };
 }
