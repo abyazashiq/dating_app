@@ -65,6 +65,11 @@ async function main() {
         method, headers: { Origin: base }, ...(method === "POST" ? { data: {} } : {}),
       });
       assert.ok(response.headers()["cache-control"]?.includes("no-store"));
+      if (response.status() !== 200) {
+        const failure = await response.json() as { error?: { code?: string } };
+        const code = failure.error?.code;
+        console.error(`Provider smoke API denial: ${method} ${path}, HTTP ${response.status()}, code ${code && /^[A-Z_]+$/.test(code) ? code : "UNAVAILABLE"}.`);
+      }
       assert.equal(response.status(), 200);
       const body = await response.json() as { ok: boolean; data: T };
       assert.equal(body.ok, true);
@@ -73,14 +78,19 @@ async function main() {
     const a = await login("member-a");
     const b = await login("member-b");
     stage = "provider-backed availability and bilateral recommendations";
-    for (const [session, partner] of [[a, fixture("member-b")], [b, fixture("member-a")]] as const) {
+    for (const [session, partner, alias] of [[a, fixture("member-b"), "member-a"], [b, fixture("member-a"), "member-b"]] as const) {
+      stage = `${alias}: refresh actual availability`;
       const availability = await api<Availability>(session.context, "/availability/refresh", "POST");
+      stage = `${alias}: require readiness and sufficient supply`;
       assert.equal(availability.ready, true);
       assert.equal(availability.sufficient, true);
+      stage = `${alias}: refresh actual discovery`;
       const cards = await api<Recommendation[]>(session.context, "/discover/refresh", "POST");
+      stage = `${alias}: validate batch and reciprocal recommendation`;
       assert.ok(cards.length >= 1 && cards.length <= 5);
       assert.ok(cards.some(card => card.display_name === partner.displayName));
       assert.ok(cards.every(card => card.fictional === true));
+      stage = `${alias}: require fresh connection and credit state`;
       assert.deepEqual(await api(session.context, "/connections"), []);
       const balance = await api<{ reserved: number; consumed: number }>(session.context, "/membership/me");
       assert.equal(balance.reserved, 0);

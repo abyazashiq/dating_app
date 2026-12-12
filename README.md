@@ -122,6 +122,7 @@ Fixture keys:
 | `free` | Confirmed fresh Auth account, no onboarding profile/evidence/membership; test onboarding and real demo checkout |
 | `no-supply` | Kolkata-only preferences; no membership, separate regional supply case |
 | `moderator` | Moderator role, no paid discovery entitlement |
+| `supply-1` … `supply-6` | Additive fictional paid support fixtures with real compatible assessment paths; fixes actual-content supply without changing A/B or lowering product thresholds |
 
 Paid fixtures receive uniquely keyed **bootstrap** memberships/ledger grants with
 no order/payment receipt. This avoids circular “payment needs existing active
@@ -139,6 +140,12 @@ The CLI now runs `scripts/seed-assessment.ts` and `scripts/seed-research.ts` by
 default. No optional module configuration is required. The first remote run was
 interrupted; preserve its private journal and resume safely as recorded in
 `docs/HOSTED_SETUP.md`. Complete remote verification is not yet claimed.
+
+The first provider-browser supply check found the original A/B story qualified
+only one partner despite 25 paid fixtures. The additive six-fixture expansion uses
+real Auth/assessment/credit bootstrap, not injected scores or altered evaluator
+answers. Existing credentials/data stay intact. Offline checks now require >=5
+actually threshold-eligible practical candidates for **both** evaluator accounts.
 
 Assessment plans cover the applicable original non-sensitive question bank using
 the public graph/eligibility functions, real option effects and evidence derivation.

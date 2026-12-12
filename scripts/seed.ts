@@ -67,6 +67,29 @@ const names = [
 ];
 const hobbies = ["slow walks and sketching", "board games and cooking", "books and gardens",
   "weekend trails and music", "films and learning something new"];
+export const supplyFixtureKeys = Array.from({ length: 6 }, (_, index) => `supply-${index + 1}`);
+const supplyNames = ["Acacia", "Bay", "Clover", "Dahlia", "Elm", "Fennel"];
+
+/** Additive repair for the originally under-supplied A/B story. Never edit an old fixture. */
+function appendSupplyFixtures(journal: Journal): boolean {
+  let changed = false;
+  for (const [index, key] of supplyFixtureKeys.entries()) {
+    if (journal.fixtures.some(fixture => fixture.key === key)) continue;
+    journal.fixtures.push({
+      key, email: `cg-${VERSION}-${key}@example.invalid`,
+      password: `Cg7!${randomBytes(30).toString("base64url")}`, initialized: false,
+      scenario: "paid", cityId: "bengaluru", gender: index % 2 ? "man" : "woman",
+      displayName: `${supplyNames[index]} · fictional`,
+    });
+    changed = true;
+  }
+  if (changed) {
+    // Only the adapter checkpoint is reopened. Original accounts/responses/
+    // memberships and all credentials remain untouched and provenance-checked.
+    journal.integrations.assessment = { complete: false, detail: "Additive authored supply fixtures need real assessment verification." };
+  }
+  return changed;
+}
 
 function uuid(key: string): string {
   const h = createHash("sha256").update(`${VERSION}:${key}`).digest("hex");
@@ -215,6 +238,7 @@ export async function runSeed(integrations: SeedIntegrations = {}): Promise<Jour
     if (journal.version !== VERSION || journal.projectUrl !== url || !journal.journalId) {
       throw new Error("Private journal belongs to a different seed version/project; refusing to continue");
     }
+    if (appendSupplyFixtures(journal)) await saveJournal(path, journal);
     const client = createClient(url, key, {
       auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
     });

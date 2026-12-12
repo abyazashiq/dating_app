@@ -42,6 +42,13 @@ export function buildFixtureCommands(profile: SeedProfile): FixtureCommand[] {
   const errors = validateContent();
   if (errors.length) throw new Error("Assessment content validation failed");
   const variant = ["member-a", "member-b"].includes(profile.key) ? "pair" : profile.key;
+  const supplyIndex = /^supply-[1-6]$/.test(profile.key) ? Number(profile.key.slice(-1)) - 1 : -1;
+  const answerVariant = supplyIndex >= 0 ? "pair" : variant;
+  const supplyDifference = [
+    "life.leisure.entertainment_preference", "life.leisure.creative_interest",
+    "social.energy.hosting_preference", "interact.communication.communication_medium",
+    "life.routine.weekend_pattern", "life.exploration.new_experience_frequency",
+  ][supplyIndex];
   const commands: FixtureCommand[] = [];
   let snapshot = empty();
   for (let count = 0; count <= questions.length; count++) {
@@ -54,8 +61,9 @@ export function buildFixtureCommands(profile: SeedProfile): FixtureCommand[] {
       questions.find(item => !answered.has(item.id) && isEligible(item, snapshot));
     if (!question) break;
     const essential = question.featureIds.some(id => featureById.get(id)?.essential);
-    const index = essential ? 0 :
-      Number.parseInt(digest(`${variant}:${question.id}`).slice(0, 8), 16) % Math.min(3, question.options.length);
+    let index = essential ? 0 :
+      Number.parseInt(digest(`${answerVariant}:${question.id}`).slice(0, 8), 16) % Math.min(3, question.options.length);
+    if (!essential && question.id === supplyDifference) index = (index + 1) % Math.min(3, question.options.length);
     const command: FixtureCommand = { type: "answer", questionId: question.id, optionId: question.options[index].id };
     commands.push(command);
     snapshot = applyFixtureCommand(snapshot, command, `plan:${profile.key}:${count}`, "2026-12-11T00:00:00.000Z").snapshot;
@@ -182,7 +190,7 @@ export const seedAssessmentFixtures: SeedIntegration = async (context: SeedConte
     completed++;
   }
   return {
-    complete: completed >= 26 && preserved === 0,
+    complete: completed === context.profiles.filter(profile => profile.scenario === "paid" || profile.scenario === "no-supply").length && preserved === 0,
     detail: `${completed} paid/no-supply assessments verified against actual graph/evidence/readiness; ${preserved} edited or unavailable fixtures preserved. No matching projections written.`,
   };
 };

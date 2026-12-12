@@ -1,7 +1,7 @@
 /** Offline derivation/guard checks; never supplies credentials or contacts a DB. */
 import assert from "node:assert/strict";
 import { createClient } from "@supabase/supabase-js";
-import { runSeed } from "./seed";
+import { runSeed, supplyFixtureKeys } from "./seed";
 import { applyFixtureCommand, buildFixtureCommands, fixtureUuid } from "./seed-assessment";
 import { verifyResearchRelease } from "./seed-research";
 import { deriveEvidence, featureDefinitions, questionById, isEligible } from "../src/modules/assessment";
@@ -19,6 +19,10 @@ async function main(): Promise<void> {
     ...Array.from({ length: 25 }, (_, index): SeedProfile => ({
       key: index === 0 ? "member-a" : index === 1 ? "member-b" : `community-${index + 1}`,
       userId: fixtureUuid(`offline-fixture:${index}`), scenario: "paid", cityId: "bengaluru",
+      gender: index % 2 ? "man" : "woman",
+    })),
+    ...supplyFixtureKeys.map((key, index): SeedProfile => ({
+      key, userId: fixtureUuid(`offline-fixture:${key}`), scenario: "paid", cityId: "bengaluru",
       gender: index % 2 ? "man" : "woman",
     })),
     { key: "no-supply", userId: fixtureUuid("offline-no-supply"), scenario: "no-supply", cityId: "kolkata", gender: "nonbinary" },
@@ -57,6 +61,18 @@ async function main(): Promise<void> {
     const other = toMatchingFeatures(fixtureStates.get(profile.key)!, featureDefinitions);
     const practical = practicalFeasibility(aFeatures, other, "bengaluru", "bengaluru");
     assert.ok(scoreProfiles(aFeatures, other, practical.score).rank <= pair.rank, "Evaluator pair must stand out through declared preferences, never fabricated ranks");
+  }
+  for (const ownKey of ["member-a", "member-b"]) {
+    const own = toMatchingFeatures(fixtureStates.get(ownKey)!, featureDefinitions);
+    const candidates = profiles.filter(profile => profile.scenario === "paid" && profile.key !== ownKey)
+      .filter(profile => {
+        const other = toMatchingFeatures(fixtureStates.get(profile.key)!, featureDefinitions);
+        const practical = practicalFeasibility(own, other, "bengaluru", profile.cityId);
+        const fit = scoreProfiles(own, other, practical.score);
+        return practical.eligible && fit.eligible && fit.directionalA >= .55 && fit.directionalB >= .55 &&
+          fit.mutual >= .65 && fit.coverage >= .5;
+      });
+    assert.ok(candidates.length >= 5, "Each evaluator needs actual-content threshold-eligible supply, not just one compatible partner");
   }
   assert.deepEqual(buildFixtureCommands({ ...profiles[0], scenario: "free" }), []);
   assert.deepEqual(buildFixtureCommands({ ...profiles[0], scenario: "moderator" }), []);

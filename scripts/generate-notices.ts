@@ -27,6 +27,42 @@ const noticeSupplements: Record<string, { version: string; file: string; source:
     source: "Exact installed esrecurse@4.3.0 leading copyright/BSD notice",
     extract: text => text.match(/^\/\*[\s\S]*?\*\//)?.[0] ?? "",
   },
+  "node_modules/@humanfs/types": {
+    version: "0.15.0", file: "docs/licenses/humanfs-types-0.15.0.txt",
+    source: "npm gitHead 85069f193cbacc371c3beb649ce746f8c5a493be monorepo Apache-2.0 license; recovered-sources.json records evidence",
+  },
+  "node_modules/@types/json5": {
+    version: "0.0.29", file: "docs/licenses/types-json5-0.0.29.txt",
+    source: "DefinitelyTyped 337587de8c13868283993bfacdcdd1a0f3291e7f; normalized exact definition match and full contributor MIT terms",
+  },
+  "node_modules/@unrs/resolver-binding-win32-x64-msvc": {
+    version: "1.13.0", file: "docs/licenses/unrs-resolver-1.13.0.txt",
+    source: "Official unrs/unrs-resolver v1.13.0 LICENSE; recovered-sources.json",
+  },
+  "node_modules/natural-compare": {
+    version: "1.4.0", file: "docs/licenses/natural-compare-1.4.0.txt",
+    source: "Full author license linked by installed README, original 2012-2015 attribution retained; recovered-sources.json",
+  },
+  "node_modules/language-tags": {
+    version: "1.0.9", file: "docs/licenses/language-tags-1.0.9.txt",
+    source: "Author-linked full MIT terms plus original installed 2013 copyright; recovered-sources.json",
+  },
+  "node_modules/language-subtag-registry": {
+    version: "0.3.23", file: "docs/licenses/language-subtag-registry-0.3.23.txt",
+    source: "Full official CC0 legal code explicitly linked by installed README; recovered-sources.json",
+  },
+  "node_modules/keyv": {
+    version: "4.5.4", file: "docs/licenses/keyv-4.5.4.txt",
+    source: "Official pre-release immutable repository notice e02ef9b9271fe48d8e1da6561f18e055995bfb1f; original attribution retained",
+  },
+  "node_modules/client-only": {
+    version: "0.0.1", file: "docs/licenses/client-only-0.0.1.txt",
+    source: "Package-declared React project MIT notice f1338f8080abd1386454a10bbf93d67bfe37ce85; original npm source commit not asserted",
+  },
+  "node_modules/server-only": {
+    version: "0.0.1", file: "docs/licenses/server-only-0.0.1.txt",
+    source: "Package-declared React project MIT notice f1338f8080abd1386454a10bbf93d67bfe37ce85; original npm source commit not asserted",
+  },
 };
 
 async function main(): Promise<void> {
@@ -79,7 +115,7 @@ async function main(): Promise<void> {
           try {
             const content = await readFile(resolve(root, supplement.file), "utf8");
             const text = supplement.extract ? supplement.extract(content) : content;
-            if (text.includes("Copyright") && text.length > 500) {
+            if ((text.includes("Copyright") || text.includes("CC0 1.0 Universal")) && text.length > 500) {
               const hash = createHash("sha256").update(text).digest("hex");
               const sourcePath = `${supplement.file} — ${supplement.source}`;
               files.push(sourcePath);

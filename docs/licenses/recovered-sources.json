@@ -1,0 +1,83 @@
+[
+  {
+    "name": "@humanfs/types",
+    "version": "0.15.0",
+    "file": "docs/licenses/humanfs-types-0.15.0.txt",
+    "url": "https://raw.githubusercontent.com/humanwhocodes/humanfs/85069f193cbacc371c3beb649ce746f8c5a493be/packages/core/LICENSE",
+    "evidence": "Exact npm gitHead monorepo Apache-2.0 license; types package declares Apache-2.0 but omits its root copy.",
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "retrieved": "2026-12-12"
+  },
+  {
+    "name": "@types/json5",
+    "version": "0.0.29",
+    "file": "docs/licenses/types-json5-0.0.29.txt",
+    "url": "https://raw.githubusercontent.com/DefinitelyTyped/DefinitelyTyped/337587de8c13868283993bfacdcdd1a0f3291e7f/LICENSE",
+    "evidence": "Installed index.d.ts matches this immutable upstream json5/index.d.ts after CRLF/trailing-whitespace normalization; contributor attribution retained.",
+    "sha256": "9335438e8f6aa41d72dc004912f730407e345d80e2559d1db0a094ae796ec19b",
+    "retrieved": "2026-12-12"
+  },
+  {
+    "name": "@unrs/resolver-binding-win32-x64-msvc",
+    "version": "1.13.0",
+    "file": "docs/licenses/unrs-resolver-1.13.0.txt",
+    "url": "https://raw.githubusercontent.com/unrs/unrs-resolver/v1.13.0/LICENSE",
+    "evidence": "Official matching release tag license for the platform binding, including upstream contributor notices.",
+    "sha256": "a9e35996693bd619302922c731fa2f620ad12d5f50b19a37c8a3e0e078c9bd2f",
+    "retrieved": "2026-12-12"
+  },
+  {
+    "name": "natural-compare",
+    "version": "1.4.0",
+    "file": "docs/licenses/natural-compare-1.4.0.txt",
+    "url": "https://lauri.rooden.ee/mit-license.txt",
+    "evidence": "Full author notice linked by exact installed README; retain its original 2012-2015 attribution.",
+    "sha256": "113d146b72453b8af42b6ef206d714bcc95aa0540237313fd62bd6cd38dbe3d5",
+    "retrieved": "2026-12-12"
+  },
+  {
+    "name": "language-tags",
+    "version": "1.0.9",
+    "file": "docs/licenses/language-tags-1.0.9.txt",
+    "url": "https://mattcg.mit-license.org/",
+    "evidence": "Full MIT terms at the author URL linked by installed source; original installed 2013 copyright retained, not replaced by website's current year.",
+    "sha256": "f1f5a88585567c7a7056880dbd54af35b2f47a0ec442e44da3fc7866e5221ce0",
+    "retrieved": "2026-12-12"
+  },
+  {
+    "name": "language-subtag-registry",
+    "version": "0.3.23",
+    "file": "docs/licenses/language-subtag-registry-0.3.23.txt",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt",
+    "evidence": "Complete CC0 legal code explicitly linked by exact installed README; no invented copyright holder.",
+    "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "retrieved": "2026-12-12"
+  },
+  {
+    "name": "keyv",
+    "version": "4.5.4",
+    "file": "docs/licenses/keyv-4.5.4.txt",
+    "url": "https://raw.githubusercontent.com/jaredwray/keyv/e02ef9b9271fe48d8e1da6561f18e055995bfb1f/LICENSE",
+    "evidence": "Immutable official repository license last changed before npm release (2023-10-07); retains Luke Childs and Jared Wray notices. Installed README's MIT/Jared attribution also preserved.",
+    "sha256": "609d4e0ba0d91e993cdf34ae797aa6ade955e7b7ba5d6329717cbb73864df319",
+    "retrieved": "2026-12-12"
+  },
+  {
+    "name": "client-only",
+    "version": "0.0.1",
+    "file": "docs/licenses/client-only-0.0.1.txt",
+    "url": "https://raw.githubusercontent.com/facebook/react/f1338f8080abd1386454a10bbf93d67bfe37ce85/LICENSE",
+    "evidence": "Exact installed marker package identifies reactjs.org/facebook/react and MIT; full immutable React project MIT notice retained. Not a claim that this is the original npm package's unrecorded source commit.",
+    "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85",
+    "retrieved": "2026-12-12"
+  },
+  {
+    "name": "server-only",
+    "version": "0.0.1",
+    "file": "docs/licenses/server-only-0.0.1.txt",
+    "url": "https://raw.githubusercontent.com/facebook/react/f1338f8080abd1386454a10bbf93d67bfe37ce85/LICENSE",
+    "evidence": "Exact installed marker package identifies reactjs.org/facebook/react and MIT; full immutable React project MIT notice retained. Not a claim that this is the original npm package's unrecorded source commit.",
+    "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85",
+    "retrieved": "2026-12-12"
+  }
+]

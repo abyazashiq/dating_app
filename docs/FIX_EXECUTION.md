@@ -63,8 +63,9 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
 - Regenerate/merge types after any newly integrated migration.
 - Acceptance: compile-time rejection of invalid table/RPC names/arguments,
   production build/typecheck, unchanged domain and provider authorization behavior.
-- **Before status:** planned. **After:** implementing in isolated generated-type
-  track; no integrated result claimed.
+- **Before status:** planned. **After:** local verified: reviewed `1c38ae3` integrated
+  as `656704d`; all production clients use generated Database and typed RPC calls.
+  Root typecheck and targeted JSON/type seam checks passed. Regenerate again for F02.
 
 ## F04 — Dependency-aware assessment recomputation
 
@@ -94,8 +95,9 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
   fixtures/entitlements, original A/B unconnected, private ACLs/ignores intact.
 - **Before status:** interrupted/partial: 28 Auth/app accounts, 25 memberships,
   18 assessment sessions; journal completion flags absent.
-- **After:** resumed after process-absence check and removal of only stale
-  `private/seed.lock`; original journal retained. Background completion pending.
+- **After:** original seed completed successfully with both assessment/research
+  complete and original journal retained. F06a separately extends actual-content
+  supply after real browser checks exposed insufficient compatible fixtures.
 
 ## F06 — Provider-backed acceptance and authenticated UX
 
@@ -125,6 +127,27 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
 - **Before status:** mapping documented; history unreconciled, findings disclosed.
 - **After:** not yet changed.
 
+## F06a — Newly observed actual-content fixture supply defect
+
+Recorded **before this corrective seed change**, after the original seed completed.
+- Real A/B browser Auth succeeds, but A's actual 24 candidate scores have only
+  one directional/mutual score above the required thresholds; supply honestly
+  refuses activation. The offline seed test proved A/B fit/rank, not >=5 fit supply.
+- Add six explicitly fictional paid support fixtures using the original journal
+  and real Auth/assessment/credit bootstrap. Their authored answers mostly share
+  the A/B starting story with a small explicit ordinary difference, and broader
+  declared acceptance. Preserve every original account/password/response/credit.
+- Persist the expanded journal before Auth calls; invalidate only seed adapter
+  completion when new fixtures are appended, not existing evaluator data.
+- Add an offline real-content guard requiring >=5 threshold-eligible practical
+  candidates for both A and B, and retain the unconnected highest-fit A/B case.
+- Never reduce product thresholds, fabricate score rows or claim demo users are
+  real supply. Resume new fixtures idempotently and verify actual browser supply.
+- **Before status:** discovered provider-backed acceptance blocker.
+- **After:** offline 32-plan real-content checks now require >=5 eligible
+  candidates for both evaluators and pass. Additive six-fixture seed launched with
+  original journal; provider completion and browser recheck pending.
+
 ## F08 — Notices and copied-source provenance
 
 - Master §§0.1,2; D01; W16.
@@ -134,7 +157,9 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
 - Acceptance: regenerate notices and validate final lockfile/source attribution.
   Unresolvable evidence stays explicitly remaining.
 - **Before status:** 11 notice gaps plus copied starter/shadcn provenance gaps.
-- **After:** not yet changed.
+- **After:** nine reviewed full notice supplements recovered with source manifest;
+  regenerated inventory now has two unresolved installed notices (`dlv`, `stable-hash`).
+  Original copied-source revision limitations remain explicit; no invented origin.
 
 ## F09 — Authorized no-cost deployment and final HTTPS gates
 
@@ -169,3 +194,8 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
 | 2026-12-12 | F05 | Rechecked no seed process; removed only stale lock; resumed original evaluation-only seed | Running; completion not yet observed |
 | 2026-12-12 | F01 | `npm exec -- tsx scripts/check-support-contact.ts`; `npm run lint` | Passed; browser/build checks still pending |
 | 2026-12-12 | F01 | `npm run build`, then `npm run typecheck`; Playwright production-localhost safety/privacy/terms at 390px | Passed: configured runtime mailbox/mailto, no horizontal overflow; no private config printed |
+| 2026-12-12 | F05 | Resumed actual seed exited successfully; assessment/research both complete | Existing journal/credentials preserved; provider journey acceptance still separate |
+| 2026-12-12 | F03 | Reviewed and integrated `1c38ae3` as `656704d`; root typecheck and JSON/type seam smoke passed | Generated types active at production clients; future arrangement type regeneration pending |
+| 2026-12-12 | F06/F06a | Real browser A/B logins succeeded; actual supply failed, diagnosed using redacted aggregate score counts | F06a requirements recorded before additive fixture correction; no false acceptance |
+| 2026-12-12 | F06a | Added six authored support fixtures without editing old fixtures; `npm run check:seed` now covers 32 plans and >=5 actual threshold-qualified candidates both ways | Offline guard passed; additive real Auth/assessment seed running |
+| 2026-12-12 | F08 | `npm exec -- tsx scripts/recover-notices.ts`; `npm run notices` | Nine full supplements/source hashes retained; gaps reduced 11 → 2, not claimed fully resolved |
