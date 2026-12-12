@@ -1,0 +1,159 @@
+# Audited-gap fix requirements and execution record
+
+Created **2026-12-12 before implementation** at source `d608c6d`, per owner request.
+Authority: unchanged `../ReadMeSetupCodebase.md`; findings:
+`COMPLETION_AUDIT.md`; canonical packages: `REMAINING_WORK.md`.
+
+## Rules and status vocabulary
+
+Each item records requirements first, then implementation/evidence/limitations.
+Use **planned**, **implementing**, **local verified**, **hosted verified**,
+**blocked** or **remaining**. Do not check off a requirement for code presence,
+partial seed or mocked tests alone. Record exact commits/commands after execution.
+No resets, evaluator password changes, paid resources, real payments, private
+values in docs/logs or unreviewed deployment. Existing seed journal is preserved.
+
+## F01 — Show the configured support contact
+
+- Master §§4.2,14; P01,T02; W17.
+- Read and validate `SUPPORT_EMAIL` server-side. Only the intended public contact
+  address, never env objects or operational keys, may reach the UI.
+- Display an accessible usable contact on safety/legal/privacy and a linked
+  settings destination. Missing/invalid configuration must render honest fallback,
+  not a fake address or unsafe URL.
+- Follow installed Next.js guidance; avoid stale build-time-only behavior where
+  runtime configuration is intended.
+- Acceptance: configured/missing/malformed/injection-like inputs; browser observes
+  usable contact without private configuration exposure.
+- **Before status:** planned. **After:** not yet implemented.
+
+## F02 — Explicit bilateral cross-feature accommodations
+
+- Master §9.1; M02; W06.
+- Add bounded structured declarations for household division alongside career
+  constraints, financial arrangements across differing spending preferences, and
+  feasible relocation alternatives. No free-text executable conditions.
+- Independently authored choices are required from both people; own flexibility,
+  unknowns, inference or one person's acceptance never creates pair consent.
+- Hard boundaries remain authoritative. Accommodation must not silently raise a
+  score across a rejected non-negotiable, expose private arrangements, mutate a
+  partner or conflate possible arrangements with mutual romantic interest.
+- Persist through authenticated, versioned, no-store, RLS-protected services/UI.
+  Keep the 240 canonical registry keys intact; do not reinterpret old answers.
+- Version all scoring caches/SQL guards/media authorization together if decision
+  semantics change. Recheck notification/game/media as well as discovery.
+- Acceptance: real declaration → persisted load → bounded pure evaluation,
+  both/one/neither opt-in, disjoint/unknown/hard-conflict cases, privacy projection,
+  current-model cache authorization and old-model denial.
+- **Before status:** planned. **After:** not yet implemented.
+
+## F03 — Use generated database types at client/repository seams
+
+- Master §15; D01,T05; W14.
+- Parameterize public SSR/browser and private Supabase clients with the generated
+  `Database` schema. Use generated RPC names/arguments and table write shapes at
+  repository boundaries, not a global `any` or a generated-but-unused snapshot.
+- Preserve validated domain DTOs and runtime authorization. Convert JSON/domain
+  shapes explicitly without weakening checks or reading secrets in clients.
+- Regenerate/merge types after any newly integrated migration.
+- Acceptance: compile-time rejection of invalid table/RPC names/arguments,
+  production build/typecheck, unchanged domain and provider authorization behavior.
+- **Before status:** planned. **After:** not yet implemented.
+
+## F04 — Dependency-aware assessment recomputation
+
+- Master §8; A08; W02–W05.
+- Determine affected responses/features from actual answer edits, prerequisites,
+  branch activation/deactivation, corrections and consent withdrawal.
+- Recompute evidence/state only for affected keys; preserve unrelated values and
+  required monotonically increasing revision semantics. Do not use old evidence
+  from a now-inapplicable branch or keep withdrawn restricted data.
+- Full recomputation remains an independent oracle for targeted equivalence
+  checks, not the normal write path.
+- Acceptance: answer/edit/reopen/skip, multi-feature evidence, parent branch
+  changes, conflict/correction precedence, mixed content versions and restricted
+  withdrawal match authoritative full derivation. Persisted SQL checks pass.
+- **Before status:** planned. **After:** not yet implemented.
+
+## F05 — Complete the interrupted actual seed safely
+
+- Master §18; D02; W19.
+- Verify no seed process is running; remove only the known stale lock, never the
+  journal. Resume original randomized credentials and deterministic operation keys.
+- Preserve user edits/deletions/credits. No fake matching scores or timestamp
+  refresh to manufacture activity/supply. Confirm actual-content readiness and
+  genuine isolated aggregate release using real Auth.
+- Acceptance: seed exits successfully with assessment/research complete, expected
+  fixtures/entitlements, original A/B unconnected, private ACLs/ignores intact.
+- **Before status:** interrupted/partial: 28 Auth/app accounts, 25 memberships,
+  18 assessment sessions; journal completion flags absent.
+- **After:** not yet resumed.
+
+## F06 — Provider-backed acceptance and authenticated UX
+
+- Master §18.1; P02–P04,A01,A03,A07,M04,M06,G02,H02,T04,T05,D03; W15,W20.
+- Run real independent browser login/assessment/supply/checkout/discovery,
+  mutual connection, games/hidden answers/reveal/WHY/chat/qualification checks.
+- Exercise free/no-supply/outsider, direct REST/RPC and actual provider media,
+  moderation, export/deletion/withdrawal/retry. Prefer separate disposable fixtures
+  for destructive smoke; do not consume the fresh evaluator A/B flow unnecessarily.
+- Verify concurrent pay/interest/capacity behavior by stored invariants, not HTTP
+  success alone. Check mounted typed controls, stale reads and no-store.
+- Acceptance: redact all evidence; no raw passwords, answers, messages or tokens.
+  Local hosted-backend checks are distinct from final public HTTPS acceptance.
+  Timed human/bias review cannot be fabricated by automation.
+- **Before status:** implementation/local tests exist; real journeys unverified.
+- **After:** not yet run.
+
+## F07 — Migration history and advisor review
+
+- Master §§15,18; T05; W18.
+- Preserve applied SQL; reconcile local/MCP versions using a documented supported
+  workflow before future CLI push. Never reapply all existing migrations.
+- Review intentional definer APIs, deny-all tables and actual performance issues;
+  no blanket removal of authenticated functions or indexes.
+- Acceptance: observed history agreement or explicit remaining limitation,
+  new migrations locally verified before authorized remote application.
+- **Before status:** mapping documented; history unreconciled, findings disclosed.
+- **After:** not yet changed.
+
+## F08 — Notices and copied-source provenance
+
+- Master §§0.1,2; D01; W16.
+- Recover complete exact-version notices from installed/pinned official sources.
+  Record actual upstream evidence or replace uncertain copied snippets with original
+  implementations; never invent an upstream commit to clear a checkbox.
+- Acceptance: regenerate notices and validate final lockfile/source attribution.
+  Unresolvable evidence stays explicitly remaining.
+- **Before status:** 11 notice gaps plus copied starter/shadcn provenance gaps.
+- **After:** not yet changed.
+
+## F09 — Authorized no-cost deployment and final HTTPS gates
+
+- Master §18; D03–D05; W17,W21,W22.
+- Verify free-plan eligibility for this evaluation, actual Auth Site URL/exact
+  callbacks/recovery and email capabilities, securely configured modern API keys.
+- Push reviewed source and deploy only within existing owner authorization and
+  confirmed no-cost eligibility. No paid plan selection or invented URL.
+- Acceptance: real pushed/deployed revision, HTTPS journeys/PWA/install/offline/
+  private-cache checks and documented operator/evaluator handoff.
+- **Before status:** access authorized; host eligibility/config/deployment pending.
+- **After:** not yet deployed.
+
+## F10 — Integration, documentation and final gates
+
+- Primary owns this file and shared docs. Parallel implementation uses isolated
+  worktrees with nonoverlapping ownership and module progress reports.
+- Before changes, commit this requirements record. After fixes, append evidence
+  and limitations here and reconcile queue/checklist/audit/verification/runbooks.
+- Gates: lint, content/docs validation, host-limit check, production build then
+  standalone typecheck (sequential), targeted DB/content/authorization smokes.
+- Keep master unchanged; no checkbox for human/provider/host results not observed.
+- **Before status:** requirements recorded; implementation not started.
+- **After:** pending.
+
+## Execution journal
+
+| Date | Item | Action / evidence | Result / limitation |
+|---|---|---|---|
+| 2026-12-12 | F01–F10 | Requirements and acceptance criteria recorded before code changes | Planned; no fixes claimed |

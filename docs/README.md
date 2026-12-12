@@ -16,6 +16,7 @@ These files elaborate implementation, not replacement requirements:
 | `FEATURE_CHECKLIST.md` | Master section 20 with evidence, never assumed passes; primary |
 | `REMAINING_WORK.md` | Current W01–W22 completion queue, dependencies and acceptance gates; primary |
 | `COMPLETION_AUDIT.md` | 2026-12-12 master/source audit: actual gaps versus verification/release work |
+| `FIX_EXECUTION.md` | Owner-requested before/after requirements, acceptance and evidence for audited fixes |
 | `FEATURE_COVERAGE.md` | Registry-to-question coverage; assessment owner |
 | `DEPLOYMENT.md` | Actual setup and deployment evidence; deployment owner |
 | `HOSTED_SETUP.md` | Observed hosted migration/access checks and secure owner prerequisites |
