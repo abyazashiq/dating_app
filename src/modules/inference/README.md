@@ -63,3 +63,25 @@ children plan, and >=2 known applicable scored/gating features in >=5 domains.
 Identity onboarding, explicit intention and mutual city/age/gender preferences are
 additional mandatory eligibility checks, not replaced by this helper. Optional
 restricted fields are excluded without permission and cannot alone block readiness.
+
+## F04 incremental state aggregation
+
+Public pure `aggregateIncremental(evidence, corrections, previousStates,
+affectedFeatureIds, version, now)` groups the complete merged inputs once and
+calls `aggregateFeature` only for affected keys. Untouched state content is reused;
+keys with no active evidence or applicable override disappear from the sparse map.
+The returned full array remains compatible with transactional SQL replacement.
+Selection and the returned owner view consume merged evidence without silently
+running full evidence derivation after save.
+
+`version` is always the enclosing monotonically increasing profile revision
+(including reused states, as SQL already enforces). `updatedAt` is last
+state-content change, including evidence IDs, controls and private context.
+`retainStateTimestamp` compares content without metadata, with JSONB-safe object
+key ordering. Full oracle `aggregateProfile` accepts optional fifth argument
+`previousStates` to apply the same timestamp contract while still fully deriving
+every state independently of the incremental dependency set.
+
+Actual-content equivalence/spies and unchanged-transaction persistence checks are
+in assessment's `incremental.test.ts` and `incremental-db.test.ts`. See M02/M03
+progress for observed gates and read-seam/hosted limitations.

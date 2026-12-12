@@ -70,3 +70,38 @@ schedule pipeline, not hand-inserted scores.
 Rights-only topic withdrawal uses migration 121900 and `/privacy-rights`, not a
 relaxed suspended `commit_assessment`. Content validation rejects cross-purpose
 permission mappings/dependencies; future pack graphs require withdrawal review.
+
+## F04 dependency-aware recomputation
+
+`saveAssessment` now compares before/after **resolved** response graphs. Only
+changed active responses invoke `deriveResponseEvidence`; selected effects from
+both answer versions identify every affected feature. Branch changes also compare
+eligible correction-only nodes. `incrementalEvidence` merges retained persisted
+evidence in authoritative response/effect order; it does not rebuild evidence
+from lossy aggregate states. `withdrawTopic` purges raw responses and corrections,
+including question IDs that differ from feature IDs, before merging.
+
+`incremental-repository.ts` is an internal, server-only owner/RLS read seam for
+persisted evidence. It paginates evidence and fences evidence/state reads with
+assessment/profile revisions; a concurrent change returns a reload conflict.
+Evidence never enters the API DTO. This separate file intentionally leaves
+`repository.ts` available for the concurrent generated-types work. It can later
+be folded into a single atomic owner-read RPC by primary; this implementation
+adds read round trips, not a SQL/write-diff optimization.
+
+`aggregateIncremental` (inference public seam) recomputes only affected keys and
+returns the full replacement payload required by the unchanged transaction.
+Every state carries the enclosing profile version; untouched content and
+`updatedAt` are retained. `updatedAt` means last state-content change, including
+evidence references, source, controls and private context—not last snapshot save.
+Full `deriveEvidence` / `aggregateProfile` remain independent full-pass oracles;
+the service supplies merged evidence to selection, avoiding a hidden full evidence
+derivation in its post-save read.
+
+Local checks:
+`npx tsx src/modules/assessment/incremental.test.ts` (1,042 actual-content
+transitions, all fields equal to full oracle; two of 240 feature keys aggregated
+for one multi-feature edit) and
+`npx tsx src/modules/assessment/incremental-db.test.ts` (13 disposable SQL commits,
+persisted equality, idempotency, versions, branch reactivation, withdrawal and
+owner-only evidence access). These do not establish hosted/provider acceptance.

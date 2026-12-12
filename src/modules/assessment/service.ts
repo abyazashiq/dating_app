@@ -2,11 +2,13 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { AppError } from "@/src/core/errors";
-import { aggregateProfile, assessmentReadiness, buildReflections } from "@/src/modules/inference";
-import { activeResponses, deriveEvidence, isEligible, nextQuestion } from "./engine";
+import { aggregateIncremental, assessmentReadiness, buildReflections } from "@/src/modules/inference";
+import { activeResponses, isEligible, nextQuestion } from "./engine";
 import { chapters, featureById, getQuestion, questionById } from "./content";
 import { answerValue, typedAnswerSchema, validateAcceptance, validateAnswer, validateFeatureValue } from "./values";
-import { commitAssessment, loadAssessment } from "./repository";
+import { commitAssessment } from "./repository";
+import { loadIncrementalAssessment } from "./incremental-repository";
+import { incrementalEvidence, withdrawTopic } from "./incremental";
 import type { Correction, Response } from "./types";
 
 const base = { expectedRevision: z.number().int().min(0), idempotencyKey: z.string().uuid() };
@@ -21,16 +23,18 @@ export const assessmentCommandSchema = z.discriminatedUnion("type", [
 export type AssessmentCommand = z.infer<typeof assessmentCommandSchema>;
 export async function getAssessment(userId: string, chapterId?: string) {
   if (chapterId && !chapters.some(chapter => chapter.id === chapterId)) throw new AppError("NOT_FOUND", "This chapter does not exist.", 404);
-  const { snapshot, states, profileVersion } = await loadAssessment(userId);
+  const { snapshot, states, profileVersion, evidence } = await loadIncrementalAssessment(userId);
   return {
     ...snapshot, responses: activeResponses(snapshot), profileVersion, states, reviewDate: new Date().toISOString().slice(0, 10),
-    nextQuestion: nextQuestion(snapshot, chapterId),
+    nextQuestion: nextQuestion(snapshot, chapterId, evidence),
     readiness: assessmentReadiness(states, snapshot.consentPurposes),
     reflections: buildReflections(states, profileVersion),
   };
 }
 export async function saveAssessment(userId: string, command: AssessmentCommand) {
-  const { snapshot, profileVersion } = await loadAssessment(userId);
+  const { snapshot, profileVersion, states: previousStates, evidence: previousEvidence } = await loadIncrementalAssessment(userId);
+  // Commands replace arrays, so this shallow snapshot preserves the old graph.
+  const before = { ...snapshot };
   const now = new Date().toISOString();
   let response: Response | null = null;
   let correction: Correction | null = null;
@@ -66,9 +70,9 @@ export async function saveAssessment(userId: string, command: AssessmentCommand)
     snapshot.consentPurposes = snapshot.consentPurposes.filter(purpose => purpose !== command.purpose);
     if (command.enabled) snapshot.consentPurposes.push(command.purpose);
     else {
-      withdrawn = features.map(feature => feature.id);
-      snapshot.responses = snapshot.responses.filter(item => !withdrawn.includes(item.questionId));
-      snapshot.corrections = snapshot.corrections.filter(item => !withdrawn.includes(item.featureId));
+      const purged = withdrawTopic(snapshot, command.purpose);
+      withdrawn = purged.withdrawn;
+      Object.assign(snapshot, purged.snapshot);
     }
   } else {
     const feature = featureById.get(command.featureId);
@@ -98,11 +102,10 @@ export async function saveAssessment(userId: string, command: AssessmentCommand)
     };
     snapshot.corrections = [...snapshot.corrections.filter(item => !(item.featureId === feature.id && item.attribute === command.attribute)), correction];
   }
-  snapshot.responses = activeResponses(snapshot);
-  // Inapplicable dependent corrections cannot keep removed branches alive.
-  const activeCorrections = snapshot.corrections.filter(item => isEligible(questionById.get(item.featureId)!, snapshot));
-  const evidence = deriveEvidence(snapshot);
-  const states = aggregateProfile(evidence, activeCorrections, profileVersion + 1, now);
+  const derived = incrementalEvidence(before, snapshot, previousEvidence);
+  snapshot.responses = derived.snapshot.responses;
+  const { evidence } = derived;
+  const states = aggregateIncremental(evidence, derived.corrections, previousStates, derived.affectedFeatureIds, profileVersion + 1, now);
   await commitAssessment({
     userId, expectedRevision: command.expectedRevision, key: command.idempotencyKey,
     commandHash: createHash("sha256").update(JSON.stringify(command)).digest("hex"),

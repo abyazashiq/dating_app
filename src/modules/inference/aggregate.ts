@@ -87,9 +87,21 @@ export function aggregateFeature(definition: FeatureDefinition, evidence: Eviden
   if (state.acceptablePartner === null) state.nonNegotiable = false;
   return state;
 }
-export function aggregateProfile(evidence: Evidence[], corrections: Correction[], version: number, now: string): FeatureState[] {
+/** Version is the enclosing profile revision; updatedAt is last state-content change. */
+export function retainStateTimestamp(state: FeatureState, previous?: FeatureState): FeatureState {
+  if (!previous) return state;
+  const content = (value: FeatureState) => Object.fromEntries(Object.entries(value).filter(([key]) => key !== "version" && key !== "updatedAt"));
+  // PostgreSQL jsonb does not retain object insertion order.
+  const canonical = (value: unknown): unknown => Array.isArray(value) ? value.map(canonical)
+    : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([key, item]) => [key, canonical(item)]))
+    : value;
+  return stable(canonical(content(state))) === stable(canonical(content(previous))) ? { ...state, updatedAt: previous.updatedAt } : state;
+}
+export function aggregateProfile(evidence: Evidence[], corrections: Correction[], version: number, now: string, previous: FeatureState[] = []): FeatureState[] {
   const touched = new Set([...evidence.filter(item => item.active).map(item => item.featureId), ...corrections.map(item => item.featureId)]);
-  return featureDefinitions.filter(definition => touched.has(definition.id)).map(definition => aggregateFeature(definition, evidence, corrections, version, now));
+  const prior = new Map(previous.map(state => [state.featureId, state]));
+  return featureDefinitions.filter(definition => touched.has(definition.id)).map(definition =>
+    retainStateTimestamp(aggregateFeature(definition, evidence, corrections, version, now), prior.get(definition.id)));
 }
 export function buildReflections(states: FeatureState[], profileVersion: number): ReflectionCard[] {
   return states.filter(state => state.value !== null || state.conflict).map(state => ({

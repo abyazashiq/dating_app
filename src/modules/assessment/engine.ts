@@ -31,27 +31,37 @@ export function isEligible(question: Question, snapshot: AssessmentSnapshot): bo
     : predicate.optionIds.includes(active.get(predicate.questionId)?.optionId ?? ""));
 }
 export function deriveEvidence(snapshot: AssessmentSnapshot): Evidence[] {
-  return activeResponses(snapshot).filter(response => response.active && response.status === "answered").flatMap(response => {
-    const question = getQuestion(response.questionId, response.questionVersion);
-    if (!question) return [];
-    try { validateAnswer(question, response.optionId, response.answer); } catch { return []; }
-    if (response.answer) {
-      const feature = featureDefinitions.find(item => item.id === question.featureIds[0])!;
-      const observation = answerValue(question, response);
-      try { validateFeatureValue(feature, observation); } catch { return []; }
-      return [{
-        id: `${response.id}:0`, featureId: feature.id, attribute: "value" as const, observation,
-        weight: 1, source: "direct" as const, context: question.format === "ranking" ? "ranked_leisure_context" : "self_declared_current",
-        rationale: "Explicit typed response; acceptance, importance and flexibility remain independent.",
-        questionId: question.id, questionVersion: question.version, optionId: "", createdAt: response.createdAt, active: true,
-        definitionVersion: feature.version,
-      }];
-    }
-    const option = question.options.find(item => item.id === response.optionId);
-    return (option?.effects ?? []).map((effect, index) => ({
-      ...effect, id: `${response.id}:${index}`, questionId: question.id, questionVersion: question.version,
-      optionId: response.optionId!, createdAt: response.createdAt, active: true,
-    }));
+  return activeResponses(snapshot).flatMap(deriveResponseEvidence);
+}
+/** A response must already have its authoritative graph activation resolved. */
+export function deriveResponseEvidence(response: Response): Evidence[] {
+  if (!response.active || response.status !== "answered") return [];
+  const question = getQuestion(response.questionId, response.questionVersion);
+  if (!question) return [];
+  try { validateAnswer(question, response.optionId, response.answer); } catch { return []; }
+  if (response.answer) {
+    const feature = featureDefinitions.find(item => item.id === question.featureIds[0])!;
+    const observation = answerValue(question, response);
+    try { validateFeatureValue(feature, observation); } catch { return []; }
+    return [{
+      id: `${response.id}:0`, featureId: feature.id, attribute: "value" as const, observation,
+      weight: 1, source: "direct" as const, context: question.format === "ranking" ? "ranked_leisure_context" : "self_declared_current",
+      rationale: "Explicit typed response; acceptance, importance and flexibility remain independent.",
+      questionId: question.id, questionVersion: question.version, optionId: "", createdAt: response.createdAt, active: true,
+      definitionVersion: feature.version,
+    }];
+  }
+  const option = question.options.find(item => item.id === response.optionId);
+  return (option?.effects ?? []).map((effect, index) => ({
+    ...effect, id: `${response.id}:${index}`, questionId: question.id, questionVersion: question.version,
+    optionId: response.optionId!, createdAt: response.createdAt, active: true,
+  }));
+}
+/** Eligibility of correction-only nodes also depends on parents and permissions. */
+export function activeCorrections(snapshot: AssessmentSnapshot) {
+  return snapshot.corrections.filter(item => {
+    const question = questionById.get(item.featureId);
+    return !!question && isEligible(question, snapshot);
   });
 }
 export const corePath = [
@@ -63,13 +73,13 @@ export const corePath = [
   "family.living.independent_home", "moment.friends-for-dinner", "moment.weekend-invitation",
   "practical.time.relationship_bandwidth", "moment.busy-day-contact",
 ];
-export function nextQuestion(snapshot: AssessmentSnapshot, chapterId?: string): Question | null {
+export function nextQuestion(snapshot: AssessmentSnapshot, chapterId?: string, evidence = deriveEvidence(snapshot)): Question | null {
   const answered = new Set(snapshot.responses.map(response => response.questionId));
   // Derive conflicts without importing inference (which consumes this public seam).
   const observations = new Map<string, Set<string>>();
-  for (const evidence of deriveEvidence(snapshot).filter(item => item.attribute === "value")) {
-    const values = observations.get(evidence.featureId) ?? new Set<string>();
-    values.add(JSON.stringify(evidence.observation)); observations.set(evidence.featureId, values);
+  for (const item of evidence.filter(item => item.attribute === "value")) {
+    const values = observations.get(item.featureId) ?? new Set<string>();
+    values.add(JSON.stringify(item.observation)); observations.set(item.featureId, values);
   }
   const conflicts = new Set([...observations].filter(([id, values]) => values.size > 1 &&
     !snapshot.corrections.some(item => item.featureId === id && item.attribute === "value")).map(([id]) => id));
