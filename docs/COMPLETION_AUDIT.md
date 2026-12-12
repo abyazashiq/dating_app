@@ -4,6 +4,10 @@ Authority: unchanged `../ReadMeSetupCodebase.md`, especially §§4–16,18,20.
 Source audited: `fb9eb52`. This is a status audit, not implementation/deployment
 acceptance. `REMAINING_WORK.md` remains the executable W01–W22 queue.
 
+Fixes follow the owner-approved before/after record in `FIX_EXECUTION.md`. F01's
+support-contact gap below is now locally fixed and browser-checked; the table
+preserves the original audit finding, not a claim that it is still missing.
+
 ## Bottom line
 
 The application is substantially implemented locally, but **not submission-ready**.

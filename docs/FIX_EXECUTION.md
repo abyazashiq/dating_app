@@ -25,7 +25,11 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
   runtime configuration is intended.
 - Acceptance: configured/missing/malformed/injection-like inputs; browser observes
   usable contact without private configuration exposure.
-- **Before status:** planned. **After:** not yet implemented.
+- **Before status:** planned. **After:** local verified: request-time server contact
+  component and safety/legal/settings links added; conventional/malformed/injection
+  pure checks, lint, production build and sequential typecheck passed. Actual
+  configured contact/mailto rendered on safety/privacy/terms at mobile width in a
+  production localhost browser. Not a deployed HTTPS/support-delivery claim.
 
 ## F02 — Explicit bilateral cross-feature accommodations
 
@@ -45,7 +49,8 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
 - Acceptance: real declaration → persisted load → bounded pure evaluation,
   both/one/neither opt-in, disjoint/unknown/hard-conflict cases, privacy projection,
   current-model cache authorization and old-model denial.
-- **Before status:** planned. **After:** not yet implemented.
+- **Before status:** planned. **After:** implementing in isolated arrangement track;
+  no integrated/provider result claimed.
 
 ## F03 — Use generated database types at client/repository seams
 
@@ -58,7 +63,8 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
 - Regenerate/merge types after any newly integrated migration.
 - Acceptance: compile-time rejection of invalid table/RPC names/arguments,
   production build/typecheck, unchanged domain and provider authorization behavior.
-- **Before status:** planned. **After:** not yet implemented.
+- **Before status:** planned. **After:** implementing in isolated generated-type
+  track; no integrated result claimed.
 
 ## F04 — Dependency-aware assessment recomputation
 
@@ -73,7 +79,8 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
 - Acceptance: answer/edit/reopen/skip, multi-feature evidence, parent branch
   changes, conflict/correction precedence, mixed content versions and restricted
   withdrawal match authoritative full derivation. Persisted SQL checks pass.
-- **Before status:** planned. **After:** not yet implemented.
+- **Before status:** planned. **After:** implementing in isolated incremental
+  track; no integrated result claimed.
 
 ## F05 — Complete the interrupted actual seed safely
 
@@ -87,7 +94,8 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
   fixtures/entitlements, original A/B unconnected, private ACLs/ignores intact.
 - **Before status:** interrupted/partial: 28 Auth/app accounts, 25 memberships,
   18 assessment sessions; journal completion flags absent.
-- **After:** not yet resumed.
+- **After:** resumed after process-absence check and removal of only stale
+  `private/seed.lock`; original journal retained. Background completion pending.
 
 ## F06 — Provider-backed acceptance and authenticated UX
 
@@ -157,3 +165,7 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
 | Date | Item | Action / evidence | Result / limitation |
 |---|---|---|---|
 | 2026-12-12 | F01–F10 | Requirements and acceptance criteria recorded before code changes | Planned; no fixes claimed |
+| 2026-12-12 | F01–F04 | Plan committed as `a96f8fb`; three isolated tracks launched; primary implements support contact | In progress; no shared-file concurrent edits |
+| 2026-12-12 | F05 | Rechecked no seed process; removed only stale lock; resumed original evaluation-only seed | Running; completion not yet observed |
+| 2026-12-12 | F01 | `npm exec -- tsx scripts/check-support-contact.ts`; `npm run lint` | Passed; browser/build checks still pending |
+| 2026-12-12 | F01 | `npm run build`, then `npm run typecheck`; Playwright production-localhost safety/privacy/terms at 390px | Passed: configured runtime mailbox/mailto, no horizontal overflow; no private config printed |

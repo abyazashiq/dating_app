@@ -99,7 +99,7 @@ observed local gates; no row asserts a successful hosted journey.
 | G02 | M07 shareable-position permissions | Three-feature scalar/set common-ground/complementary/manageable/practical graph; RPC/REST/client revocation regressions; mounted browser/provider verification pending |
 | H01 | M08 messages/chat component | Actual SQL history/dedup/access denial; bounded visible polling/retry implemented; real cross-device hosted/browser journey pending |
 | H02 | M08 notifications/media | Local generic notification/Sharp/Storage-policy/intent probes; hosted upload/download/provider behavior unverified |
-| T01,T02,T03 | M01/M09/M10 trust/consents/legal | 76 integrated trust assertions, no privileged profile browser; support env supplied but contact not yet rendered in safety/legal UI |
+| T01,T02,T03 | M01/M09/M10 trust/consents/legal | 76 integrated trust assertions, no privileged profile browser; validated runtime support contact now rendered on safety/legal and linked from settings, checked in production-localhost browser |
 | T04,T05 | M09 privacy/RLS + media intents | Scoped suspended rights, pack purge and locked withdrawal checked locally (46 assertions); actual Auth/Storage erasure/direct hosted authorization unverified |
 | R01,R02 | M10 research/metrics, product rationale | Isolated authored 120-record cohort, group/complement ≥30, suppression, actual local metrics/unknown exits verified |
 | D01 | M00–M12 packets/reports, notices | Actual subagent commits integrated; copied-source revision unresolved; 3 notice gaps recovered from pinned/embedded text, 11 remain |

@@ -179,6 +179,10 @@ GET/POST `/api/v1/admin/reports`; POST `/api/v1/admin/reports/{id}/action`;
 POST `/api/v1/admin/privacy/retry`.
 
 `SUPPORT_EMAIL` is optional evaluation support configuration, validated before use.
+The shared server-only runtime contact component now reads it at request time on
+safety/legal pages. Settings link directly to those contact sections. Only the
+validated public mailbox is rendered; missing/invalid values have an honest
+fallback. `scripts/check-support-contact.ts` covers malformed/injection inputs.
 No operator/contact/company is invented when absent. The owner must supply identity,
 contact, retention settings and legal review before live launch.
 

@@ -14,8 +14,9 @@ GitHub dry-run push were observed. Hosted schema/types and anonymous REST denial
 are now observed in `HOSTED_SETUP.md`. Complete runtime configuration, Auth seed,
 actual push and HTTPS walkthrough remain separate, unverified gates.
 Latest source/status reconciliation: `COMPLETION_AUDIT.md`. Modern runtime keys
-and support email are now supplied; the support address is not yet rendered in
-application UI. The actual seed was interrupted, not completed.
+and support email are now supplied. F01 now renders validated request-time support
+contact, checked in a production-localhost browser. The interrupted seed has
+resumed, not yet completed. Before/after evidence is in `FIX_EXECUTION.md`.
 Repository: https://github.com/abyazashiq/dating_app (remote configured; pushed
 revision not verified). Supabase project: `zmiblgenvquuyvowkruc`.
 
@@ -43,7 +44,7 @@ Do not derive a completion percentage from the checklist's local checkmarks.
 | W14 Public seams/DB types | Primary / partial | §§3,15–17; D01,T05 | Public import validator/client split pass; official hosted types generated but not imported by DB clients; integrate generated repository/client typing | W02,W18 |
 | W15 Authenticated UX | Domain/UI/primary / partial | §§4–8,18.1; P02–P04 | Public production browser 320/390/1440/offline/API checks pass; authenticated mounted controls and timed human review pending | Domain implementations,W19 |
 | W16 Provenance/notices | Primary / partial | §§0.1,2,18; D01 | Three gaps resolved via pinned/embedded full notices; 11 remain plus copied-source revision provenance | Final source/lock |
-| W17 Owner/provider setup | Primary + owner / partial | §§14,18; T02,D02–D05 | Modern keys/support env supplied; actual secret DB/Auth preflight and private ACL checks passed. Wire support contact into UI; verify host-plan suitability and precise Auth redirects/mail policy | None |
+| W17 Owner/provider setup | Primary + owner / partial | §§14,18; T02,D02–D05 | Modern keys/support supplied, validated support contact rendered/browser-checked; actual secret DB/Auth preflight and private ACLs passed. Verify host-plan suitability and precise Auth redirects/mail policy | None |
 | W18 Hosted schema/types | Primary / hosted evidence, follow-up pending | §§15,18; T05,D02 | 31 migrations applied; 61 public tables all RLS; private bucket; official types and anonymous REST denials observed. History reconciliation and advisor review remain in HOSTED_SETUP.md | Local gates,W17 |
 | W19 Actual evaluator seed | Primary / interrupted, partial hosted evidence | §18; D02,M04,M06,R01 | 28 actual Auth/app accounts, 25 bootstrap memberships; 18 assessment sessions / 4,009 response revisions at audit snapshot. Seed interrupted by restart; assessment/research completion unrecorded, aggregate releases 0. Resume original journal safely | W18 |
 | W20 Provider journeys/races | Primary / open | §18.1; D03 and operational IDs | Two browsers + outsider, actual supply/pay/match/reveal/chat/qualification/export/delete/media/direct REST; inspect ledger results | W19 |
