@@ -49,6 +49,6 @@ export function PublicProfilePreview() {
         {busy ? "Saving…" : profile.storyPublished ? "Stop publishing story statements" : "Publish my allowed shareable statements"}
       </button>
     </>}
-    <p><Link href="/reflection" className="underline" prefetch={false}>Choose or correct shareable positions</Link> · <Link href="/profile" className="underline" prefetch={false}>Edit profile</Link></p>
+    <p><Link href="/reflection" className="underline" prefetch={false}>Choose or correct shareable positions</Link> · <Link href="/profile" className="underline" prefetch={false}>Edit profile</Link> · <Link href="/profile/arrangements" className="underline" prefetch={false}>Private matching alternatives</Link></p>
   </section>;
 }

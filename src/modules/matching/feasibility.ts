@@ -1,6 +1,8 @@
 import type { MatchingFeature } from "./types";
 import { accepts, overlaps, stringSet, timeRange } from "./comparators";
 import type { NumericRange } from "./comparators";
+import type { ArrangementDeclarations } from "./arrangements";
+import { evaluateAccommodations } from "./arrangement-evaluation";
 
 export type FeasibilityResult = { score: number; eligible: boolean; pending: boolean; unresolved: string[]; arrangements?: string[] };
 const predictableWindows: Record<string, readonly string[]> = {
@@ -29,6 +31,7 @@ function reunionWindow(feature: MatchingFeature | undefined): NumericRange | nul
  */
 export function practicalFeasibility(
   a: MatchingFeature[], b: MatchingFeature[], cityA: string, cityB: string,
+  declarationsA?: ArrangementDeclarations, declarationsB?: ArrangementDeclarations,
 ): FeasibilityResult {
   const aTime = a.find(f => f.id === "practical.time.meeting_availability");
   const bTime = b.find(f => f.id === "practical.time.meeting_availability");
@@ -41,12 +44,19 @@ export function practicalFeasibility(
     return { score: 0, eligible: false, pending: true, unresolved: ["meeting_schedule"] };
   }
   const unresolved = windowsA && windowsB ? [] : ["meeting_schedule"];
-  const arrangements: string[] = [];
+  const accommodations = evaluateAccommodations(a, b, declarationsA, declarationsB);
+  const arrangements: string[] = [...accommodations.alternatives];
   if (cityA !== cityB) {
     const distanceA = a.find(f => f.id === "geo.distance.distance_acceptance");
     const distanceB = b.find(f => f.id === "geo.distance.distance_acceptance");
     if ((distanceA?.confirmed && distanceA.value === "No") || (distanceB?.confirmed && distanceB.value === "No")) {
       return { score: 0, eligible: false, pending: false, unresolved: ["distance_arrangement"] };
+    }
+    // A shared explicit destination AND overlapping moving window, never a
+    // generic willingness to relocate. SQL reciprocal city filters still apply.
+    if (accommodations.relocation === "possible") {
+      const schedule = windowsA && windowsB ? 1 : .5;
+      return { score: .6 * city + .4 * schedule, eligible: true, pending: false, unresolved, arrangements };
     }
     // Only actual explicit acceptance, not own relocation flexibility, permits distance.
     const distanceChoices = new Set(["Yes", "Only temporarily with a reunion plan"]);
