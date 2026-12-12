@@ -1,7 +1,7 @@
 # Completion queue — master-traceable, evidence-based
 
 Authority: unchanged `../ReadMeSetupCodebase.md`. Updated 2026-12-12.
-Current migration inventory: 31 versioned SQL files.
+Current migration inventory: 33 versioned SQL files.
 This is the current queue; `progress/` preserves historical handoffs.
 `FEATURE_CHECKLIST.md` retains all 47 master acceptance IDs. A local pass is not a
 hosted pass. No task below is accepted merely because an agent is assigned.

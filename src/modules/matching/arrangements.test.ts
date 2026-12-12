@@ -20,7 +20,7 @@ const yes: ArrangementDeclarations = { schemaVersion: 1, household: ["equal_prot
     { cityId: "pune", earliest: "2027-01-01", latest: "2027-06-01" },
   ] };
 const originalScores = scoreProfiles(a, b);
-assert.equal(scoringModel.version, "mutual-v5");
+assert.equal(scoringModel.version, "mutual-v6");
 assert.equal(evaluateAccommodations(a, b, yes, yes).household, "possible");
 assert.equal(evaluateAccommodations(a, b, yes, yes).finances, "possible");
 assert.equal(evaluateAccommodations(a, b, yes, yes).relocation, "possible");
@@ -47,6 +47,18 @@ assert.equal(practicalFeasibility(a, b, "bengaluru", "mumbai", yes, yes).eligibl
 assert.equal(practicalFeasibility(a, b, "bengaluru", "mumbai", yes, emptyArrangements).eligible, false);
 assert.equal(practicalFeasibility([...a, feature("geo.distance.distance_acceptance", "No")], b,
   "bengaluru", "mumbai", yes, yes).eligible, false);
+const elapsed: ArrangementDeclarations = { ...yes, relocation: [
+  { cityId: "pune", earliest: "2026-01-01", latest: "2026-12-11" },
+] };
+assert.equal(evaluateAccommodations(a, b, elapsed, elapsed, "2026-12-12").relocation, "unresolved");
+assert.equal(practicalFeasibility(a, b, "bengaluru", "mumbai", elapsed, elapsed, "2026-12-12").eligible, false);
+const partlyElapsed: ArrangementDeclarations = { ...yes, relocation: [
+  { cityId: "pune", earliest: "2026-01-01", latest: "2027-01-01" },
+] };
+assert.ok(evaluateAccommodations(a, b, partlyElapsed, partlyElapsed, "2026-12-12")
+  .alternatives.includes("relocation:pune:2026-12-12:2027-01-01"));
+assert.equal(evaluateAccommodations(a, b, yes, yes, "2026-12-12").relocation, "possible");
+assert.equal(evaluateAccommodations(a, b, yes, yes, "2026-02-30").relocation, "unresolved");
 assert.deepEqual(scoreProfiles(a, b), originalScores, "Accommodations do not mutate features/scores");
 assert.equal(scoreProfiles(a, b).reasons.length, 0, "Private alternative topics must not become public explanations");
 for (const invalid of [

@@ -49,7 +49,7 @@ export function SettingsPanel() {
     <p className={styles.eyebrow}>Your boundaries / evaluation environment</p>
     <h1 className={styles.title}>Stay on your terms.</h1>
     <p className={styles.intro}>Choose what you share, take a pause, or leave. Research is always separate from dating. Every profile in this evaluation is fictional.</p>
-    <nav className={styles.nav} aria-label="Account links"><Link href="/profile">My profile</Link><Link href="/membership">Membership & credits</Link><Link href="/safety#support">Safety & contact</Link><Link href="/legal/privacy#support">Privacy notice & contact</Link></nav>
+    <nav className={styles.nav} aria-label="Account links"><Link href="/profile">My profile</Link><Link href="/profile/arrangements">Private practical alternatives</Link><Link href="/membership">Membership & credits</Link><Link href="/safety#support">Safety & contact</Link><Link href="/legal/privacy#support">Privacy notice & contact</Link></nav>
     {status && <p role="status" className={styles.status}>{status}</p>}
     {!settings && !deleted && <button className={styles.button} disabled={busy} onClick={() => run(async () => { await refresh(); return "Settings loaded."; })}>Retry loading settings</button>}
     {deleted ? <p className={styles.status}>{deletionComplete ? "Application data cleanup and Auth erasure have been verified. Provider backups follow their retention schedules." : "Your account is hidden. Keep the request ID above for support. Cleanup or Auth erasure is still pending; this is not a completion receipt."}</p> : <fieldset disabled={busy || !settings} className={styles.grid}>

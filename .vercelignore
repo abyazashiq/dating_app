@@ -1,0 +1,14 @@
+# Explicit deployment boundary, in addition to Git ignores.
+.git
+.worktrees
+.next
+node_modules
+private
+.env
+.env.*
+!.env.example
+*.credentials.json
+*.pem
+*.log
+*.tsbuildinfo
+supabase/.temp

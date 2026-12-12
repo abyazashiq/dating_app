@@ -50,7 +50,22 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
   both/one/neither opt-in, disjoint/unknown/hard-conflict cases, privacy projection,
   current-model cache authorization and old-model denial.
 - **Before status:** planned. **After:** implementing in isolated arrangement track;
-  no integrated/provider result claimed.
+  superseded by integrated local and hosted evidence below.
+
+### F02 review correction — recorded before changing evaluation-date semantics
+- Correctness review found overlapping relocation windows could be entirely in
+  the past yet still establish a possible cross-city arrangement.
+- Require an explicit UTC evaluation date; only the still-current intersection
+  can establish relocation feasibility. Test expired, partly elapsed and future
+  declarations. Do not delete or rewrite a user's historical declaration.
+- Bound score expiry and recommendation validity at the UTC evaluation-day
+  boundary so cached authorization cannot carry an expired calendar decision
+  into the next day. Existing connections remain unaffected.
+- Use a forward model `mutual-v6` authority/default migration (not a historical
+  v5 migration edit); v5 snapshots cannot authorize new discovery/media/interest.
+- **Before status:** reviewer-confirmed correctness gap. **After:** local verified;
+  forward v6 migration applied remotely. Expired/partial/future/invalid-date tests
+  and persisted current/old-model media gates passed.
 
 ## F03 — Use generated database types at client/repository seams
 
@@ -65,7 +80,8 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
   production build/typecheck, unchanged domain and provider authorization behavior.
 - **Before status:** planned. **After:** local verified: reviewed `1c38ae3` integrated
   as `656704d`; all production clients use generated Database and typed RPC calls.
-  Root typecheck and targeted JSON/type seam checks passed. Regenerate again for F02.
+  Root typecheck and targeted JSON/type seam checks passed. Official hosted types
+  regenerated after F02; v6 changes defaults only, not TypeScript shapes.
 
 ## F04 — Dependency-aware assessment recomputation
 
@@ -80,8 +96,9 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
 - Acceptance: answer/edit/reopen/skip, multi-feature evidence, parent branch
   changes, conflict/correction precedence, mixed content versions and restricted
   withdrawal match authoritative full derivation. Persisted SQL checks pass.
-- **Before status:** planned. **After:** implementing in isolated incremental
-  track; no integrated result claimed.
+- **Before status:** planned. **After:** local verified; `9080244` integrated as
+  `d9886ff`. Root checks passed for 1,042 actual-content oracle-equivalent
+  transitions and 13 persisted incremental SQL commits. Provider edit flow remains.
 
 ## F05 — Complete the interrupted actual seed safely
 
@@ -113,7 +130,12 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
   Local hosted-backend checks are distinct from final public HTTPS acceptance.
   Timed human/bias review cannot be fabricated by automation.
 - **Before status:** implementation/local tests exist; real journeys unverified.
-- **After:** not yet run.
+- **After:** partial hosted verification: independent real A/B browser logins,
+  persisted sessions, sufficient supply and bilateral recommendations pass on
+  production localhost with actual hosted Auth/database. Cross-user profile REST
+  read and free discovery denied; no-supply fixture remains insufficient. Neither
+  evaluator connected or spent/reserved credits. Remaining full journeys above
+  are not implied by these checks.
 
 ## F07 — Migration history and advisor review
 
@@ -145,8 +167,9 @@ Recorded **before this corrective seed change**, after the original seed complet
   real supply. Resume new fixtures idempotently and verify actual browser supply.
 - **Before status:** discovered provider-backed acceptance blocker.
 - **After:** offline 32-plan real-content checks now require >=5 eligible
-  candidates for both evaluators and pass. Additive six-fixture seed launched with
-  original journal; provider completion and browser recheck pending.
+  candidates for both evaluators and pass. Additive seed exited successfully with
+  assessment/research complete, original journal preserved. Actual independent A/B
+  browser supply and recommendations passed after integrated production rebuild.
 
 ## F08 — Notices and copied-source provenance
 
@@ -172,6 +195,19 @@ Recorded **before this corrective seed change**, after the original seed complet
   private-cache checks and documented operator/evaluator handoff.
 - **Before status:** access authorized; host eligibility/config/deployment pending.
 - **After:** not yet deployed.
+- **2026-12-13 owner/provider evidence:** owner confirmed personally owned unpaid
+  portfolio/job-application demo, not client/company commercial operation. Actual
+  team plan is Hobby. After owner disabled data sharing in dashboard, read-only
+  API verification returned `dataSharingConsent: refused`. No team-wide setting
+  was changed by the agent. Keep explicit private/local/build exclusion rules
+  in the deployment upload before uploading any source.
+- Project `common-ground-evaluation` created on that Hobby team; assigned verified
+  domain `https://common-ground-evaluation.vercel.app`. Modern production keys and
+  evaluation/demo flags saved without printing values; server secrets sensitive.
+  Node baseline corrected from auto-selected 26.x to 24.x. `.vercelignore`
+  explicitly excludes private/env/worktree/build files. Owner reports Supabase
+  Site URL and both exact callback/recovery URLs saved; this is owner attestation,
+  not independently observed email delivery. No deployment or push yet.
 
 ## F10 — Integration, documentation and final gates
 
@@ -199,3 +235,6 @@ Recorded **before this corrective seed change**, after the original seed complet
 | 2026-12-12 | F06/F06a | Real browser A/B logins succeeded; actual supply failed, diagnosed using redacted aggregate score counts | F06a requirements recorded before additive fixture correction; no false acceptance |
 | 2026-12-12 | F06a | Added six authored support fixtures without editing old fixtures; `npm run check:seed` now covers 32 plans and >=5 actual threshold-qualified candidates both ways | Offline guard passed; additive real Auth/assessment seed running |
 | 2026-12-12 | F08 | `npm exec -- tsx scripts/recover-notices.ts`; `npm run notices` | Nine full supplements/source hashes retained; gaps reduced 11 → 2, not claimed fully resolved |
+| 2026-12-13 | F02/F04 | Reviewed integration; arrangement pure/SQL, incremental oracle/SQL, full DB smoke | Passed; v5 then forward v6 migrations applied remotely; all 62 public tables have RLS, anon function execute count zero |
+| 2026-12-13 | F06 | Production build then standalone typecheck, lint; communication/games/rights suites | Passed; communication replayed all 33 migrations twice; rights 46 assertions, games 1,086 SQL/pure parity comparisons |
+| 2026-12-13 | F05/F06a | Additive seed complete; actual hosted Auth browser smoke | Passed; 34 accounts, 31 memberships, 32 assessment sessions, one aggregate release, zero connections |

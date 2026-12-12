@@ -55,7 +55,7 @@ actual export signatures in progress reports for primary integration.
   `/media/{id}` GET is an authorized JPEG binary stream (not a Result JSON payload),
   and DELETE is a Result envelope. No public/signed URL or Next image-cache path.
 - `handleApi(handler, { maxBodyBytes? })` defaults to 64 KiB and checks actual
-  streamed bytes; media alone permits 5 MiB plus multipart overhead.
+  streamed bytes; media alone permits 4 MiB plus 64 KiB multipart overhead.
 - Mutating cookie requests require matching Origin. Direct Supabase mutation RPCs
   also enforce fixed rate scopes internally; HTTP guards are not the only boundary.
 - Account activity is explicitly marked by `POST /me/activity`, never a GET effect.
@@ -64,7 +64,7 @@ actual export signatures in progress reports for primary integration.
 
 ## Completion-wave matching contract
 
-- `mutual-v4` adds directed typed set/range/interval acceptance. A numeric range
+- Current `mutual-v6` retains directed typed set/range/interval acceptance. A numeric range
   means the whole actual interval must fit; overlap must be explicitly requested.
 - Conditional rule IDs are allowlisted: `set_overlap` (`values`),
   `range_overlap` (`min`,`max`), `timeline_overlap` (`earliest`,`latest`, ISO dates).
@@ -74,7 +74,10 @@ actual export signatures in progress reports for primary integration.
   known overlap. Different leisure interests remain unknown, not incompatibility.
 - `matching_model_version()` is SQL's current model authority; default score/
   recommendation versions and all use-time guards change together in migration
-  121300/121600. Old v2/v3 records cannot authorize introductions or private images.
+  121300/121600 and `20261212175333_bilateral_arrangements.sql`. Old v2/v3/v4
+  records cannot authorize introductions or recommendation-based private images.
+  V5 is also historical: `20261212181850_current_arrangement_windows.sql`
+  bounds calendar authorization at next UTC midnight.
 - `GET /profile-preview` returns the owner's allowed core profile and both current/
   available story statements. `POST` accepts `{published,version}`, locks the
   account, rejects stale edits and advances profile version. Publishing is off by
@@ -109,3 +112,18 @@ other broad purposes are rejected in favor of actual per-pack controls.
 `/admin/privacy` and its worklist/retention endpoints require administrator—not
 merely moderator. Retention is a bounded explicit operator action, not a scheduler
 or an instant-erasure promise; uncertain uploads and failed jobs are retained.
+
+## Private bilateral arrangements (F02)
+
+`GET/PUT /api/v1/me/arrangements` and `/profile/arrangements` are own-only.
+Structured schema version 1 separately stores household division, financial
+plans and up to three city/moving-window alternatives. Null means unknown, an
+empty list means none permitted. `PUT` requires current `profileVersion`, locks
+the account and advances that version. No direct owner table writes.
+Recompute snapshots profile versions before loading private declarations and
+evaluates only common independently selected alternatives. Hard boundaries and
+SQL reciprocal city rules remain authoritative; no fit/coverage boost or partner
+data projection. Alternatives never enter discovery stories, notifications,
+research or game personalization. Own export includes `matchingArrangements`;
+deleted status immediately purges it. Modern secret/private clients and SSR/
+browser clients now use the official generated `Database` type.

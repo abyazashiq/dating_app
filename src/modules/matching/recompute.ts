@@ -6,6 +6,7 @@ import { featureDefinitions, type FeatureState } from "@/src/modules/assessment"
 import { assessmentReadiness } from "@/src/modules/inference";
 import { scoreProfiles, toMatchingFeatures, scoringModel } from "./scoring";
 import { practicalFeasibility } from "./feasibility";
+import { loadArrangementDeclarations } from "./arrangement-loader";
 const publicDomainNames: Record<string, string> = {
   A: "Relationship plans", B: "Values in everyday life", C: "Work and location",
   D: "Money and home", E: "Communication", F: "Home and belonging",
@@ -30,6 +31,9 @@ export async function recomputeMatches(actor: Actor): Promise<void> {
   const ids = [actor.id, ...candidateIds];
   const { data: accounts, error: accountError } = await db.from("accounts").select("id,profile_version,onboarding_complete").in("id", ids).limit(101);
   if (accountError || !accounts) throw new AppError("DEPENDENCY_UNAVAILABLE", "Profiles could not be checked.", 503);
+  // Version snapshots precede declarations/evidence. Concurrent own saves advance
+  // profile_version, so SQL cannot authorize a decision using old declarations.
+  const declarations = await loadArrangementDeclarations(ids);
   const states = new Map<string, FeatureState[]>(ids.map(id => [id, []]));
   const purposes = new Map<string, string[]>(ids.map(id => [id, []]));
   const chunks: string[][] = [];
@@ -59,13 +63,18 @@ export async function recomputeMatches(actor: Actor): Promise<void> {
   const cityById = new Map((profileRows.data ?? []).map(row => [row.user_id, row.city_id]));
   const ownFeatures = toMatchingFeatures(ownStates, featureDefinitions);
   const computedAt = Date.now();
+  const evaluationDate = new Date(computedAt).toISOString().slice(0, 10);
+  const expiresAt = new Date(Math.min(computedAt + 120000, Date.parse(`${evaluationDate}T00:00:00Z`) + 86400000)).toISOString();
   const scores = candidateIds.flatMap(candidateId => {
     const candidate = accountById.get(candidateId);
     if (!candidate) return [];
     const theirs = states.get(candidateId) ?? [];
     const candidateReady = candidate.onboarding_complete && assessmentReadiness(theirs, purposes.get(candidateId) ?? []).ready;
     const theirFeatures = toMatchingFeatures(theirs, featureDefinitions);
-    const practical = practicalFeasibility(ownFeatures, theirFeatures, cityById.get(actor.id) ?? "", cityById.get(candidateId) ?? "");
+    const practical = practicalFeasibility(
+      ownFeatures, theirFeatures, cityById.get(actor.id) ?? "", cityById.get(candidateId) ?? "",
+      declarations.get(actor.id), declarations.get(candidateId), evaluationDate,
+    );
     const result = scoreProfiles(ownFeatures, theirFeatures, practical.score);
     const explanation = result.reasons.map(domain => publicDomainNames[domain]).filter(Boolean)
       .map(name => `${name}: both of you explicitly allowed these starting points to be shared.`);
@@ -76,7 +85,7 @@ export async function recomputeMatches(actor: Actor): Promise<void> {
       directional_b: result.directionalB, mutual: result.mutual, coverage: result.coverage,
       feasibility: result.feasibility, rank_score: result.rank, eligible: result.eligible && candidateReady && practical.eligible,
       model_version: scoringModel.version,
-      explanation, expires_at: new Date(computedAt + 120000).toISOString(),
+      explanation, expires_at: expiresAt,
     }];
   });
   if (scores.length) {

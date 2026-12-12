@@ -32,6 +32,7 @@ function reunionWindow(feature: MatchingFeature | undefined): NumericRange | nul
 export function practicalFeasibility(
   a: MatchingFeature[], b: MatchingFeature[], cityA: string, cityB: string,
   declarationsA?: ArrangementDeclarations, declarationsB?: ArrangementDeclarations,
+  evaluationDate = new Date().toISOString().slice(0, 10),
 ): FeasibilityResult {
   const aTime = a.find(f => f.id === "practical.time.meeting_availability");
   const bTime = b.find(f => f.id === "practical.time.meeting_availability");
@@ -44,7 +45,7 @@ export function practicalFeasibility(
     return { score: 0, eligible: false, pending: true, unresolved: ["meeting_schedule"] };
   }
   const unresolved = windowsA && windowsB ? [] : ["meeting_schedule"];
-  const accommodations = evaluateAccommodations(a, b, declarationsA, declarationsB);
+  const accommodations = evaluateAccommodations(a, b, declarationsA, declarationsB, evaluationDate);
   const arrangements: string[] = [...accommodations.alternatives];
   if (cityA !== cityB) {
     const distanceA = a.find(f => f.id === "geo.distance.distance_acceptance");

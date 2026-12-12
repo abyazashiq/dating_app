@@ -1,5 +1,12 @@
 # Mistakes and prevention
 
+## 2026-12-13 — Calendar declarations age without profile edits
+- Cause: relocation evaluation checked bilateral overlap but not elapsed windows.
+- Fix: explicit UTC evaluation date, current intersection, cache/recommendation
+  expiry by next UTC midnight, and forward model v6 invalidation.
+- Prevention: test expired, partly elapsed, future and invalid dates; review
+  use-time authorization whenever the clock changes a decision.
+
 Log actual mistakes here with date, impact, correction, and prevention. This is not
 a list of hypothetical incidents, and must not contain credentials or private data.
 

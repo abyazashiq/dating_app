@@ -77,7 +77,7 @@ async function main() {
     await assert.rejects(() => db.query("select * from public.matching_arrangements"), /permission denied/);
     await assert.rejects(() => db.query("select public.get_own_arrangements()"), /permission denied/);
     await db.exec("reset role");
-    assert.equal(await scalar("select public.matching_model_version() v"), "mutual-v5");
+    assert.equal(await scalar("select public.matching_model_version() v"), "mutual-v6");
     // All recommendation use-time gates, including private profile media, share
     // the authority; connection games/notifications use participant authorization.
     for (const name of ["internal_supply", "get_discovery", "refresh_discovery", "respond_recommendation", "list_outgoing_interests", "can_view_profile_media"]) {
@@ -101,14 +101,17 @@ async function main() {
     const batch = await scalar<string>(`insert into public.recommendation_batches(user_id,profile_version)
       values($1,$2) returning id v`, [ids[0], saved.profileVersion]);
     const recommendation = await scalar<string>(`insert into public.recommendations(batch_id,user_id,candidate_id,rank,profile_versions,scores,model_version)
-      values($1,$2,$3,1,jsonb_build_object('viewer',$4::integer,'candidate',0),'{}','mutual-v4') returning id v`,
+      values($1,$2,$3,1,jsonb_build_object('viewer',$4::integer,'candidate',0),'{}','mutual-v5') returning id v`,
       [batch, ids[0], ids[1], saved.profileVersion]);
     await actor(ids[0]);
     assert.equal(await scalar("select public.can_view_profile_media($1) v", [ids[1]]), false);
     assert.deepEqual(await scalar("select public.get_discovery() v"), []);
     await assert.rejects(() => db.query("select public.respond_recommendation($1,'interest')", [recommendation]), /STALE_STATE/);
     await db.exec("reset role");
-    await db.query("update public.recommendations set model_version='mutual-v5' where batch_id=$1", [batch]);
+    await db.query("update public.recommendations set model_version='mutual-v6' where batch_id=$1", [batch]);
+    assert.equal(await scalar(`select expires_at =
+      ((date_trunc('day',now() at time zone 'UTC')+interval '1 day') at time zone 'UTC') v
+      from public.recommendations where id=$1`, [recommendation]), true, "Date-evaluated recommendations cannot outlive their UTC evaluation day");
     await actor(ids[0]);
     assert.equal(await scalar("select public.can_view_profile_media($1) v", [ids[1]]), true);
     assert.equal((await scalar<unknown[]>("select public.get_discovery() v")).length, 1);

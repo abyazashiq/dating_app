@@ -1,5 +1,24 @@
 # Decisions
 
+## D015 — Bounded private arrangements and model v5 (2026-12-12)
+Use separately explicit, versioned own declarations for household division,
+financial arrangements and relocation alternatives. Unknown/none/bilateral
+overlap stay distinct; never infer consent from flexibility or override hard
+boundaries. Household/financial alternatives do not boost fit. Shared moving
+windows may establish a possible relocation arrangement while current city and
+hard constraints remain enforced. Private alternatives never personalize public
+stories, games, notifications or research. Advance SQL/default/cache/media
+authority to `mutual-v5`; old decision rows are retained but unusable.
+
+## D016 — Incremental inference metadata (2026-12-12)
+After changed-response/graph/correction/consent analysis, regenerate evidence only
+for changed active responses and aggregate only affected feature keys. Preserve
+unrelated state content/last-content-change timestamps, while every stored state's
+`version` continues to identify the enclosing current profile revision. Owner-only
+paginated evidence reads are revision-fenced; SQL still atomically replaces the
+full merged arrays. Full derivation remains an independent test oracle. More
+read round trips are accepted to avoid reconstructing evidence from lossy states.
+
 ## D014 — Modern Supabase API keys (2026-12-11)
 Owner explicitly requested publishable/secret API keys instead of deprecated
 JWT-based anon/service_role keys. Public clients retain

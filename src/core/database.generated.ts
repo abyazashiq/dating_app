@@ -1,5 +1,4 @@
-// Generated from hosted public schema via Supabase MCP on 2026-12-11.
-// Schema snapshot; existing domain DTO validation remains authoritative at boundaries.
+// Generated from hosted public schema via Supabase MCP on 2026-12-12.
 export type Json =
   | string
   | number
@@ -1220,6 +1219,33 @@ export type Database = {
           recipient_weekly_cap?: number
         }
         Relationships: []
+      }
+      matching_arrangements: {
+        Row: {
+          declarations: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          declarations: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          declarations?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "matching_arrangements_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       matching_readiness: {
         Row: {
@@ -2484,6 +2510,7 @@ export type Database = {
         }
         Returns: Json
       }
+      get_own_arrangements: { Args: Record<PropertyKey, never>; Returns: Json }
       get_own_profile_preview: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -2509,6 +2536,10 @@ export type Database = {
       internal_claim_deletion_before_intents: {
         Args: { p_request: string }
         Returns: string
+      }
+      internal_export_before_arrangements: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       internal_finish_deletion_before_intents: {
         Args: { p_request: string; p_success: boolean }
@@ -2610,6 +2641,7 @@ export type Database = {
         Args: { p_revoke?: boolean; p_subject: string }
         Returns: undefined
       }
+      internal_valid_arrangements: { Args: { p: Json }; Returns: boolean }
       join_waitlist: { Args: Record<PropertyKey, never>; Returns: Json }
       list_connections: { Args: Record<PropertyKey, never>; Returns: Json }
       list_games: { Args: { p_connection_id: string }; Returns: Json }
@@ -2694,6 +2726,10 @@ export type Database = {
         Returns: Json
       }
       set_discovery_mode: { Args: { p_state: string }; Returns: Json }
+      set_own_arrangements: {
+        Args: { p_declarations: Json; p_version: number }
+        Returns: Json
+      }
       set_public_story: {
         Args: { p_published: boolean; p_version: number }
         Returns: Json

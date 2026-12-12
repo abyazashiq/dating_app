@@ -5,6 +5,21 @@ This records database provisioning, **not** a deployed working application.
 
 ## Runtime setup continuation
 
+### Current supersession — 2026-12-13
+
+The historical partial seed/support/type observations below are superseded:
+support contact is implemented and browser-checked; generated types parameterize
+production clients. Original then additive seed completed with preserved journal.
+Observed 34 accounts, 31 memberships, 32 assessment sessions, one aggregate release
+and zero connections. Actual independent A/B browser login/supply/recommendations
+pass; free/no-supply/cross-user profile denials pass. All 62 public tables have
+RLS; anonymous public-function execution count is zero; authority is `mutual-v6`.
+New arrangement migrations were locally tested before remote application.
+Full provider journeys and public HTTPS acceptance remain unverified.
+Latest warning-level checks covered security/performance/health: leaked-password
+protection disabled, 21 Auth RLS init-plan findings, 64 intentional authenticated
+definer APIs requiring continued review. No clean-advisor claim.
+
 The owner configured the modern secret key and support email locally. Secure
 preflight verified actual database access and Auth admin access using
 `SUPABASE_SECRET_KEY`; no values were printed. Support email passes a basic
@@ -91,6 +106,8 @@ No history repair or original file renaming has been performed.
 | 20261211121800 | 20261211175432 |
 | 20261211121900 | 20261211175434 |
 | 20261211175539 | 20261211175626 |
+| 20261212175333 | 20261212181445 |
+| 20261212181850 | 20261212182040 |
 
 The corrective migration remote SQL has equivalent statements with condensed formatting/comments;
 compare executable SQL rather than byte hashes.

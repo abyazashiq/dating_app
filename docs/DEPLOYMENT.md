@@ -1,5 +1,24 @@
 # Deployment and verification
 
+## Current supersession — 2026-12-13
+
+Original and additive actual seed completed; independent real A/B browser login,
+sufficient supply and reciprocal discovery pass against hosted Auth/database on
+localhost. Free/no-supply/cross-user profile denials also pass. A/B remain
+unconnected with no reserved/consumed credits. Full live table below remains
+incomplete; these checks are not full lifecycle acceptance.
+
+Owner confirmed personal unpaid demo use. Vercel API verifies Hobby and
+data-sharing consent refused after owner's dashboard change. Project
+`common-ground-evaluation` exists, linked to the authorized repository; assigned
+domain is `https://common-ground-evaluation.vercel.app`, **not yet deployed**.
+Production modern keys and demo/evaluation flags configured privately. Project
+Node version is 24.x. Upload boundary excludes env/private/worktree artifacts.
+Owner attests production Supabase Site URL and exact normal/recovery callbacks
+saved; actual confirmation/recovery email delivery remains unverified.
+No GitHub push or deployed revision observed yet. Historical notes below remain
+for provenance and are superseded where this paragraph states newer evidence.
+
 ## Observed status (primary local handoff, 2026-12-11)
 
 - Integrated source: `D:\Link_from_C\dating_app`, branch `master`; agent worktrees
