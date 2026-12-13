@@ -46,7 +46,7 @@ async function main() {
     await db.exec(`
       create role anon; create role authenticated; create role service_role bypassrls;
       create schema auth; create schema extensions; create schema storage;
-      create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}');
+      create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz default now(),raw_user_meta_data jsonb default '{}');
       create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id) on delete cascade);
       create table auth.refresh_tokens(id bigint primary key,user_id text);
       create table storage.objects(bucket_id text,name text,owner_id text,primary key(bucket_id,name));

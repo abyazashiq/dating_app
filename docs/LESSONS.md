@@ -1,5 +1,11 @@
 # Mistakes and prevention
 
+## 2026-12-14 — Avoid newline-suffixed production flags
+- Cause: PowerShell piping a string into environment-variable CLI adds a newline.
+- Fix: immediately overwrite using exact subprocess stdin before deployment.
+- Prevention: use explicit no-newline input for strict boolean/config values;
+  never print secret-valued inputs while diagnosing configuration.
+
 ## 2026-12-13 — Wait for streamed form content in browser assertions
 - Cause: auth UX check asserted profile labels immediately after navigation load,
   before the asynchronous profile form finished streaming.

@@ -34,7 +34,7 @@ export type Preferences = z.infer<typeof preferencesSchema>;
 export type Region = { id: string; name: string };
 export type Account = {
   id: string; role: "member" | "moderator" | "admin"; mode: "evaluation" | "live";
-  cohort: string; status: "active" | "suspended" | "deleted"; dob: string;
+  cohort: string; status: "pending_email" | "active" | "suspended" | "deleted"; dob: string;
   onboarding_complete: boolean; discovery_state: string; profile_version: number;
   last_active: string;
 };

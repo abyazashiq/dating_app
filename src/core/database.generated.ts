@@ -1,4 +1,4 @@
-// Generated from hosted public schema via Supabase MCP on 2026-12-12.
+// Generated from hosted public schema via Supabase MCP on 2026-12-14.
 export type Json =
   | string
   | number

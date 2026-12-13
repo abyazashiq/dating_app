@@ -15,7 +15,7 @@ export function ProfileEditor({ snapshot }: { snapshot: IdentitySnapshot }) {
   const prefs = snapshot.preferences;
   return <div className="space-y-8">
     <header className="space-y-3">
-      <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Fictional evaluation profile</p>
+      <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Your story</p>
       <h1 className="font-serif text-3xl">{snapshot.account.onboarding_complete ? "Your profile, your choices" : "Start with what matters to you"}</h1>
       <p className="max-w-xl text-sm text-muted-foreground">Your date of birth and preferences stay private. Matches may see your display name, age, broad region, bio, intention and abstract avatar. Self-attestation is not identity verification.</p>
       <p className="text-sm text-muted-foreground">Required fields help us check mutual eligibility. Your bio and optional permissions are your choice.</p>

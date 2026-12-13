@@ -13,7 +13,7 @@ async function main() {
     await db.exec(`
       create role anon; create role authenticated; create role service_role bypassrls;
       create schema auth; create schema extensions;
-      create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
+      create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz default now(), raw_user_meta_data jsonb default '{}');
       create function auth.uid() returns uuid language sql stable as $$
         select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid;
       $$;
@@ -194,7 +194,7 @@ async function main() {
     assert.deepEqual(hidden.sharedStory, []);
     await actor(users[5]);
     await assert.rejects(() => db.query("select public.internal_public_story($1,true)", [users[6]]), /permission denied/);
-    assert.equal(await value<string>("select public.matching_model_version() as value"), "mutual-v6");
+    assert.equal(await value<string>("select public.matching_model_version() as value"), "mutual-v7");
     console.log("PASS: private/allowed public preview, separate publish consent, stale-version denial and internal-helper isolation");
     await db.exec("reset role");
     await db.query("update public.matching_allocation_config set recipient_weekly_cap=5");

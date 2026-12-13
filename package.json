@@ -26,6 +26,7 @@
     "seed": "tsx scripts/seed.ts",
     "check:seed": "tsx scripts/check-seed.ts",
     "check:auth-inputs": "tsx scripts/check-auth-inputs.ts",
+    "check:public-signup": "tsx scripts/check-public-signup.ts",
     "smoke:auth-ux": "tsx scripts/smoke-auth-ux.ts",
     "notices": "tsx scripts/generate-notices.ts"
   },

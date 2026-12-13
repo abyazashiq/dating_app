@@ -1,5 +1,15 @@
 # Decisions
 
+## D018 — Public registration independent of simulated payment (2026-12-14)
+Owner amended AGENTS and master registration policy (`59694a0`). Invitation
+history is retained, but neither UI nor signup trigger consumes/requires a code.
+Email/DOB/adult/current consent remain mandatory. Pending-email accounts cannot
+use active-only member RLS/RPCs; trusted confirmation activates pending only,
+never restores moderation/deletion. Server independently checks verified email.
+Keep server-owned roles/cohorts, simulation-only payment and existing data.
+Advance cached-decision authority to v7 for authorization changes. Actual SMTP/
+inbox delivery remains separately observable, not proven by generated links.
+
 ## D017 — Quiet, truthful membership activation copy (2026-12-13)
 Use normal “Checkout” / “Activate membership” wording and compact no-charge text,
 not repeated bold demo headings or a payment button implying an actual charge.

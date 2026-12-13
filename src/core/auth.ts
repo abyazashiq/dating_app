@@ -25,11 +25,12 @@ async function verifiedActor(rightsOnly: boolean): Promise<Actor> {
   const db = await createClient();
   const { data: { user }, error } = await db.auth.getUser();
   if (error || !user) throw new AppError("UNAUTHENTICATED", "Sign in to continue.", 401);
+  if (!user.email_confirmed_at) throw new AppError("EMAIL_VERIFICATION_REQUIRED", "Confirm your email before continuing.", 403);
   const result = rightsOnly
     ? await db.rpc("privacy_own_actor")
     : await db.from("accounts").select("id,role,cohort,mode,status").eq("id", user.id).single();
   const { data, error: accountError } = result;
-  if (accountError || !data) throw new AppError("ACCOUNT_REQUIRED", "Complete your invited account setup.", 403);
+  if (accountError || !data) throw new AppError("ACCOUNT_REQUIRED", "Complete your account setup.", 403);
   const parsed = actorRowSchema.safeParse(data);
   if (!parsed.success) throw new AppError("ACCOUNT_UNAVAILABLE", "This account is not available.", 403);
   const account = parsed.data;
@@ -37,7 +38,7 @@ async function verifiedActor(rightsOnly: boolean): Promise<Actor> {
     throw new AppError("ACCOUNT_UNAVAILABLE", "This account is not available.", 403);
   }
   if (account.mode !== "evaluation" || account.cohort !== "evaluation") {
-    throw new AppError("DEMO_ONLY", "Only the invited evaluation environment is enabled.", 403);
+    throw new AppError("ACCOUNT_UNAVAILABLE", "This account is not available in this application.", 403);
   }
   return { id: account.id, role: account.role, cohort: account.cohort, mode: account.mode };
 }

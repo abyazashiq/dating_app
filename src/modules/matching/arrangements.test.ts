@@ -20,7 +20,7 @@ const yes: ArrangementDeclarations = { schemaVersion: 1, household: ["equal_prot
     { cityId: "pune", earliest: "2027-01-01", latest: "2027-06-01" },
   ] };
 const originalScores = scoreProfiles(a, b);
-assert.equal(scoringModel.version, "mutual-v6");
+assert.equal(scoringModel.version, "mutual-v7");
 assert.equal(evaluateAccommodations(a, b, yes, yes).household, "possible");
 assert.equal(evaluateAccommodations(a, b, yes, yes).finances, "possible");
 assert.equal(evaluateAccommodations(a, b, yes, yes).relocation, "possible");

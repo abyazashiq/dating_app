@@ -1,5 +1,14 @@
 # Identity (M01)
 
+## Public registration (supersedes historical invite-only notes below)
+Owner-approved signup now requires no invitation. Migration 20261213185431
+retains adult/DOB/current consent checks, ignores legacy invite metadata and
+keeps role/mode/cohort server-owned. Unconfirmed Auth users are `pending_email`;
+trusted Auth confirmation activates only pending accounts. Server guards also
+require verified email. Historical invitations remain unused, not deleted.
+Decision authority advanced to v7 separately. `docs/PUBLIC_SIGNUP.md` records
+actual provider/email-setting/browser evidence and mail-delivery limitations.
+
 ## Account-entry polish (2026-12-13)
 Auth uses natural account headings, accessible required labels, password-manager
 autocomplete/show-hide and local-only strength guidance on signup/reset (never

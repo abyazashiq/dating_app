@@ -16,10 +16,13 @@ async function main() {
       stage = `public account controls at ${width}px`;
       const context = await browser.newContext({ viewport: { width, height: 844 } });
       let signupCalls = 0;
+      let signupMetadata: Record<string, unknown> | undefined;
       await context.route("**/auth/v1/signup**", async route => {
         signupCalls++;
-        await route.fulfill({ status: 400, contentType: "application/json",
-          body: JSON.stringify({ msg: "Synthetic UX interception: no account created." }) });
+        signupMetadata = route.request().postDataJSON().data;
+        await route.fulfill({ status: 200, contentType: "application/json",
+          body: JSON.stringify({ id: "00000000-0000-4000-8000-000000000001", aud: "authenticated",
+            email: "synthetic@example.invalid", user_metadata: {}, created_at: new Date().toISOString() }) });
       });
       const page = await context.newPage();
       const runtimeErrors: string[] = [];
@@ -47,11 +50,24 @@ async function main() {
       assert.equal(await page.locator('input[name="dob"]').inputValue(), "1995-02-15");
       assert.equal(await page.getByLabel("Year", { exact: true }).getAttribute("inputmode"), "numeric");
       assert.equal(await page.locator('input[type="date"]').count(), 0);
+      assert.equal(await page.locator('input[name="invite_code"]').count(), 0);
+      assert.equal(await page.getByText("Invitation code", { exact: true }).count(), 0);
       assert.ok(await page.getByText("All fields in this form are required.", { exact: true }).isVisible());
       assert.equal(await page.getByLabel("Email", { exact: true }).getAttribute("required"), "");
       assert.equal(await page.getByRole("link", { name: "terms", exact: true }).getAttribute("href"), "/legal/terms");
       assert.equal(await page.getByRole("link", { name: "privacy notice", exact: true }).getAttribute("href"), "/legal/privacy");
       assert.equal(signupCalls, 0, "Draft edits must never submit to Auth");
+      if (width === 390) {
+        await page.getByLabel("Email", { exact: true }).fill("synthetic@example.invalid");
+        for (const name of ["adult", "terms", "privacy"]) await page.locator(`input[name="${name}"]`).check();
+        await page.getByRole("button", { name: "Create account", exact: true }).click();
+        await page.getByText("If this address can be registered, a confirmation email will arrive. Follow its link before signing in.", { exact: true }).waitFor();
+        assert.equal(signupCalls, 1);
+        assert.ok(signupMetadata);
+        assert.equal(Object.hasOwn(signupMetadata, "invite_code"), false);
+        assert.equal(signupMetadata.adult_attestation, true);
+        assert.equal(signupMetadata.dob, "1995-02-15");
+      }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       if (width === 390) {
         await mkdir("private/screenshots", { recursive: true });
@@ -64,7 +80,7 @@ async function main() {
       await page.getByRole("button", { name: "Show password", exact: true }).click();
       assert.equal(await page.getByLabel("Password", { exact: true }).getAttribute("type"), "text");
       assert.deepEqual(runtimeErrors, []);
-      console.log(`PASS ${width}px: local strength/toggle/mismatch, direct-year DOB and invalid calendar feedback, required labels/legal links, no signup requests or overflow/runtime errors.`);
+      console.log(`PASS ${width}px: account controls, no invitation field, required labels/legal links and no overflow/runtime errors; signup is intercepted, never sent to the provider.`);
       await context.close();
     }
     if (process.env.SMOKE_AUTHENTICATED_UX === "true") {

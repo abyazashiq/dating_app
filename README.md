@@ -5,6 +5,11 @@ compatibility, one-time introduction credits, and pair activities about **why**.
 All seeded people are fictional. Payment is simulated, not a real gateway.
 Adult attestation/email confirmation is **not** identity or age verification.
 
+Public email signup no longer requires an invitation. Email verification, adult
+eligibility and required consent still gate member access. Existing synthetic
+test profiles/data have not been deleted; payment remains simulated.
+See `docs/PUBLIC_SIGNUP.md` for rollout evidence and email-delivery limits.
+
 **Live evaluation: https://common-ground-evaluation.vercel.app — final acceptance incomplete.** Integrated source
 includes 240 registry keys, version-aware authored questions, six mechanics/24 scenes,
 SQL-backed membership/connections/chat, privacy/moderation/research and private

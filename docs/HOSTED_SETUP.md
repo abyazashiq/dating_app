@@ -1,5 +1,12 @@
 # Hosted Supabase setup — 2026-12-11
 
+2026-12-14 public-signup continuation: owner changed project/master requirements
+to permit public email registration. Reviewed forward signup migration applied;
+unconfirmed accounts are pending until trusted Auth verification. Auth public
+settings actually report email signup enabled, signup not disabled, automatic
+email confirmation false and anonymous users disabled. No claim of inbox delivery.
+Existing seed/users/data were not deleted. See `PUBLIC_SIGNUP.md`.
+
 Project: `zmiblgenvquuyvowkruc`. Source base: `2857cac`.
 This records database provisioning, **not** a deployed working application.
 
@@ -108,6 +115,8 @@ No history repair or original file renaming has been performed.
 | 20261211175539 | 20261211175626 |
 | 20261212175333 | 20261212181445 |
 | 20261212181850 | 20261212182040 |
+| 20261213185431 | 20261213185937 |
+| 20261213190320 | 20261213190453 |
 
 The corrective migration remote SQL has equivalent statements with condensed formatting/comments;
 compare executable SQL rather than byte hashes.

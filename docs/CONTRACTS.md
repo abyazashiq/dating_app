@@ -1,5 +1,12 @@
 # Shared contracts v1
 
+Public registration (2026-12-14): signup metadata is DOB/adult/versioned
+terms/privacy consent only; no invite code. Accounts may be `pending_email`;
+existing active-only member RLS/RPC guards deny that state. Auth-confirmation
+trigger activates only pending accounts, never suspended/deleted ones. Server
+guards independently verify confirmed email. Signup remains independent of
+simulation-only payment configuration. Decision authority is now `mutual-v7`.
+
 Controlling references: master sections 3.4, 6.2, 15, 16.
 
 - Imports use `@/` for repository root.

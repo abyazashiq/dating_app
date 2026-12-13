@@ -33,25 +33,26 @@ export function IdentityAuthForm({ mode }: { mode: Mode }) {
       if (mode === "signup") {
         if (password !== form.get("repeat_password")) throw new Error("Passwords do not match.");
         const dob = String(form.get("dob"));
-         const invalidDate = birthDateError(dob);
-         if (invalidDate) throw new Error(invalidDate);
+        const invalidDate = birthDateError(dob);
+        if (invalidDate) throw new Error(invalidDate);
         const { data, error } = await db.auth.signUp({
           email, password, options: {
             emailRedirectTo: callback,
             data: {
-              invite_code: String(form.get("invite_code") ?? "").trim(), dob,
+              dob,
               adult_attestation: form.get("adult") === "on",
               terms_version: form.get("terms") === "on" ? CONSENT_VERSION : "",
               privacy_version: form.get("privacy") === "on" ? CONSENT_VERSION : "",
             },
           },
         });
-        if (error) throw new Error("Signup was not completed. Check your invitation: it may be expired or fully used. Confirm you are 18+ and try again, or ask the operator.");
-        if (data.session) { router.replace("/onboarding"); router.refresh(); return; }
+        if (error) throw new Error("Account creation could not be completed. Check your details and password requirements, then try again. If confirmation email cannot be sent, contact support.");
+        if (data.session && data.user?.email_confirmed_at) { router.replace("/onboarding"); router.refresh(); return; }
+        if (data.session) await db.auth.signOut({ scope: "local" });
         setMessage("If this address can be registered, a confirmation email will arrive. Follow its link before signing in.");
       } else if (mode === "login") {
         const { error } = await db.auth.signInWithPassword({ email, password });
-        if (error) throw new Error("Could not sign in. Check your email/password and confirm your email if required.");
+        if (error) throw new Error("Could not sign in. Check your email and password, and confirm your email before signing in.");
         router.replace("/onboarding"); router.refresh(); return;
       } else if (mode === "forgot-password") {
         const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: `${callback}?next=reset` });
@@ -89,13 +90,9 @@ export function IdentityAuthForm({ mode }: { mode: Mode }) {
         guidance={mode === "signup"} value={password} onChange={setPassword} />}
       {mode === "signup" && <>
         <PasswordField name="repeat_password" label="Repeat password" autoComplete="new-password" match={password} />
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-3"><label htmlFor="invitation-code" className="text-sm font-medium">Invitation code</label><span className="text-xs text-muted-foreground">Required</span></div>
-          <Input id="invitation-code" name="invite_code" autoComplete="off" required maxLength={200} />
-        </div>
         <BirthDateField />
         <p className="text-sm text-muted-foreground">We use your private responses to help you reflect and assess compatibility. Matches see only an allowed profile and disclosure-safe explanations, never your private answers. You can correct your profile and request deletion in settings. Age attestation is not identity verification.</p>
-        <label className="flex items-start gap-3 text-sm"><input name="adult" type="checkbox" required className="mt-1" />I am at least 18 and understand this is a fictional evaluation network.</label>
+        <label className="flex items-start gap-3 text-sm"><input name="adult" type="checkbox" required className="mt-1" />I am at least 18 years old.</label>
         <label className="flex items-start gap-3 text-sm"><input name="terms" type="checkbox" required className="mt-1" /><span>I accept the <Link className="underline" href="/legal/terms">terms</Link> ({CONSENT_VERSION}).</span></label>
         <label className="flex items-start gap-3 text-sm"><input name="privacy" type="checkbox" required className="mt-1" /><span>I consent to the core processing described in the <Link className="underline" href="/legal/privacy">privacy notice</Link> ({CONSENT_VERSION}). Research is separate and off by default.</span></label>
       </>}

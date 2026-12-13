@@ -40,6 +40,8 @@ hosted application journeys and actual Auth seed remain unverified.
 | 20261211175539 | Explicit anonymous/default function-execution revocation on hosted projects |
 | 20261212175333 | Private bilateral arrangements, own save/version/RLS/export/deletion, model `mutual-v5` |
 | 20261212181850 | Current UTC relocation-window evaluation, bounded cache expiry, model `mutual-v6` |
+| 20261213185431 | Invitation-free email signup, pending-email account state and trusted Auth confirmation activation |
+| 20261213190320 | Registration authorization generation `mutual-v7`; older decisions cannot authorize recommendation access |
 
 Apply only in dependency order after review. UUID keys, explicit delete policies,
 timestamptz, indexes on ownership/FKs, idempotency uniqueness, no negative credits.
@@ -52,7 +54,7 @@ Actual block columns are `blocker_id`/`blocked_id`; assessment state is
 question versions are independently immutable. Credit reservation generations
 support release followed by explicit bilateral requalification without duplicate
 ledger events. Orders snapshot `active_days` as well as paise/credits/plan version.
-Matching cache/recommendation snapshots now default to `mutual-v6`; both current
+Matching cache/recommendation snapshots now default to `mutual-v7`; both current
 profile versions and model are checked. Older v2/v3/v4 decisions remain
 historical and cannot authorize new introductions or recommendation-based media.
 This also applies to v5. Calendar decisions expire no later than next UTC midnight.

@@ -1,5 +1,10 @@
 # Account-entry and checkout polish — requirements before implementation
 
+2026-12-14 supersession: owner subsequently changed project/master policy to
+public email registration. The historical unchanged-invite boundary/results
+below describe the earlier UX pass; `PUBLIC_SIGNUP.md` records its subsequent
+removal from UI and database and required email-verification behavior.
+
 Owner request: simpler login/signup, password guidance, easier DOB selection,
 obvious required/optional fields and less repetitive evaluation/demo branding.
 

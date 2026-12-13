@@ -1,0 +1,23 @@
+# Primary public-registration integration — 2026-12-14
+
+Owner amended AGENTS and requested master/public signup change; spec commit
+59694a0. Before/after requirements recorded in `../PUBLIC_SIGNUP.md`.
+Removed invite field/metadata/errors and fictional-account attestation from signup.
+Strict DOB/adult/current consent checks retained in forward migration; pending
+email account state and trusted confirmation trigger avoid granting member access
+to unconfirmed registrations. No resurrection of suspended/deleted users.
+Server guard independently checks confirmed email. Current payment config accepts
+public signup independently, still refuses real payments/non-evaluation mode.
+
+Local signup/RLS/confirmation/non-escalation tests pass; fresh migration replay,
+communication, games, rights and trust checks pass. Relevant full-schema test Auth
+fixtures now explicitly model confirmed emails; dedicated tests cover NULL.
+Generated hosted types refreshed. Migrations applied; current authority v7.
+No database cleanup/reset or original evaluator data changes.
+Build then sequential typecheck, lint/content/docs/host checks passed.
+Local browser 320/390/1280 confirmed no invite and captured synthetic intercepted
+signup metadata without invite; actual old member login remains valid.
+Real Auth no-invite link generation, unconfirmed login denial, confirmation
+activation and HTTPS new-user identity passed; disposable account erased through
+app and Auth absence verified. No actual inbox delivery was claimed or attempted.
+Application deployment remains pending.
