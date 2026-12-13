@@ -42,3 +42,19 @@ host-limit check, production build then sequential standalone typecheck.
 `git diff --check` passed; both private journals and `.env.local` confirmed ignored.
 No application runtime or schema change in this pass; no manual redeployment
 required solely to execute these owner-side scripts.
+
+## Owner-requested three-flow pass
+
+New journaled pair/staff/retry fixtures prepared; actual authored pair assessments
+passed without injected memberships or scores. HTTPS demo checkout/concurrent
+duplicate payment and mutual interest passed (one grant/member and one connection,
+two reservations). Actual game create failed due to the adapter's use of a drained
+original request. Fixed to use the guarded callback request and added regression
+to `smoke:games`; reviewed installed Next route guidance.
+All local gates passed including build then standalone typecheck; live redeploy/
+resume remains pending at this checkpoint.
+
+HTTPS admin retry of a deliberately interrupted pending deletion passed: writing
+intent blocked readiness, truthful no-write acknowledgment, member/moderator denial,
+admin recovery, actual Auth absence, cleanup receipt/audit and idempotent repeat.
+No actual shared-provider outage or backoff bypass claimed. Retry subject erased.

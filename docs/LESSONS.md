@@ -1,5 +1,15 @@
 # Mistakes and prevention
 
+## 2026-12-13 — Use the guarded request after body-size enforcement
+- Cause: game HTTP adapter closed over the original Request, while `handleApi`
+  consumes its body to enforce the streaming limit and passes a rebuilt request.
+- Impact: actual game create/action endpoints returned HTTP500 even though SQL
+  game tests passed. The prior no-full-live-acceptance caveat was material.
+- Fix: parse only the callback's guarded request, preserving all shared limits
+  and authorization. Add an actual-adapter drained-body regression to game smoke.
+- Prevention: test HTTP adapter boundaries as well as pure/SQL state machines;
+  do not infer working live workflows solely from source presence or local SQL.
+
 ## 2026-12-13 — A live old license URL is not sufficient provenance
 - Cause: an exact-release README still links to a former license-host domain
   whose URL now returns unrelated content with HTTP 200.

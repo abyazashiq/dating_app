@@ -1,5 +1,12 @@
 # M07 pair activities
 
+2026-12-13 live check found a transport integration defect: mutation handlers
+read the original Request after shared bounded-body processing consumed it,
+causing HTTP500 before any game RPC. The adapter now uses the guarded callback
+request. `api.test.ts` evaluates the actual adapter with an already-drained
+original request and checks create/actions/rounds/list/get; included in
+`npm run smoke:games`. Hosted recheck status is in `docs/LIVE_FLOW_CHECKS.md`.
+
 Primary integration runs pure relation and delayed-response tests through
 `npm run smoke:games`, followed by the SQL suite. All public game/list/discoveries
 components use keyed sessions so route changes cannot retain another game's

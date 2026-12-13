@@ -235,6 +235,33 @@ Recorded **before this corrective seed change**, after the original seed complet
 
 ## Execution journal
 
+### Three live flows — requirements before execution (2026-12-13)
+- Owner requested actual checks of (1) demo payment → mutual connection →
+  independent game/reveal/WHY → chat → qualification/credit lifecycle,
+  (2) reports/moderation/enforced restrictions and (3) retry recovery.
+  Human review is explicitly excluded.
+- Use a new exclusive private journal and new fictional pair/staff/retry identities;
+  never reuse deleted disposable identities or alter original evaluator fixtures.
+  Staff bootstrap is limited to the new journaled staff accounts. Populate the
+  pair through authored assessment derivation/commit RPCs, not injected scores or
+  entitlements; acquire membership only through real demo checkout.
+- Verify repeated/concurrent payment and interest by actual ledger/connection
+  rows; hidden partner answers via actual REST before reveal, persisted chat,
+  qualification exactly once, outsider denials and audited moderation.
+- Exercise actual HTTPS admin retry of a deliberately interrupted pending
+  deletion, including denied member/moderator access and provider erasure.
+  Do not sabotage shared providers, forge receipts, backdate retry cooldowns,
+  weaken safety barriers or claim a real provider outage from a controlled
+  interrupted-worker scenario. Distinguish that coverage explicitly.
+- Record safe resumable checkpoints; on failure preserve state and diagnose,
+  never reset/regrant/delete another fixture to make the smoke pass.
+- **Observed defect before fix:** live game create returns HTTP500 after checkout/
+  interest/reservation pass. `games/api.ts` closes over the original request while
+  `handleApi` drains/reconstructs bounded mutation bodies. Read JSON only from
+  the guarded callback's request. Regress create/action/round/read adapters after
+  original-body consumption; retain origin/size/auth/no-store boundaries. Redeploy
+  reviewed fix and resume the same paid fixtures rather than hide the failure.
+
 ### Next verification pass — requirements recorded before changes (2026-12-13)
 - F08: resolve the two installed notice gaps only with complete upstream notices
   tied to exact npm release metadata/immutable source. Record hashes and evidence;
