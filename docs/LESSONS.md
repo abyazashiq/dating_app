@@ -1,5 +1,28 @@
 # Mistakes and prevention
 
+## 2026-12-14 — Generic Auth failures hide actionable provider errors
+- Cause: signup replaced every provider error with a blanket failure message.
+- Impact: rejected email addresses and email-send quota exhaustion looked the
+  same, encouraging repeated attempts that could not fix the provider limit.
+- Fix: allowlisted error-code feedback, in-flight dedup and a manual retry pause.
+- Prevention: test real documented 400/429 codes without sending repeated email;
+  do not claim generated-link testing proves SMTP/inbox delivery.
+
+## 2026-12-14 — Retry pauses measure elapsed time, not timer ticks
+- Cause: decrementing a counter once per timeout extends a pause when the browser
+  throttles timers or a device sleeps. Review while adding clock tests found it.
+- Fix: retain a deadline and recompute remaining seconds from the current clock.
+- Prevention: test a large elapsed-time jump and ensure expiry never resubmits.
+
+## 2026-12-14 — Auth browser doubles need protocol metadata and scoped alerts
+- Cause: initial mocked Auth errors omitted the API-version header used by the
+  pinned SDK to decode `code`; broad alert selection also matched Next's route
+  announcer.
+- Fix: model the actual API-version response header and scope the error alert
+  assertion to its expected feedback. The mounted 400/429 suite now passes.
+- Prevention: inspect the pinned SDK's response contract and avoid treating
+  framework announcers as form feedback. No second provider failure inferred.
+
 ## 2026-12-14 — Avoid newline-suffixed production flags
 - Cause: PowerShell piping a string into environment-variable CLI adds a newline.
 - Fix: immediately overwrite using exact subprocess stdin before deployment.

@@ -29,6 +29,31 @@ requirement change, not retroactive acceptance of the old implementation.
   migration/Auth checks and HTTPS no-invitation UI verification before handoff.
 
 ## Results and limits
+
+### Signup-error follow-up — requirements before fix (2026-12-14)
+Owner observed two HTTP400s followed by five HTTP429s. Read-only redacted Auth
+logs show `email_address_invalid` (2) then `over_email_send_rate_limit` (5), not
+invitation/database failures. Official Auth docs state example/test domains can
+be rejected; default SMTP is team-address-only and limited to two emails/hour.
+Custom SMTP status/inbox delivery has not been independently verified.
+- Replace blanket signup failure text with safe static code-specific feedback,
+  distinguishing rejected address, provider email configuration, weak password,
+  verification and rate limits. Never echo raw errors/emails/passwords.
+- Stop duplicate in-flight submits; on 429 apply a client retry pause, without
+  promising provider quota resets after that pause or automatically retrying.
+- Preserve entered fields so correcting an address does not require retyping.
+  Keep provider abuse protections and email-verification requirements intact.
+- Test actual mapped codes and mocked mounted 400/429 responses, including no
+  duplicate outgoing request during the pause. Do not send repeated real email
+  requests or claim a frontend change increases the provider's mail quota.
+
+Follow-up local results: pure mappings and mounted intercepted 400/429 tests
+passed. Real inbox guidance, safe provider-configuration distinction, retained
+input, single in-flight request, elapsed-time retry pause and no automatic
+resubmission verified. Provider raw diagnostics never rendered. Lint/content/docs/
+host gates and production build then sequential typecheck passed. No Auth/email
+settings or rate limits were changed. Provider quota and successful real-email
+delivery remain external conditions, not fixed by UI changes.
 - Both reviewed migrations applied remotely, 35 total; authority v7, all public
   tables RLS and anonymous public-function execute count zero. Official public
   types regenerated after the new function; v7 changes defaults only.

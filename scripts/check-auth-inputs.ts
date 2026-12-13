@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { birthDateError, birthDateFromParts } from "../src/modules/identity/birth-date";
 import { passwordGuidance } from "../src/core/password-guidance";
+import { authFeedback } from "../src/modules/identity/auth-feedback";
 
 for (const [day, month, year, expected] of [
   ["29", "2", "2000", "2000-02-29"], ["29", "2", "1900", ""],
@@ -28,4 +29,13 @@ for (const value of ["password123456789", "aaaaaaaaaaaaaaaaaaaaaaaa", "abcdabcda
 assert.ok(passwordGuidance("meadow canoe violet lantern").score >= 3);
 assert.ok(passwordGuidance("Synthetic!Phrase72-Unique").score >= 3);
 assert.equal(passwordGuidance("twelvechars!").score, 2);
+assert.match(authFeedback({ code: "email_address_invalid", status: 400 }).message, /real inbox/);
+assert.match(authFeedback({ code: "email_address_not_authorized" }).message, /operator/);
+assert.match(authFeedback({ code: "weak_password" }).message, /password/);
+assert.equal(authFeedback({ code: "over_email_send_rate_limit", status: 429 }).retryAfterSeconds, 60);
+assert.equal(authFeedback({ status: 429 }).retryAfterSeconds, 60);
+assert.equal(authFeedback({ code: "email_address_invalid" }).retryAfterSeconds, 0);
+const privateError = { code: "unknown", status: 500, message: "private-address@example.invalid password-do-not-print" };
+assert.ok(!authFeedback(privateError).message.includes(privateError.message));
 console.log("PASS: Gregorian DOB/leap/adult/exact-120 boundaries and local-only password guidance/common/repeated/passphrase cases.");
+console.log("PASS: allowlisted Auth errors, invalid address versus email configuration/rate limits, safe unknown fallback and retry pause.");

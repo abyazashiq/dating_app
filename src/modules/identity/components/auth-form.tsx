@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -10,6 +10,7 @@ import { CONSENT_VERSION } from "../schemas";
 import { PasswordField } from "@/components/forms/password-field";
 import { BirthDateField } from "./birth-date-field";
 import { birthDateError } from "../birth-date";
+import { authFeedback } from "../auth-feedback";
 
 type Mode = "login" | "signup" | "forgot-password" | "verify";
 export function IdentityAuthForm({ mode }: { mode: Mode }) {
@@ -18,10 +19,27 @@ export function IdentityAuthForm({ mode }: { mode: Mode }) {
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
   const [password, setPassword] = useState("");
+  const [retryPause, setRetryPause] = useState(0);
+  const retryDeadline = useRef(0);
+  const inFlight = useRef(false);
+  useEffect(() => {
+    if (retryPause <= 0) return;
+    const timer = window.setTimeout(() =>
+      setRetryPause(Math.max(0, Math.ceil((retryDeadline.current - Date.now()) / 1000))), 1000);
+    return () => window.clearTimeout(timer);
+  }, [retryPause]);
+  function providerFailure(error: { code?: string; status?: number }): never {
+    const feedback = authFeedback(error);
+    retryDeadline.current = Date.now() + feedback.retryAfterSeconds * 1000;
+    setRetryPause(feedback.retryAfterSeconds);
+    throw new Error(feedback.message);
+  }
   const configured = !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const title = { login: "Welcome back", signup: "A thoughtful beginning", "forgot-password": "Reset your password", verify: "Check your email" }[mode];
   async function submit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (inFlight.current || retryPause > 0) return;
+    inFlight.current = true;
     setBusy(true); setMessage(""); setFailed(false);
     const form = new FormData(event.currentTarget);
     const email = String(form.get("email") ?? "").trim();
@@ -46,26 +64,26 @@ export function IdentityAuthForm({ mode }: { mode: Mode }) {
             },
           },
         });
-        if (error) throw new Error("Account creation could not be completed. Check your details and password requirements, then try again. If confirmation email cannot be sent, contact support.");
+        if (error) providerFailure(error);
         if (data.session && data.user?.email_confirmed_at) { router.replace("/onboarding"); router.refresh(); return; }
         if (data.session) await db.auth.signOut({ scope: "local" });
         setMessage("If this address can be registered, a confirmation email will arrive. Follow its link before signing in.");
       } else if (mode === "login") {
         const { error } = await db.auth.signInWithPassword({ email, password });
-        if (error) throw new Error("Could not sign in. Check your email and password, and confirm your email before signing in.");
+        if (error) providerFailure(error);
         router.replace("/onboarding"); router.refresh(); return;
       } else if (mode === "forgot-password") {
         const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: `${callback}?next=reset` });
-        if (error) throw new Error("Password recovery could not be requested. Try again later or contact the operator.");
+        if (error) providerFailure(error);
         setMessage("If this address has an account, a recovery link will arrive when email delivery is configured.");
       } else {
         const { error } = await db.auth.resend({ type: "signup", email, options: { emailRedirectTo: callback } });
-        if (error) throw new Error("Confirmation could not be requested. Wait a moment and try again.");
+        if (error) providerFailure(error);
         setMessage("If confirmation is needed, check your inbox for a new link.");
       }
     } catch (error) {
       setFailed(true); setMessage(error instanceof Error ? error.message : "Please try again.");
-    } finally { setBusy(false); }
+    } finally { inFlight.current = false; setBusy(false); }
   }
   return <section className="mx-auto w-full max-w-md space-y-6 rounded-2xl border bg-card p-6 sm:p-8">
     <header className="space-y-3">
@@ -97,7 +115,7 @@ export function IdentityAuthForm({ mode }: { mode: Mode }) {
         <label className="flex items-start gap-3 text-sm"><input name="privacy" type="checkbox" required className="mt-1" /><span>I consent to the core processing described in the <Link className="underline" href="/legal/privacy">privacy notice</Link> ({CONSENT_VERSION}). Research is separate and off by default.</span></label>
       </>}
       {message && <p role={failed ? "alert" : "status"} className="rounded-lg border p-3 text-sm">{message}</p>}
-      <Button type="submit" disabled={busy || !configured} className="w-full">{busy ? "Please wait…" : { login: "Sign in", signup: "Create account", "forgot-password": "Send recovery link", verify: "Resend confirmation" }[mode]}</Button>
+      <Button type="submit" disabled={busy || retryPause > 0 || !configured} className="w-full">{busy ? "Please wait…" : retryPause > 0 ? `Retry paused (${retryPause}s)` : { login: "Sign in", signup: "Create account", "forgot-password": "Send recovery link", verify: "Resend confirmation" }[mode]}</Button>
     </form>
     <nav className="flex flex-wrap gap-4 text-sm underline" aria-label="Account help">
       <Link href="/auth/login">Sign in</Link><Link href="/auth/sign-up">Create account</Link>

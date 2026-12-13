@@ -83,6 +83,54 @@ async function main() {
       console.log(`PASS ${width}px: account controls, no invitation field, required labels/legal links and no overflow/runtime errors; signup is intercepted, never sent to the provider.`);
       await context.close();
     }
+    if (process.env.SMOKE_AUTH_ERROR_CASES === "true") {
+      stage = "intercepted invalid-email and quota errors, duplicate submit and cooldown";
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      let calls = 0;
+      await context.route("**/auth/v1/signup**", async route => {
+        calls++;
+        await route.fulfill({ status: calls === 1 ? 400 : 429, contentType: "application/json",
+          headers: { "X-Supabase-Api-Version": "2024-01-01", "Access-Control-Expose-Headers": "X-Supabase-Api-Version" },
+          body: JSON.stringify({ code: calls === 1 ? "email_address_invalid" : "over_email_send_rate_limit",
+            msg: "Private provider diagnostic must never be echoed: hidden@example.invalid" }) });
+      });
+      const page = await context.newPage();
+      await page.clock.install();
+      await page.goto(`${base}/signup`, { waitUntil: "load" });
+      await page.getByLabel("Email", { exact: true }).fill("synthetic@example.invalid");
+      await page.getByLabel("Password", { exact: true }).fill("meadow canoe violet lantern");
+      await page.getByLabel("Repeat password", { exact: true }).fill("meadow canoe violet lantern");
+      await page.getByLabel("Day", { exact: true }).selectOption("15");
+      await page.getByLabel("Month", { exact: true }).selectOption("6");
+      await page.getByLabel("Year", { exact: true }).fill("1995");
+      for (const name of ["adult", "terms", "privacy"]) await page.locator(`input[name="${name}"]`).check();
+      await page.evaluate(() => {
+        const form = document.querySelector("form")!;
+        form.requestSubmit(); form.requestSubmit();
+      });
+      await page.getByRole("alert").filter({ hasText: "This email address was rejected." }).waitFor();
+      stage = "invalid-email feedback privacy and duplicate-request assertion";
+      assert.equal(calls, 1, "Simultaneous submit must send only one request");
+      stage = "invalid-email preserves the typed address";
+      assert.equal(await page.getByLabel("Email", { exact: true }).inputValue(), "synthetic@example.invalid");
+      stage = "invalid-email feedback does not echo provider details";
+      assert.equal((await page.getByRole("alert").filter({ hasText: "This email address was rejected." }).textContent())?.includes("hidden@example.invalid"), false);
+      stage = "second intercepted signup request";
+      await page.getByRole("button", { name: "Create account", exact: true }).click();
+      stage = "email quota-specific feedback appears";
+      await page.getByRole("alert").filter({ hasText: "Email sending is temporarily rate-limited." }).waitFor();
+      stage = "rate-limit disabled submit and no additional network request";
+      assert.equal(calls, 2);
+      assert.equal(await page.getByRole("button", { name: /Retry paused/ }).isDisabled(), true);
+      await page.evaluate(() => document.querySelector("form")!.requestSubmit());
+      assert.equal(calls, 2, "Provider rate-limit pause must prevent another request");
+      await page.clock.fastForward(61_000);
+      stage = "elapsed-time cooldown ends without automatic resubmission";
+      assert.equal(await page.getByRole("button", { name: "Create account", exact: true }).isEnabled(), true);
+      assert.equal(calls, 2, "Ending a pause must not automatically resubmit");
+      await context.close();
+      console.log("PASS: mocked 400/429 show distinct safe messages, preserve input, prevent duplicate submit and pause retries without automatic resubmission or raw diagnostics.");
+    }
     if (process.env.SMOKE_AUTHENTICATED_UX === "true") {
       stage = "unchanged real member login and read-only profile labels";
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -139,7 +187,8 @@ async function main() {
     }
   } finally { await browser.close(); }
 }
-void main().catch(() => {
-  console.error(`Auth UX smoke stopped at: ${stage}. No private diagnostics printed.`);
+void main().catch(error => {
+  const kind = error instanceof Error && ["AssertionError", "TimeoutError", "TypeError"].includes(error.name) ? error.name : "Error";
+  console.error(`Auth UX smoke stopped at: ${stage} (${kind}). No private diagnostics printed.`);
   process.exitCode = 1;
 });

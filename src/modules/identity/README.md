@@ -1,6 +1,13 @@
 # Identity (M01)
 
 ## Public registration (supersedes historical invite-only notes below)
+Auth errors use allowlisted code-specific feedback, never raw provider messages.
+Rejected/test email addresses, SMTP-recipient configuration, weak passwords and
+rate limits are distinguished. In-flight submits are deduplicated; a 429 pauses
+manual retry for 60 seconds based on elapsed time, with no automatic retry or
+promise that the upstream quota resets after that pause. Existing fields remain.
+`SMOKE_AUTH_ERROR_CASES=true` adds fully intercepted 400/429 browser regressions.
+
 Owner-approved signup now requires no invitation. Migration 20261213185431
 retains adult/DOB/current consent checks, ignores legacy invite metadata and
 keeps role/mode/cohort server-owned. Unconfirmed Auth users are `pending_email`;
