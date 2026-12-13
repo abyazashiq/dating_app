@@ -1,5 +1,32 @@
 # Observed verification — local handoff
 
+## Requested three HTTPS flows — observed after game fix
+
+See `LIVE_FLOW_CHECKS.md` for the full matrix and limitations. Source `5e75452`
+was actually deployed/aliased after a live game HTTP500 exposed drained-request
+handling in the game adapter. Regression added to `npm run smoke:games`.
+The resumed same-fixture checks passed:
+- Real sufficient supply → actual demo checkout/concurrent duplicate payment →
+  one membership/grant per member; mutual concurrent interest → one connection/
+  exactly two reserved credits.
+- All six mechanics: independent answers, actual pre-reveal REST denial,
+  reveal/WHY; mind three-round completion, adventure arrangement consent,
+  perspective action; other activities explicitly closed after their tested round.
+- Persisted reciprocal chat, duplicate UUID dedup, mounted browser reload;
+  reciprocal participation and independent qualification, exactly one consumed
+  credit/member, no duplicate consumption on repeated confirmation.
+- Report → denied member moderation → moderator action/audit → suspended target,
+  closed connection and denied sends/game/discovery. Suspended own export passed.
+- Controlled interrupted pending-deletion recovery: upload barrier, member/
+  moderator denial, truthful no-write acknowledgment, real HTTPS admin retry,
+  cleanup/auth receipts, Auth absence, audit and repeated completed-job safety.
+
+All five newly created flow identities were erased through application deletion/
+recovery; original A/B final independent HTTPS smoke again passed login/supply/
+reciprocal discovery, zero connections/reserved/consumed credits and denials.
+No reset, regrant, real gateway or provider-outage sabotage. Actual outage/unknown
+write reconciliation/backoff remain distinct; human review excluded by owner.
+
 ## Current supersession — 2026-12-13
 
 Source `4f87560` built and deployed via authorized Vercel CLI on Hobby, Node24,

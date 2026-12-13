@@ -9,7 +9,7 @@ The original local handoff was followed by authorized hosted setup. Current gate
 | Product | Common Ground — fictional, invite-gated evaluation; demo payment only |
 | Live HTTPS URL | https://common-ground-evaluation.vercel.app — actual Hobby deployment and selected HTTPS checks observed |
 | GitHub repository URL | https://github.com/abyazashiq/dating_app — actual push through `af21eb1` observed |
-| Deployed source revision | CLI production deployment from `4f87560`; later Git-triggered deployment revisions require separate verification |
+| Deployed source revision | CLI production deployment from `5e75452` with live-verified game adapter fix; later Git-triggered deployment revisions require separate verification |
 | Actual evaluator login results | Independent real A/B browser login, persistence, supply and reciprocal recommendations pass; unconnected, no reserved/consumed credits |
 | Submission form | Not supplied; no form submitted |
 | Feature evidence | `docs/progress/` and primary-maintained `FEATURE_CHECKLIST.md`; no unchecked requirement implied complete |
@@ -79,16 +79,20 @@ architecture, assumptions, dependency reuse and AI-assisted development.
   separate ignored smoke journal is not evaluator access.
 - HTTPS public 320/390/1440 manifest/SW/offline/no-private-cache checks pass;
   manual device installation and full authenticated cache/logout checks remain.
-- Local build/check outcomes in `VERIFICATION.md` do not establish hosted game
-  reveal, demo checkout concurrency or complete connection/chat lifecycle.
+- Requested three live flows now pass: concurrent demo payment, mutual
+  connection/reservations, all six game mechanics/reveal/WHY, chat/dedup/reload,
+  exactly-once qualification, audited moderation/suspension and controlled
+  interrupted-deletion admin retry. All five new flow identities erased;
+  original A/B rechecked fresh. See `LIVE_FLOW_CHECKS.md` for exact limits.
 - Copied starter/shadcn source revisions were not preserved in scaffold
   provenance; notice inventory makes that gap explicit for primary review.
 - Fictional supply/consent is not real participation. No identity verification,
   scientifically validated prediction, real gateway, traction or success claim.
 - Typed assessment/pending-interest/optimistic chat and safe game relations have
   local implementation evidence. Bilateral arrangements and generated DB client
-  typing are integrated. Full authenticated journey, moderation, failure/retry
-  and human-review gates remain; use `REMAINING_WORK.md`, not old blockers.
+  typing are integrated. Extended edge-case/failure coverage, email delivery and
+  manual install remain. Human review is explicitly excluded by owner; it has
+  not been performed. Use `REMAINING_WORK.md`, not old blockers.
 
 Owner must finish remaining live gates and verify private credential handoff
 privately before submitting. Do not mark D02–D05 complete from this document.

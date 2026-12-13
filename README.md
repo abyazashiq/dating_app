@@ -19,8 +19,12 @@ Separately journaled disposable fixtures verified declaration save/races, privat
 provider media, export and actual Auth/Storage deletion without altering A/B.
 Public mobile/desktop/dark/SW/offline/no-private-cache checks also pass.
 Source was pushed and deployed on authorized Vercel Hobby/Node24.
-Full connection/game/chat/checkout lifecycle, email delivery, manual install and
-human review remain incomplete, as do two notice gaps and copied-source provenance.
+The live disposable demo-checkout → connection → six mechanics/reveal/WHY →
+chat/reload → exactly-once qualification flow now passes, as do audited moderation
+and interrupted-deletion admin retry recovery. A real game HTTP-adapter defect
+found by that check was fixed and redeployed. See [live checks](docs/LIVE_FLOW_CHECKS.md)
+for scope. Email delivery, manual install, extended edge-case checks and two
+notice gaps/copied-source provenance remain; human review is owner-excluded.
 Credentials exist only in ignored private journals, never this document.
 See the [master/source audit](docs/COMPLETION_AUDIT.md) for actual implementation
 gaps, distinct from missing verification.

@@ -17,6 +17,15 @@ private Storage upload/stream/normalization, export and Auth/Storage erasure.
 This is partial evidence for related IDs, not blanket acceptance of T04/T05 or
 the full lifecycle. A/B remained unconnected. `VERIFICATION.md` records scope.
 
+Continued three-flow HTTPS check now passed actual concurrent demo payment,
+mutual connection/reservations, all six game mechanics/reveal/WHY, persisted
+chat/dedup/reload, exactly-once qualification, audited moderator suspension/
+closed access and controlled interrupted-deletion admin retry. All five new
+flow identities erased; original A/B rechecked unconnected with untouched credits.
+This supersedes the earlier lifecycle limitation above, not unrelated human,
+email/manual-install/extended-case/provenance limitations. A game HTTP body
+adapter defect was actually found, fixed, regression-tested and redeployed.
+
 ## Product, UX, PWA
 - [x] P01 Original product and coherent intentional-dating landing, how it works, pricing, FAQ, safety, legal; no clone or fake success claims.
 - [ ] P02 Free auth, self-discovery, reflection before activation; paid-gated real network.
@@ -99,15 +108,15 @@ observed local gates; no row asserts a successful hosted journey.
 | M03 | M04 safe explanations/discovery | Private fixture choices produce no private reason payload; public reasons require mutual sharing |
 | M04 | M04 `recompute.ts`, availability | Real state adapter integrated; only fixed-score local supply fixtures and pure content pipeline observed, not hosted runtime supply |
 | M05,M06 | M04/M06 availability/waitlist/discovery RPC/UI | Local no-supply/waitlist, bounded batches and choices; outgoing-interest listing/withdrawal integrated with local tests; hosted journey pending |
-| B01,B02,B03 | M05 membership/checkout, `050000`/`120000`, admin plans | Actual local order/payment/plan snapshots and repeated pay grant once; no gateway. True multi-connection hosted race test not run |
-| B04,B05,C01 | M05/M06 ledger/qualification | Local reserve/release/consume/restore/expiry/requalification; reciprocal participation plus independent confirmations, no game/chat paywall |
+| B01,B02,B03 | M05 membership/checkout, `050000`/`120000`, admin plans | HTTPS concurrent duplicate demo payments grant once per member; actual membership/ledger checked. No real gateway |
+| B04,B05,C01 | M05/M06 ledger/qualification | HTTPS concurrent mutual interest creates one connection/two reservations; reciprocal participation/qualification consumes once each. Other release/restore/expiry cases retain local coverage |
 | C02 | M06/M09 mode/feedback/settings | Local pause/resume/clock, close/block and explicit outcome assertions |
 | G01,G03,G04,G05 | M07 six mechanics/content, game APIs, connection tabs | 24 scenes, consent/reveal/RLS/branch/skip/pause/advance/WHY/arrangement assertions pass |
 | G02 | M07 shareable-position permissions | Three-feature scalar/set common-ground/complementary/manageable/practical graph; RPC/REST/client revocation regressions; mounted browser/provider verification pending |
-| H01 | M08 messages/chat component | Actual SQL history/dedup/access denial; bounded visible polling/retry implemented; real cross-device hosted/browser journey pending |
-| H02 | M08 notifications/media | Local generic notification/Sharp/Storage-policy/intent probes; hosted upload/download/provider behavior unverified |
+| H01 | M08 messages/chat component | Actual HTTPS reciprocal send/dedup/browser reload and denied outsider/closed send pass; local 123-message pagination/catch-up. Hosted long-history/cross-device edge cases remain |
+| H02 | M08 notifications/media | Actual provider upload/normalization/private stream/outsider/public-URL denial and deletion pass; hosted notification interactions remain |
 | T01,T02,T03 | M01/M09/M10 trust/consents/legal | 76 integrated trust assertions, no privileged profile browser; validated runtime support contact now rendered on safety/legal and linked from settings, checked in production-localhost browser |
-| T04,T05 | M09 privacy/RLS + media intents | Scoped suspended rights, pack purge and locked withdrawal checked locally (46 assertions); actual Auth/Storage erasure/direct hosted authorization unverified |
+| T04,T05 | M09 privacy/RLS + media intents | Actual HTTPS export/suspended rights/Auth+Storage erasure/populated REST RLS and admin interrupted-job recovery pass; pack purge/locked withdrawal local. No universal security or outage claim |
 | R01,R02 | M10 research/metrics, product rationale | Isolated authored 120-record cohort, group/complement ≥30, suppression, actual local metrics/unknown exits verified |
 | D01 | M00–M12 packets/reports, notices | Actual subagent commits integrated; copied-source revision unresolved; 3 notice gaps recovered from pinned/embedded text, 11 remain |
 | D02 | M12 seed/migrations/private journal | 31 hosted migrations; interrupted real seed created 28 Auth/app accounts and private journal, 25 bootstrap memberships; assessment/research completion and evaluator logins still unverified |

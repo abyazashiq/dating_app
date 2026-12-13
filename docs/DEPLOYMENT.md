@@ -1,5 +1,15 @@
 # Deployment and verification
 
+## Live game-adapter correction — 2026-12-13
+
+Source `5e75452` deployed successfully as `5yhZ1iMThtZqqnHMSHSPw5YJcAUJ`,
+Node24/Hobby, build region `las1`, aliased to
+https://common-ground-evaluation.vercel.app. It fixes game mutation HTTP500 caused
+by reading the original drained request instead of the bounded guarded request.
+Production build and post-deploy public mobile/desktop/dark/SW/offline checks
+passed. Actual lifecycle resumed from existing payment/connection checkpoints;
+result remains in `LIVE_FLOW_CHECKS.md`, not assumed from deployment success.
+
 ## Current supersession — 2026-12-13
 
 Original and additive actual seed completed; independent real A/B browser login,

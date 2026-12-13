@@ -271,7 +271,9 @@ async function main() {
         });
         const snapshot = (context: BrowserContext) => api<GameSnapshot>(context, `/games/${id}`);
         async function action(context: BrowserContext, actionName: string, payload: Record<string, unknown> = {}, roundId?: string) {
+          stage = `live ${mechanic}: ${actionName} snapshot`;
           const game = await snapshot(context);
+          stage = `live ${mechanic}: ${actionName} mutation`;
           return api<GameSnapshot>(context, `/games/${id}/${roundId ? `rounds/${roundId}/` : ""}${actionName}`, "POST", {
             version: game.state_version, requestId: key(`${mechanic}-${game.current_round}-${actionName}-${context === first.context ? "first" : "second"}`), ...payload,
           });
@@ -313,6 +315,7 @@ async function main() {
             await action(second.context, "advance");
           }
         }
+        stage = `live ${mechanic}: final saved snapshot`;
         game = await snapshot(first.context);
         if (mechanic === "mind") assert.equal(game.stage, "completed");
         else await action(first.context, "close");
@@ -356,7 +359,9 @@ async function main() {
     await browser.close();
   }
 }
-void main().catch(() => {
-  console.error(`Live-flow smoke stopped at: ${stage}. Preserved checkpoints; no reset, regrant or private diagnostics.`);
+void main().catch(error => {
+  const kind = error instanceof Error && ["AssertionError", "TimeoutError", "TypeError"].includes(error.name)
+    ? error.name : "Error";
+  console.error(`Live-flow smoke stopped at: ${stage} (${kind}). Preserved checkpoints; no reset, regrant or private diagnostics.`);
   process.exitCode = 1;
 });

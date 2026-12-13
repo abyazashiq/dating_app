@@ -58,3 +58,14 @@ HTTPS admin retry of a deliberately interrupted pending deletion passed: writing
 intent blocked readiness, truthful no-write acknowledgment, member/moderator denial,
 admin recovery, actual Auth absence, cleanup receipt/audit and idempotent repeat.
 No actual shared-provider outage or backoff bypass claimed. Retry subject erased.
+
+The game fix was actually deployed (`5yhZ1iMThtZqqnHMSHSPw5YJcAUJ`, source
+`5e75452`). Resumed same-fixture lifecycle passed all six mechanics/reveal/WHY,
+chat/dedup/browser reload and exactly-once bilateral qualification. A later
+uncategorized sixth-mechanic check stop resumed from its revealed saved round
+without reset and passed; stage/error-kind diagnostics improved.
+Moderation then passed actual report/role denial/audit/suspension/closed access
+and suspended export. All remaining new pair/staff identities erased through
+reauthenticated app deletion. Original A/B final HTTPS smoke passes fresh.
+`LIVE_FLOW_CHECKS.md` records actual scope, remaining edges and owner human-review
+exclusion; no claim that every scene/action/provider failure mode was covered.
