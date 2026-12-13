@@ -1,5 +1,17 @@
 # Observed verification — local handoff
 
+## Account-entry polish — 2026-12-13
+
+`AUTH_UX_IMPROVEMENTS.md` records requirements-first scope. Source `b4ff6c8`
+deployed to actual HTTPS. Pure date/password, lint/content/docs/host-limit/notices,
+production build then sequential typecheck passed. Mounted browser checks at
+320/390/1280 passed on both production localhost and HTTPS: local strength,
+show/hide/mismatch, direct-year DOB/invalid dates/required fields/legal links,
+no overflow/runtime errors. Real A login/read-only profile labels passed;
+checkout presentation/receipt checked with explicitly mocked isolated order
+responses and no actual order/payment/profile save. Public signup/invite removal
+and data cleanup were not implemented or implied.
+
 ## Requested three HTTPS flows — observed after game fix
 
 See `LIVE_FLOW_CHECKS.md` for the full matrix and limitations. Source `5e75452`

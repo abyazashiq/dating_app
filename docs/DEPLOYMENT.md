@@ -1,5 +1,17 @@
 # Deployment and verification
 
+## Latest account UX polish — 2026-12-13
+
+Source `b4ff6c8`, deployment `DJqc7UriLuBFRUr9uNdBFqD2n5Fd`, successfully
+built on Hobby/Node24/iad1 and aliased to
+https://common-ground-evaluation.vercel.app.
+HTTPS 320/390/1280 checks passed local password strength/show-hide/mismatch,
+direct-year DOB/calendar feedback/required labels/legal links/no overflow;
+real existing member login/read-only profile still passes.
+Checkout wording/receipt was checked with deliberately mocked order responses,
+not new provider payment mutations. No signup/auth policy/data deletion changes.
+See `AUTH_UX_IMPROVEMENTS.md` for exact scope and unchanged invite limitation.
+
 ## Live game-adapter correction — 2026-12-13
 
 Source `5e75452` deployed successfully as `5yhZ1iMThtZqqnHMSHSPw5YJcAUJ`,

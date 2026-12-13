@@ -52,4 +52,7 @@ Record observed results below; source changes alone are not browser evidence.
 - Public signup/invite removal is not implemented; data and schema untouched.
   Existing no-charge/fictional-account facts remain truthful, with reduced
   repetitive auth/checkout branding rather than a claim of real transactions.
-- Deployment of this polish not yet observed at this checkpoint.
+- Source `b4ff6c8` actually deployed as `DJqc7UriLuBFRUr9uNdBFqD2n5Fd`,
+  Hobby/Node24/iad1, aliased to https://common-ground-evaluation.vercel.app.
+  The same 320/390/1280 UX checks, real read-only member login/profile check and
+  mocked checkout presentation checks passed against actual production HTTPS.

@@ -1,5 +1,14 @@
 # Decisions
 
+## D017 — Quiet, truthful membership activation copy (2026-12-13)
+Use normal “Checkout” / “Activate membership” wording and compact no-charge text,
+not repeated bold demo headings or a payment button implying an actual charge.
+Saved activation records do not guarantee a historical membership remains active.
+Provider remains simulation-only; no gateway/card inputs/auth policy change.
+Account-entry headings are neutral while required signup attestations retain the
+truth about the current fictional network. Public registration requires a separate
+change to controlling evaluation-only/invite-gated rules, not cosmetic removal.
+
 ## D015 — Bounded private arrangements and model v5 (2026-12-12)
 Use separately explicit, versioned own declarations for household division,
 financial arrangements and relocation alternatives. Unknown/none/bilateral

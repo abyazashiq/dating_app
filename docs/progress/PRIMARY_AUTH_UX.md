@@ -19,4 +19,6 @@ read-only profile label checks passed. Mocked checkout presentation passed,
 without order/payment/profile mutation. Mobile signup screenshot reviewed
 privately; no real credentials in screenshots/output.
 Profile-read test now waits for streamed content before assertions.
-Deployment remains pending at this checkpoint.
+Source `b4ff6c8` deployed as `DJqc7UriLuBFRUr9uNdBFqD2n5Fd` on actual
+production HTTPS. All three viewport controls checks, real unchanged login/
+read-only profile and explicitly mocked checkout presentation checks passed again.
