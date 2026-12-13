@@ -1,5 +1,14 @@
 # Deployment and verification
 
+## Signup error feedback — 2026-12-14
+Source `3f91e99` deployed as `37e15PgrYTF16U1MX39JRiqMBz4U`,
+Hobby/Node24/las1, aliased to https://common-ground-evaluation.vercel.app.
+Actual redacted Auth logs showed rejected addresses then email-send quota.
+Deployed safe distinct feedback, duplicate-submit protection and elapsed-time
+manual retry pause. HTTPS intercepted 400/429 regressions passed without sending
+new real email. This does not change/reset the upstream quota or establish SMTP
+readiness for arbitrary public recipients. See PUBLIC_SIGNUP.md.
+
 ## Latest public registration — 2026-12-14
 
 Source `1e5c234`, deployment `7riSH5Td7HQwL9MRFfdUvbrTHFw8`, successfully

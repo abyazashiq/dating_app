@@ -12,7 +12,9 @@ confirmation. Mounted error regressions use intercepted fake responses only.
 Pure mappings and 320/390/1280 mounted UI plus intercepted 400/429 error
 regressions passed; duplicate-submit, input preservation, raw-error privacy,
 elapsed-time pause and no automatic resubmit verified. Build then sequential
-typecheck/lint/content/docs/host gates passed. Deployment pending.
+typecheck/lint/content/docs/host gates passed. Source 3f91e99 deployed as
+37e15PgrYTF16U1MX39JRiqMBz4U; same intercepted regression passed on HTTPS.
+No provider quota/config change or actual SMTP delivery success implied.
 
 Owner amended AGENTS and requested master/public signup change; spec commit
 59694a0. Before/after requirements recorded in `../PUBLIC_SIGNUP.md`.

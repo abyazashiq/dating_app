@@ -54,6 +54,16 @@ resubmission verified. Provider raw diagnostics never rendered. Lint/content/doc
 host gates and production build then sequential typecheck passed. No Auth/email
 settings or rate limits were changed. Provider quota and successful real-email
 delivery remain external conditions, not fixed by UI changes.
+Source `3f91e99` deployed as `37e15PgrYTF16U1MX39JRiqMBz4U` to actual
+HTTPS; the intercepted 400/429/duplicate/pause suite passed there at mobile/
+desktop widths. No additional real signup/email requests were sent.
+
+Operator follow-up: if the project uses built-in SMTP, arbitrary public recipients
+require custom SMTP (Dashboard → Authentication → Email/SMTP settings), not
+repeated signup attempts or disabling verification. Built-in sending is limited
+to organization-team addresses and two emails/hour per official docs. Confirm
+actual SMTP settings and test delivery using an owner-authorized real inbox.
+Do not infer a real address is accepted from a generated admin link.
 - Both reviewed migrations applied remotely, 35 total; authority v7, all public
   tables RLS and anonymous public-function execute count zero. Official public
   types regenerated after the new function; v7 changes defaults only.
