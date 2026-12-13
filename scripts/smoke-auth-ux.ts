@@ -1,0 +1,129 @@
+/** UX checks: synthetic signup is intercepted, real A login only if opted in. */
+import assert from "node:assert/strict";
+import { mkdir, readFile } from "node:fs/promises";
+import { chromium } from "playwright";
+
+let stage = "validate test destination";
+async function main() {
+  const base = process.env.SMOKE_BASE_URL || "http://127.0.0.1:3210";
+  const destination = new URL(base);
+  assert.ok(destination.origin === "https://common-ground-evaluation.vercel.app" ||
+    (destination.protocol === "http:" && ["localhost", "127.0.0.1"].includes(destination.hostname)));
+  assert.ok(!destination.username && !destination.password && destination.pathname === "/" && !destination.search && !destination.hash);
+  const browser = await chromium.launch({ headless: true, channel: process.env.SMOKE_BROWSER_CHANNEL || undefined });
+  try {
+    for (const width of [320, 390, 1280]) {
+      stage = `public account controls at ${width}px`;
+      const context = await browser.newContext({ viewport: { width, height: 844 } });
+      let signupCalls = 0;
+      await context.route("**/auth/v1/signup**", async route => {
+        signupCalls++;
+        await route.fulfill({ status: 400, contentType: "application/json",
+          body: JSON.stringify({ msg: "Synthetic UX interception: no account created." }) });
+      });
+      const page = await context.newPage();
+      const runtimeErrors: string[] = [];
+      page.on("pageerror", () => runtimeErrors.push("runtime error"));
+      await page.goto(`${base}/signup`, { waitUntil: "load" });
+      const password = page.getByLabel("Password", { exact: true });
+      await password.fill("password123456789");
+      assert.equal(await page.getByRole("meter").getAttribute("aria-valuetext"), "Easy to guess");
+      await password.fill("meadow canoe violet lantern");
+      assert.equal(await page.getByRole("meter").getAttribute("aria-valuetext"), "Strong");
+      await page.getByRole("button", { name: "Show password", exact: true }).click();
+      assert.equal(await password.getAttribute("type"), "text");
+      await page.getByRole("button", { name: "Hide password", exact: true }).click();
+      assert.equal(await password.getAttribute("type"), "password");
+      await page.getByLabel("Repeat password", { exact: true }).fill("a different synthetic phrase");
+      assert.ok(await page.getByText("Passwords do not match yet.", { exact: true }).isVisible());
+      await page.getByLabel("Repeat password", { exact: true }).fill("meadow canoe violet lantern");
+      assert.equal(await page.getByText("Passwords do not match yet.", { exact: true }).count(), 0);
+      await page.getByLabel("Day", { exact: true }).selectOption("31");
+      await page.getByLabel("Month", { exact: true }).selectOption("2");
+      await page.getByLabel("Year", { exact: true }).fill("1995");
+      assert.ok(await page.getByText("That date doesn’t exist. Check the day and month.", { exact: true }).isVisible());
+      assert.equal(await page.locator('input[name="dob"]').inputValue(), "");
+      await page.getByLabel("Day", { exact: true }).selectOption("15");
+      assert.equal(await page.locator('input[name="dob"]').inputValue(), "1995-02-15");
+      assert.equal(await page.getByLabel("Year", { exact: true }).getAttribute("inputmode"), "numeric");
+      assert.equal(await page.locator('input[type="date"]').count(), 0);
+      assert.ok(await page.getByText("All fields in this form are required.", { exact: true }).isVisible());
+      assert.equal(await page.getByLabel("Email", { exact: true }).getAttribute("required"), "");
+      assert.equal(await page.getByRole("link", { name: "terms", exact: true }).getAttribute("href"), "/legal/terms");
+      assert.equal(await page.getByRole("link", { name: "privacy notice", exact: true }).getAttribute("href"), "/legal/privacy");
+      assert.equal(signupCalls, 0, "Draft edits must never submit to Auth");
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      if (width === 390) {
+        await mkdir("private/screenshots", { recursive: true });
+        await page.screenshot({ path: "private/screenshots/auth-signup-polish.png", fullPage: true });
+      }
+      await page.goto(`${base}/login`, { waitUntil: "load" });
+      assert.ok(await page.getByRole("heading", { name: "Welcome back", exact: true }).isVisible());
+      assert.equal(await page.getByRole("meter").count(), 0, "Do not grade existing login passwords");
+      await page.getByLabel("Password", { exact: true }).fill("synthetic-login-only");
+      await page.getByRole("button", { name: "Show password", exact: true }).click();
+      assert.equal(await page.getByLabel("Password", { exact: true }).getAttribute("type"), "text");
+      assert.deepEqual(runtimeErrors, []);
+      console.log(`PASS ${width}px: local strength/toggle/mismatch, direct-year DOB and invalid calendar feedback, required labels/legal links, no signup requests or overflow/runtime errors.`);
+      await context.close();
+    }
+    if (process.env.SMOKE_AUTHENTICATED_UX === "true") {
+      stage = "unchanged real member login and read-only profile labels";
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+      const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+      const journal = JSON.parse(await readFile("private/evaluation.credentials.json", "utf8")) as {
+        projectUrl: string; fixtures: Array<{ key: string; email: string; password: string; userId: string }>;
+      };
+      assert.equal(journal.projectUrl, url);
+      const fixture = journal.fixtures.find(f => f.key === "member-a")!;
+      assert.ok(fixture);
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const page = await context.newPage();
+      let token = "";
+      try {
+        await page.goto(`${base}/login`, { waitUntil: "load" });
+        await page.getByLabel("Email", { exact: true }).fill(fixture.email);
+        await page.getByLabel("Password", { exact: true }).fill(fixture.password);
+        const authenticated = page.waitForResponse(r => r.url().startsWith(`${url}/auth/v1/token`) && r.request().method() === "POST");
+        await page.getByRole("button", { name: "Sign in", exact: true }).click();
+        const response = await authenticated;
+        assert.equal(response.status(), 200);
+        const auth = await response.json() as { user: { id: string }; access_token: string };
+        assert.equal(auth.user.id, fixture.userId); token = auth.access_token;
+        await page.waitForURL(u => u.pathname !== "/login");
+        stage = "streamed read-only profile becomes ready";
+        await page.goto(`${base}/profile`, { waitUntil: "load" });
+        await page.locator('input[name="display_name"]').waitFor();
+        assert.ok(await page.getByText("A little about you", { exact: false }).count());
+        assert.equal(await page.locator('textarea[name="bio"]').getAttribute("required"), null);
+        assert.equal(await page.locator('input[name="display_name"]').getAttribute("required"), "");
+        assert.ok(await page.getByText("Leave this blank if you prefer.", { exact: false }).isVisible());
+        stage = "checkout presentation with isolated mocked order, no payment/provider mutation";
+        const order = { id: "00000000-0000-4000-8000-000000000001", amount_paise: 59900,
+          credits: 5, status: "pending", simulated: true, plan_id: "groundwork-v1" };
+        // Presentation-only mocks; real payment behavior was checked separately.
+        await context.route("**/api/v1/checkout/**", async route => {
+          if (route.request().method() === "POST") order.status = "succeeded";
+          await route.fulfill({ status: 200, contentType: "application/json",
+            body: JSON.stringify({ ok: true, data: order }), headers: { "Cache-Control": "private, no-store" } });
+        });
+        await page.goto(`${base}/checkout/${order.id}`, { waitUntil: "load" });
+        await page.getByRole("button", { name: "Activate membership", exact: true }).waitFor();
+        assert.equal(await page.getByRole("heading", { name: "Checkout", exact: true }).count(), 1);
+        assert.ok(await page.getByText("No money is charged. No payment details are needed.", { exact: true }).isVisible());
+        await page.getByRole("button", { name: "Activate membership", exact: true }).click();
+        await page.getByText("Your membership activation is recorded. Your introduction credits have been added.", { exact: true }).waitFor();
+        console.log("PASS: real member login unchanged; required/optional profile labels; mocked checkout presentation/activation/receipt only, no actual order/payment/profile save.");
+      } finally {
+        if (token) await context.request.post(`${url}/auth/v1/logout?scope=local`, {
+          headers: { apikey: publicKey, Authorization: `Bearer ${token}` },
+        });
+        await context.close();
+      }
+    }
+  } finally { await browser.close(); }
+}
+void main().catch(() => {
+  console.error(`Auth UX smoke stopped at: ${stage}. No private diagnostics printed.`);
+  process.exitCode = 1;
+});

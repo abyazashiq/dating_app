@@ -1,5 +1,12 @@
 # Mistakes and prevention
 
+## 2026-12-13 — Wait for streamed form content in browser assertions
+- Cause: auth UX check asserted profile labels immediately after navigation load,
+  before the asynchronous profile form finished streaming.
+- Fix: wait for the actual named profile input before testing required/optional
+  properties. Repeated browser run passed; no provider outage inferred.
+- Prevention: use control readiness, not document-load alone, for streamed pages.
+
 ## 2026-12-13 — Use the guarded request after body-size enforcement
 - Cause: game HTTP adapter closed over the original Request, while `handleApi`
   consumes its body to enforce the streaming limit and passes a rebuilt request.

@@ -76,6 +76,11 @@ npm run smoke:rights
 ```
 
 `smoke:db` uses disposable in-memory PostgreSQL, never your hosted database.
+`npm run check:auth-inputs` checks local date/password guidance.
+`npm run smoke:auth-ux` checks mounted account forms; opt-in
+`SMOKE_AUTHENTICATED_UX=true` adds real member login/read-only profile checks and
+mocked checkout presentation. It never saves a profile, creates an account or
+submits a real checkout. See `docs/AUTH_UX_IMPROVEMENTS.md` for scope.
 Owner-only `npm run smoke:hosted-auth` uses the ignored completed seed journal
 against a running production app and the actual Supabase project. Inject
 `.env.local` into the process privately, set `SMOKE_BASE_URL` to that local app

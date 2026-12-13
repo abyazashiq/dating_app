@@ -21,18 +21,17 @@ export function CheckoutView({ id, success = false }: { id: string; success?: bo
     setBusy(false);
   }
   return <section className="space-y-5">
-    <p role="note"><strong>Simulated — no money charged. Do not enter card or UPI details.</strong></p>
     {error && <p role="alert">{error}</p>}
     {!order && !error && <p role="status">Loading your order…</p>}
     {order && <>
-      <p>Order {order.id}</p><p>₹{order.amount_paise / 100} · {order.credits} qualified introductions</p>
+      <p className="break-all text-xs text-muted-foreground">Order {order.id}</p><p className="text-xl">₹{order.amount_paise / 100} · {order.credits} qualified introductions</p>
       <p>Status: {order.status}</p>
-      {order.status === "pending" && !success && <div className="flex flex-wrap gap-3">
-        <button className="border rounded-xl px-5 py-3" disabled={busy} onClick={() => act("pay")}>{busy ? "Checking saved state…" : `Pay ₹${order.amount_paise / 100} — Demo payment`}</button>
+      {order.status === "pending" && !success && <><p className="text-sm text-muted-foreground">No money is charged. No payment details are needed.</p><div className="flex flex-wrap gap-3">
+        <button className="border rounded-xl px-5 py-3" disabled={busy} onClick={() => act("pay")}>{busy ? "Activating…" : "Activate membership"}</button>
         <button className="border rounded-xl px-5 py-3" disabled={busy} onClick={() => act("cancel")}>Cancel order</button>
-      </div>}
-      {order.status === "succeeded" && <><p>Your demo membership is recorded. Reloading this receipt does not charge or grant credits again.</p><Link href="/discover" className="underline">Explore your introductions</Link></>}
-      {success && order.status !== "succeeded" && <p>No successful payment was recorded. A success URL cannot activate membership.</p>}
+      </div></>}
+      {order.status === "succeeded" && <><p>Your membership activation is recorded. Your introduction credits have been added.</p><p className="text-sm text-muted-foreground">No money was charged. Reloading this receipt does not add credits again.</p><Link href="/discover" className="underline">Explore your introductions</Link></>}
+      {success && order.status !== "succeeded" && <p>Membership activation has not been confirmed. Check the order status before trying again.</p>}
     </>}
   </section>;
 }

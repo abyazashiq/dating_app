@@ -18,6 +18,7 @@ These files elaborate implementation, not replacement requirements:
 | `COMPLETION_AUDIT.md` | 2026-12-12 master/source audit: actual gaps versus verification/release work |
 | `FIX_EXECUTION.md` | Owner-requested before/after requirements, acceptance and evidence for audited fixes |
 | `LIVE_FLOW_CHECKS.md` | Actual three-flow HTTPS lifecycle/moderation/retry observations and safe disposable-run boundaries |
+| `AUTH_UX_IMPROVEMENTS.md` | Account-entry/date/password/field-label and quiet checkout polish requirements, results and unchanged-registration boundaries |
 | `FEATURE_COVERAGE.md` | Registry-to-question coverage; assessment owner |
 | `DEPLOYMENT.md` | Actual setup and deployment evidence; deployment owner |
 | `HOSTED_SETUP.md` | Observed hosted migration/access checks and secure owner prerequisites |

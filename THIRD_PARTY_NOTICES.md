@@ -43,7 +43,7 @@ register above. Recheck after primary integration.
 | `lib/supabase/client.ts` | `670df44ab87052bc280bc3820056759177595d03a713ffcf56f62f98da4446bb` |
 | `lib/supabase/server.ts` | `43bb9309844323668941c369fe81afc47a7d6f1bad14a3cbf0fd92b26435be2a` |
 | `lib/supabase/proxy.ts` | `68a38bcc32b7958caf713a2f9778e2983c0c2008e03e29c3f43f185b4595c22b` |
-| `components/update-password-form.tsx` | `ca2fff1d8b0a01e2638d5a78ee3e94a84f1057d9f151162844a06b9515c4a501` |
+| `components/update-password-form.tsx` | `5a2fc7ff1cc253146472d860b7f6b7c2183bce1b7b5973595b7e5c7b40e493c8` |
 | `components/logout-button.tsx` | `e85c19cd589c511b1539bacea7b6004c9d2dc7ff8b90e1e3774b3ecfa2f5396b` |
 | `components/theme-switcher.tsx` | `10df91cd8cae257244f8f3cadb79803927bad9adb198d433ea6353c7f67e4435` |
 | `components/ui/badge.tsx` | `81f4ea78729e7d77be773664b4a58c6b714333cec3c92fd82bcbb24136759bb0` |

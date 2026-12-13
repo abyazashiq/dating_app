@@ -7,6 +7,9 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CONSENT_VERSION } from "../schemas";
+import { PasswordField } from "@/components/forms/password-field";
+import { BirthDateField } from "./birth-date-field";
+import { birthDateError } from "../birth-date";
 
 type Mode = "login" | "signup" | "forgot-password" | "verify";
 export function IdentityAuthForm({ mode }: { mode: Mode }) {
@@ -14,6 +17,7 @@ export function IdentityAuthForm({ mode }: { mode: Mode }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
+  const [password, setPassword] = useState("");
   const configured = !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const title = { login: "Welcome back", signup: "A thoughtful beginning", "forgot-password": "Reset your password", verify: "Check your email" }[mode];
   async function submit(event: React.SubmitEvent<HTMLFormElement>) {
@@ -29,9 +33,8 @@ export function IdentityAuthForm({ mode }: { mode: Mode }) {
       if (mode === "signup") {
         if (password !== form.get("repeat_password")) throw new Error("Passwords do not match.");
         const dob = String(form.get("dob"));
-        const birth = new Date(`${dob}T00:00:00Z`);
-        const cutoff = new Date(); cutoff.setUTCFullYear(cutoff.getUTCFullYear() - 18);
-        if (!Number.isFinite(birth.getTime()) || birth > cutoff) throw new Error("You must be at least 18 to join. Date of birth is private.");
+         const invalidDate = birthDateError(dob);
+         if (invalidDate) throw new Error(invalidDate);
         const { data, error } = await db.auth.signUp({
           email, password, options: {
             emailRedirectTo: callback,
@@ -65,25 +68,39 @@ export function IdentityAuthForm({ mode }: { mode: Mode }) {
   }
   return <section className="mx-auto w-full max-w-md space-y-6 rounded-2xl border bg-card p-6 sm:p-8">
     <header className="space-y-3">
-      <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Common Ground · Evaluation</p>
+      <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Common Ground</p>
       <h1 className="font-serif text-3xl">{title}</h1>
-      <p className="text-sm text-muted-foreground">Invite-only fictional environment. Profiles are not real dating opportunities. No money is charged.</p>
+      <p className="text-sm text-muted-foreground">{{
+        login: "Sign in to pick up where you left off.",
+        signup: "Start with your account details. Your story comes next.",
+        "forgot-password": "Enter your account email to request a recovery link.",
+        verify: "Enter your email to request a fresh confirmation link.",
+      }[mode]}</p>
     </header>
     {!configured && <p role="status" className="rounded-lg border p-3 text-sm">The evaluation backend is not configured. Authentication is unavailable until the operator connects Supabase.</p>}
     <form onSubmit={submit} className="space-y-4">
-      <label className="block space-y-2 text-sm">Email<Input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
-      {(mode === "login" || mode === "signup") && <label className="block space-y-2 text-sm">Password<Input name="password" type="password" minLength={mode === "signup" ? 12 : 1} maxLength={128} autoComplete={mode === "signup" ? "new-password" : "current-password"} required /></label>}
+      <p className="text-xs text-muted-foreground">All fields in this form are required.</p>
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-3"><label htmlFor={`auth-email-${mode}`} className="text-sm font-medium">Email</label><span className="text-xs text-muted-foreground">Required</span></div>
+        <Input id={`auth-email-${mode}`} name="email" type="email" autoComplete="email" required maxLength={254} />
+      </div>
+      {(mode === "login" || mode === "signup") && <PasswordField name="password" label="Password"
+        autoComplete={mode === "signup" ? "new-password" : "current-password"}
+        guidance={mode === "signup"} value={password} onChange={setPassword} />}
       {mode === "signup" && <>
-        <label className="block space-y-2 text-sm">Repeat password<Input name="repeat_password" type="password" minLength={12} maxLength={128} autoComplete="new-password" required /></label>
-        <label className="block space-y-2 text-sm">Invitation code<Input name="invite_code" autoComplete="off" required maxLength={200} /></label>
-        <label className="block space-y-2 text-sm">Date of birth (private)<Input name="dob" type="date" required /></label>
+        <PasswordField name="repeat_password" label="Repeat password" autoComplete="new-password" match={password} />
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-3"><label htmlFor="invitation-code" className="text-sm font-medium">Invitation code</label><span className="text-xs text-muted-foreground">Required</span></div>
+          <Input id="invitation-code" name="invite_code" autoComplete="off" required maxLength={200} />
+        </div>
+        <BirthDateField />
         <p className="text-sm text-muted-foreground">We use your private responses to help you reflect and assess compatibility. Matches see only an allowed profile and disclosure-safe explanations, never your private answers. You can correct your profile and request deletion in settings. Age attestation is not identity verification.</p>
         <label className="flex items-start gap-3 text-sm"><input name="adult" type="checkbox" required className="mt-1" />I am at least 18 and understand this is a fictional evaluation network.</label>
-        <label className="flex items-start gap-3 text-sm"><input name="terms" type="checkbox" required className="mt-1" /><span>I accept the <Link className="underline" href="/terms">terms</Link> ({CONSENT_VERSION}).</span></label>
-        <label className="flex items-start gap-3 text-sm"><input name="privacy" type="checkbox" required className="mt-1" /><span>I consent to the core processing described in the <Link className="underline" href="/privacy">privacy notice</Link> ({CONSENT_VERSION}). Research is separate and off by default.</span></label>
+        <label className="flex items-start gap-3 text-sm"><input name="terms" type="checkbox" required className="mt-1" /><span>I accept the <Link className="underline" href="/legal/terms">terms</Link> ({CONSENT_VERSION}).</span></label>
+        <label className="flex items-start gap-3 text-sm"><input name="privacy" type="checkbox" required className="mt-1" /><span>I consent to the core processing described in the <Link className="underline" href="/legal/privacy">privacy notice</Link> ({CONSENT_VERSION}). Research is separate and off by default.</span></label>
       </>}
       {message && <p role={failed ? "alert" : "status"} className="rounded-lg border p-3 text-sm">{message}</p>}
-      <Button type="submit" disabled={busy || !configured} className="w-full">{busy ? "Please wait…" : { login: "Sign in", signup: "Create evaluation account", "forgot-password": "Send recovery link", verify: "Resend confirmation" }[mode]}</Button>
+      <Button type="submit" disabled={busy || !configured} className="w-full">{busy ? "Please wait…" : { login: "Sign in", signup: "Create account", "forgot-password": "Send recovery link", verify: "Resend confirmation" }[mode]}</Button>
     </form>
     <nav className="flex flex-wrap gap-4 text-sm underline" aria-label="Account help">
       <Link href="/auth/login">Sign in</Link><Link href="/auth/sign-up">Create account</Link>

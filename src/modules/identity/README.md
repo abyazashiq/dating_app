@@ -1,5 +1,16 @@
 # Identity (M01)
 
+## Account-entry polish (2026-12-13)
+Auth uses natural account headings, accessible required labels, password-manager
+autocomplete/show-hide and local-only strength guidance on signup/reset (never
+on existing login passwords). DOB uses labelled day/month/direct-year controls
+with real Gregorian/adult/exact-120 validation; server checks remain authoritative.
+Biography is explicitly optional; profile essentials/preference groups required.
+Signup consent links now resolve to `/legal/terms` and `/legal/privacy`.
+No invite removal/cohort change/data deletion is implied by these UI changes.
+`npm run check:auth-inputs` covers pure boundaries; `npm run smoke:auth-ux` tests
+mounted UI. Details and observed limitations: `docs/AUTH_UX_IMPROVEMENTS.md`.
+
 Cookie-bound Supabase Auth and private identity records. This module is evaluation
 only; it makes no identity-verification claim. Apply the platform migration before
 `supabase/migrations/20261211010000_identity.sql`. No migration has been applied by

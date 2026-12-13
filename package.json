@@ -25,6 +25,8 @@
     "check:host-limits": "tsx scripts/check-host-limits.ts",
     "seed": "tsx scripts/seed.ts",
     "check:seed": "tsx scripts/check-seed.ts",
+    "check:auth-inputs": "tsx scripts/check-auth-inputs.ts",
+    "smoke:auth-ux": "tsx scripts/smoke-auth-ux.ts",
     "notices": "tsx scripts/generate-notices.ts"
   },
   "dependencies": {
