@@ -16,3 +16,29 @@ expired relocation windows, fixed with explicit date and forward model migration
 See `../FIX_EXECUTION.md` for requirements-first evidence and remaining provider,
 license, human-review, release and history-reconciliation limitations. No complete
 submission or HTTPS acceptance claimed.
+
+## Continued HTTPS provider pass
+
+`scripts/smoke-hosted-auth.ts` now supports opt-in `SMOKE_OWN_DATA=true`.
+Actual production check passed mounted draft controls/discard, no-store own
+arrangements/export and cross-origin/owner-injection rejection, without saving
+A/B declarations. Export records a real request; it is not a zero-write operation.
+
+New explicitly confirmed one-shot `scripts/smoke-hosted-private.ts` passed:
+two new randomized invite-gated fictional Auth identities, mounted save/reload,
+same-revision concurrent saves (one winner), populated REST RLS/direct-write
+denial, actual PNG normalization/private JPEG/no-store/outsider denial, export,
+wrong-password rejection, actual deletion with retained media, verified Storage/
+Auth cleanup, declaration/media purge and stale-access denial. Both disposable
+identities were erased through application endpoints, never admin-reset.
+No original evaluator state/passwords/credits were changed.
+
+Notice investigation verified exact npm gitHeads but could not recover two full
+notices; `../licenses/UNRESOLVED.md` records rejected sources. README/map/submission
+status reconciled against current observations. Full lifecycle remains open.
+
+Post-change gates passed: lint, content/docs validation (61 local links),
+host-limit check, production build then sequential standalone typecheck.
+`git diff --check` passed; both private journals and `.env.local` confirmed ignored.
+No application runtime or schema change in this pass; no manual redeployment
+required solely to execute these owner-side scripts.

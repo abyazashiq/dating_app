@@ -1,5 +1,21 @@
 # Mistakes and prevention
 
+## 2026-12-13 — A live old license URL is not sufficient provenance
+- Cause: an exact-release README still links to a former license-host domain
+  whose URL now returns unrelated content with HTTP 200.
+- Impact: treating HTTP success as notice recovery would import unrelated text
+  and falsely clear a disclosure gap.
+- Fix/prevention: check actual full license/attribution and immutable relationship
+  to the package. Reject unrelated HTML, record evidence and retain unresolved
+  status rather than substitute guessed copyright terms.
+
+## 2026-12-13 — Native select labels include descendant text
+- Cause: provider smoke used an exact "Destination" label while its wrapping
+  native label includes select option text in the computed name.
+- Fix: role/name-prefix locator scoped to the intended control; repeat passed.
+- Prevention: diagnose harness locator failures separately from product/provider
+  failures; never log private page content to make assertions easier.
+
 ## 2026-12-13 — Calendar declarations age without profile edits
 - Cause: relocation evaluation checked bilateral overlap but not elapsed windows.
 - Fix: explicit UTC evaluation date, current intersection, cache/recommendation

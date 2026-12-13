@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium, type BrowserContext } from "playwright";
 import type { Availability, Recommendation } from "../src/modules/matching/types";
+import { arrangementsSchema, type OwnArrangements } from "../src/modules/matching/arrangements";
 
 type Fixture = { key: string; email: string; password: string; userId: string; displayName: string };
 type Journal = {
@@ -112,6 +113,49 @@ async function main() {
     assert.equal(privateRows.status(), 200);
     assert.deepEqual(await privateRows.json(), []);
     console.log("PASS: real user JWT cannot directly read the other member's profile through REST.");
+    if (process.env.SMOKE_OWN_DATA === "true") {
+      stage = "own-only arrangements API, mounted controls and unchanged draft";
+      const before = await api<OwnArrangements>(a.context, "/me/arrangements");
+      arrangementsSchema.parse(before.declarations);
+      assert.ok(Number.isInteger(before.profileVersion));
+      await a.page.goto(`${base}/profile/arrangements`, { waitUntil: "load" });
+      stage = "arrangements mounted controls become ready";
+      await a.page.getByRole("button", { name: "Save my private declarations", exact: true }).waitFor();
+      stage = "arrangements checkbox count and mobile overflow";
+      assert.equal(await a.page.locator('input[type="checkbox"]').count(), 4);
+      assert.equal(await a.page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      // Exercise the controlled draft only; never save evaluator declarations.
+      stage = "arrangements controlled date/city draft";
+      const add = a.page.getByRole("button", { name: "Add a destination (up to three)", exact: true });
+      if (await add.isDisabled()) await a.page.getByRole("button", { name: "Remove this destination", exact: true }).last().click();
+      await add.click();
+      // A wrapping native label includes option text in its accessible name.
+      await a.page.getByRole("combobox", { name: /^Destination/ }).last().selectOption("pune");
+      await a.page.getByLabel("Earliest moving date", { exact: true }).last().fill("2027-01-01");
+      await a.page.getByLabel("Latest moving date", { exact: true }).last().fill("2027-03-01");
+      await a.page.reload({ waitUntil: "load" });
+      stage = "arrangements draft discard after reload";
+      await a.page.getByRole("button", { name: "Save my private declarations", exact: true }).waitFor();
+      assert.deepEqual(await api(a.context, "/me/arrangements"), before, "Draft edits must not persist without a save");
+      for (const [headers, data, status] of [
+        [{ Origin: "https://untrusted.invalid" }, { declarations: before.declarations, version: before.profileVersion }, 403],
+        [{ Origin: base }, { declarations: before.declarations, version: before.profileVersion, userId: fixture("member-b").userId }, 400],
+      ] as const) {
+        stage = `arrangements expected HTTP ${status} denial`;
+        const rejected = await a.context.request.put(`${base}/api/v1/me/arrangements`, { headers, data });
+        assert.equal(rejected.status(), status);
+        assert.ok(rejected.headers()["cache-control"]?.includes("no-store"));
+      }
+      assert.deepEqual(await api(a.context, "/me/arrangements"), before);
+      stage = "own export includes private declarations without partner account";
+      const exported = await api<{
+        matchingArrangements: unknown; sections: { account: { id: string } }; requestId: string;
+      }>(a.context, "/privacy/export", "POST");
+      assert.equal(exported.sections.account.id, fixture("member-a").userId);
+      assert.deepEqual(exported.matchingArrangements, before.declarations);
+      assert.ok(exported.requestId);
+      console.log("PASS: HTTPS own arrangements/no-store, mounted draft controls, discard-on-reload, cross-origin/owner-injection denial and own export; no evaluator declarations saved.");
+    }
     const free = await login("free");
     stage = "free discovery authorization";
     const denied = await free.context.request.get(`${base}/api/v1/discover`);

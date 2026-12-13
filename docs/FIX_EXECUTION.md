@@ -136,6 +136,11 @@ values in docs/logs or unreviewed deployment. Existing seed journal is preserved
   read and free discovery denied; no-supply fixture remains insufficient. Neither
   evaluator connected or spent/reserved credits. Remaining full journeys above
   are not implied by these checks.
+  Continued disposable HTTPS verification passed mounted declaration save/races,
+  populated REST isolation, actual private Storage normalization/stream/outsider
+  denial, export and reauthenticated account erasure with provider Auth/Storage
+  cleanup/stale denial. Both new disposable identities were erased; no original
+  evaluator credentials/answers/credits were changed. Full lifecycle remains.
 
 ## F07 — Migration history and advisor review
 
@@ -183,6 +188,9 @@ Recorded **before this corrective seed change**, after the original seed complet
 - **After:** nine reviewed full notice supplements recovered with source manifest;
   regenerated inventory now has two unresolved installed notices (`dlv`, `stable-hash`).
   Original copied-source revision limitations remain explicit; no invented origin.
+  Further exact-release investigation found no full LICENSE in either npm
+  gitHead; dlv's old author link now serves unrelated content. Evidence retained
+  in `licenses/UNRESOLVED.md`; gaps remain two, not falsely cleared.
 
 ## F09 — Authorized no-cost deployment and final HTTPS gates
 
@@ -227,6 +235,29 @@ Recorded **before this corrective seed change**, after the original seed complet
 
 ## Execution journal
 
+### Next verification pass — requirements recorded before changes (2026-12-13)
+- F08: resolve the two installed notice gaps only with complete upstream notices
+  tied to exact npm release metadata/immutable source. Record hashes and evidence;
+  do not relabel an SPDX identifier as a complete notice or invent provenance.
+- F09/F10: reconcile stale README/map/submission launch statements against the
+  observed deployment, seed and HTTPS results. Preserve explicit remaining gates.
+- F06: extend authenticated HTTPS checks without changing evaluator A/B answers,
+  arrangements, passwords, connections or credits. Prefer own-data read checks and
+  a separately journaled disposable fixture for mutation tests; no broad resets.
+  Validate own-only/no-store arrangements/export and unauthorized REST/RPC denial.
+  Record actual observations separately from local SQL/pure test coverage.
+- Disposable provider smoke: explicitly confirmed, single-run private journal
+  created exclusively before Auth calls; two randomized fictional adult accounts
+  use the existing invite and no membership or fabricated matching data.
+  Never overwrite/recreate an existing smoke journal or an erased identity.
+  Exercise mounted declaration save/reload, same-revision concurrent saves (one
+  winner), actual populated owner/outsider REST isolation, actual image
+  normalization/private streaming/outsider denial and reauthenticated own-account
+  deletion with retained media. Verify provider Storage/Auth cleanup and stale
+  token denial. Only these newly created disposable identities may be deleted;
+  existing evaluator fixtures are never cleanup targets. Persist safe checkpoints,
+  stop on any failure, and do not manufacture cleanup receipts.
+
 ### HTTPS smoke extension — requirements before change (2026-12-13)
 The existing hosted-backend browser smoke deliberately permits localhost only.
 After actual deployment, extend its destination guard to permit only the exact
@@ -252,3 +283,7 @@ connections untouched. Passing this subset does not mean full HTTPS acceptance.
 | 2026-12-13 | F05/F06a | Additive seed complete; actual hosted Auth browser smoke | Passed; 34 accounts, 31 memberships, 32 assessment sessions, one aggregate release, zero connections |
 | 2026-12-13 | F09 | `vercel deploy --prod` from 4f87560; exact-production-origin hosted Auth smoke; `npm run smoke:browser` against HTTPS | Build/alias and all selected checks passed; no full lifecycle/manual install/mail delivery claim |
 | 2026-12-13 | F09/F10 | Post-smoke lint/typecheck/docs checks; commit 4cbab3d and actual `git push origin master` | Passed; remote advanced from 2857cac to 4cbab3d, including all reviewed fixes; full product acceptance incomplete |
+| 2026-12-13 | F06 | Opt-in own-data HTTPS smoke | Passed: mounted drafts/discard, no-store, own export and unsafe-write denials; no A/B save |
+| 2026-12-13 | F06 | One-shot disposable HTTPS private-data smoke | Passed: save/race/RLS, actual image Storage/private stream, own export, reauthenticated deletion and provider Auth/Storage erasure. Both new identities erased, private journal retained |
+| 2026-12-13 | F08/F10 | Exact-release license trees/author links reviewed; README/map/submission/recovery/checklist/queue reconciled | Two notice gaps remain with reproducible evidence; obsolete launch claims superseded, no full acceptance claim |
+| 2026-12-13 | F10 | Lint, content/docs/host-limit validation, production build then sequential typecheck, diff whitespace and private-ignore checks | All passed; no runtime/schema changes in this provider-check/documentation pass |

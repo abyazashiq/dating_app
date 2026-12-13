@@ -26,6 +26,14 @@ do not conflate a later Git-triggered build with that observed deployment.
 Historical notes below remain
 for provenance and are superseded where this paragraph states newer evidence.
 
+Continued HTTPS one-shot disposable check passed mounted declaration save/reload,
+same-revision race, populated owner/outsider REST isolation, actual image
+normalization/private Storage/outsider denial, own export and password-reauthenticated
+erasure. Both newly created identities were deleted through the app; Auth/Storage
+absence and stale denial independently verified. Original A/B state retained.
+The private smoke journal blocks automatic replay/recreation.
+Detailed scope/limitations: `VERIFICATION.md`.
+
 ## Observed status (primary local handoff, 2026-12-11)
 
 - Integrated source: `D:\Link_from_C\dating_app`, branch `master`; agent worktrees

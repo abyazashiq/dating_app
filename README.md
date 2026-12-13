@@ -5,19 +5,23 @@ compatibility, one-time introduction credits, and pair activities about **why**.
 All seeded people are fictional. Payment is simulated, not a real gateway.
 Adult attestation/email confirmation is **not** identity or age verification.
 
-**Delivery status: hosted setup in progress, not a deployed submission.** Integrated source
+**Live evaluation: https://common-ground-evaluation.vercel.app — final acceptance incomplete.** Integrated source
 includes 240 registry keys, version-aware authored questions, six mechanics/24 scenes,
 SQL-backed membership/connections/chat, privacy/moderation/research and private
 profile media. Clean install, production build, local database invariants and
 public mobile/desktop/dark browser checks have passed.
 
-Modern Supabase credentials and support env are configured privately. 31 hosted
-migrations are applied; the actual seed was interrupted after 28 Auth/app accounts
-and 25 bootstrap memberships. Complete assessment/research seed, real browser
-journeys and provider media behavior remain unverified. Credentials exist only in
-the ignored private journal, not here. No GitHub push or public HTTPS URL is
-observed. Vercel/Supabase authorization and GitHub dry-run access are verified;
-host eligibility, Auth production config and release acceptance remain pending.
+Modern credentials/support are privately configured; 33 hosted migrations are
+applied, with RLS on all 62 public tables. Original/additive assessment/research
+seed completed. Actual HTTPS checks pass independent A/B login, sufficient supply,
+reciprocal discovery and authorization denials; A/B remain fresh and unconnected.
+Separately journaled disposable fixtures verified declaration save/races, private
+provider media, export and actual Auth/Storage deletion without altering A/B.
+Public mobile/desktop/dark/SW/offline/no-private-cache checks also pass.
+Source was pushed and deployed on authorized Vercel Hobby/Node24.
+Full connection/game/chat/checkout lifecycle, email delivery, manual install and
+human review remain incomplete, as do two notice gaps and copied-source provenance.
+Credentials exist only in ignored private journals, never this document.
 See the [master/source audit](docs/COMPLETION_AUDIT.md) for actual implementation
 gaps, distinct from missing verification.
 See the [completion queue](docs/REMAINING_WORK.md),
@@ -70,10 +74,16 @@ npm run smoke:rights
 `smoke:db` uses disposable in-memory PostgreSQL, never your hosted database.
 Owner-only `npm run smoke:hosted-auth` uses the ignored completed seed journal
 against a running production app and the actual Supabase project. Inject
-`.env.local` into the process privately, set `SMOKE_BASE_URL` to that local app,
+`.env.local` into the process privately, set `SMOKE_BASE_URL` to that local app
+or the exact assigned production HTTPS origin,
 and configure Playwright Chromium. It verifies independent logins, supply,
 recommendations, session persistence and denial; it refreshes matching/allocation
 but does not express interests, spend credits or prove full HTTPS acceptance.
+Set `SMOKE_OWN_DATA=true` to additionally exercise read-only mounted declarations,
+draft discard, rejected unsafe writes and own export. This records one real export
+request and is subject to export rate limits; no private export is printed/saved.
+The separate `scripts/smoke-hosted-private.ts` is an explicitly confirmed, one-shot
+disposable test, not an evaluator seed/replay: see `docs/VERIFICATION.md`.
 Public browser smoke is `npm run smoke:browser` after starting the app and installing
 Playwright Chromium (`npx playwright install chromium`). `SMOKE_BASE_URL` and
 `PLAYWRIGHT_BROWSERS_PATH` may override the URL/browser location. Windows scripted

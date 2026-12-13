@@ -35,13 +35,13 @@ Do not derive a completion percentage from the checklist's local checkmarks.
 | W03 Typed elicitation | Assessment / local evidence, browser pending | §§4,6–7; A03–A07,P03 | Set/range/date/ranking/spectrum/conditional and controlled geographic codes; pure/SQL checks pass, mounted browser pending | W02 |
 | W04 Adaptive selection/recaps | Assessment / local evidence, usability pending | §§5.2,7; A05,A06,A10 | Conflict followups/topic budget/microcopy/recap integrated; actual opening time not measured | W02,W03 |
 | W05 Reflection/publishing | Inference + primary / local evidence, browser pending | §§4.2,6.2,8; A07–A10,T04 | Preview/separate publication, typed aggregation, stale-plan review/private reset integrated; actual member UI acceptance pending | W02–W04 |
-| W06 Typed compatibility | Primary / local evidence, full provider pending | §9.1; M01–M03 | Private bilateral household/financial/relocation declarations persisted; current-date windows and model v6; pure/SQL checks pass, mounted save flow pending | W02,W03 |
+| W06 Typed compatibility | Primary / partial hosted evidence | §9.1; M01–M03 | Current-date windows/model v6; mounted declaration save/reload and same-version race tested on HTTPS; populated own/outsider REST isolation passes. Full pair-feasibility journey remains | W02,W03 |
 | W07 Supply/invalidation | Primary / partial hosted evidence | §§3.2,9,15; M01,M03–M06,B03 | Actual HTTPS A/B sufficient supply and recommendations pass; model/profile/capacity checks locally tested; full payment/invalidation journey remains | W05,W06 |
 | W08 Pending interests | Connections / local evidence, hosted pending | §§4.2,9.3,11; M06,C01,C02 | Private outgoing listing/withdrawal, both ordering schedules and ledger guards pass on two full 30-migration replays | W02 |
 | W09 Pair relation graph | Primary/games / local evidence, browser pending | §§8,12; G01–G05 | Three-feature graph with reviewed sets, bilateral sharing, RPC/REST revocation and client auth-vector/generation fences; no broad private-feature personalization | W05,W06 |
 | W10 Chat/notifications | Chat / local evidence, hosted pending | §§4.2,11,13; H01,H02 | Optimistic/retry and >50 cursor catch-up integrated from `0e8ccda`; pure/SQL agent tests passed; browser/provider gate pending | Stable connection contracts |
 | W11 Consent authority | Identity/trust/research / local evidence | §§5,7,14; T03,T04,R01 | One research authority/history, retired broad sensitive toggle; 35 integrated rights assertions pass | W02 |
-| W12 Restricted-account rights | Trust/core / local evidence, provider pending | §§5,14–16; T03–T05 | Suspended export/research and pack withdrawal/delete/status; locked consent and scoped purge checked; no dating access restored | W11 |
+| W12 Restricted-account rights | Trust/core / partial hosted evidence | §§5,14–16; T03–T05 | Disposable HTTPS own export, wrong-password denial, actual Auth/Storage deletion/purge/stale denial pass; suspended rights and restricted withdrawal provider gates remain | W11 |
 | W13 Operations/recovery | Trust/primary / local evidence, provider pending | §§10,14–15,18; B04,C02,T04,T05 | Admin bounded deletion retry/manual retention UI; uncertain uploads never auto-expire. Actual provider retries unverified | W12,W17 |
 | W14 Public seams/DB types | Primary / local evidence | §§3,15–17; D01,T05 | Official generated Database active on production clients/RPC seams; regenerated after arrangements; build/type checks pass | W02,W18 |
 | W15 Authenticated UX | Domain/UI/primary / partial | §§4–8,18.1; P02–P04 | Public production browser 320/390/1440/offline/API checks pass; authenticated mounted controls and timed human review pending | Domain implementations,W19 |
@@ -49,7 +49,7 @@ Do not derive a completion percentage from the checklist's local checkmarks.
 | W17 Owner/provider setup | Primary + owner / partial | §§14,18; T02,D02–D05 | Hobby/personal unpaid use and privacy opt-out verified; modern production keys configured; owner attests precise Auth URLs. Actual email delivery remains | None |
 | W18 Hosted schema/types | Primary / hosted evidence, follow-up pending | §§15,18; T05,D02 | 33 migrations applied; 62 public tables all RLS; model v6, anon execute zero. History reconciliation and advisor follow-up remain in HOSTED_SETUP.md | Local gates,W17 |
 | W19 Actual evaluator seed | Primary / hosted evidence | §18; D02,M04,M06,R01 | Preserved original journal; original/additive seed complete; 34 accounts, 31 memberships, 32 assessments, one aggregate release; A/B unconnected, no reserved/consumed credits | W18 |
-| W20 Provider journeys/races | Primary / partial hosted evidence | §18.1; D03 and operational IDs | HTTPS independent A/B login/supply/reciprocal discovery and cross-user/free/no-supply denials pass. Full pay/match/reveal/chat/qualification/privacy/media/concurrency remain | W19 |
+| W20 Provider journeys/races | Primary / partial hosted evidence | §18.1; D03 and operational IDs | HTTPS A/B login/supply/reciprocal discovery; disposable declaration race, actual private media normalization/denial, export/Auth/Storage erasure pass. Full pay/match/reveal/chat/qualification/moderation/withdrawal/failure-retry races remain | W19 |
 | W21 Push/deployment | Primary / observed, acceptance incomplete | §§17–18; D01–D04 | Source 4f87560 built/deployed on Hobby, iad1, Node24; https://common-ground-evaluation.vercel.app. Actual GitHub push through 4cbab3d succeeded; full acceptance remains | W14–W20 |
 | W22 Hosted acceptance/handoff | Primary / partial hosted evidence | §§4.3,18.1,20–22; D03–D05 | HTTPS 320/390/1440 public keyboard/manifest/SW/offline/no-private-cache checks pass; full lifecycle, manual install and handoff remain | W21 |
 
@@ -79,10 +79,10 @@ cause → impact → fix → regression/prevention for demonstrated mistakes, no
 incidents. Keep old command evidence dated; label superseded blockers explicitly.
 Never update the master to conceal an implementation gap.
 
-Current known documentation errors: old no-remote/access statements, chat README's
-missing-media claim, and old pre-integration lint/build/adapter failures. They are
-historical, not reasons to redo completed work. Actual runtime/deployment remains
-unverified until W18–W22.
+Historical no-access/empty-backend/partial-seed/no-deployment and pre-integration
+failures are superseded by current evidence, not reasons to redo completed work.
+Actual deployment and selected provider journeys are observed; full W20/W22
+acceptance remains incomplete.
 
 ## Exclusions
 

@@ -7,16 +7,16 @@ The original local handoff was followed by authorized hosted setup. Current gate
 | Required field | Verified value |
 |---|---|
 | Product | Common Ground — fictional, invite-gated evaluation; demo payment only |
-| Live HTTPS URL | Not deployed; local preview is `http://127.0.0.1:3000`, not a submission URL |
-| GitHub repository URL | https://github.com/abyazashiq/dating_app — remote/dry-run access verified; pushed revision unverified |
-| Deployed source revision | Not available |
-| Actual evaluator login results | Not observed; partial seed created private journal/28 Auth accounts, complete seed and browser verification pending |
+| Live HTTPS URL | https://common-ground-evaluation.vercel.app — actual Hobby deployment and selected HTTPS checks observed |
+| GitHub repository URL | https://github.com/abyazashiq/dating_app — actual push through `af21eb1` observed |
+| Deployed source revision | CLI production deployment from `4f87560`; later Git-triggered deployment revisions require separate verification |
+| Actual evaluator login results | Independent real A/B browser login, persistence, supply and reciprocal recommendations pass; unconnected, no reserved/consumed credits |
 | Submission form | Not supplied; no form submitted |
 | Feature evidence | `docs/progress/` and primary-maintained `FEATURE_CHECKLIST.md`; no unchecked requirement implied complete |
 
 ## Private evaluator access
 
-After the owner applies migrations and runs the complete integrated seed, share
+Migrations and integrated seed are complete. The owner should share
 only the needed fixture email/passwords and signup invite from
 `private/evaluation.credentials.json` through the assignment's private channel.
 Never paste them here, into issues, Git, screenshots or public README.
@@ -29,7 +29,7 @@ Never paste them here, into issues, Git, screenshots or public README.
 - Invite code: lets a disposable additional adult synthetic account test signup.
   Actual use cap/expiry are enforced; no automatic renewal on seed rerun.
 
-The private journal now exists from the interrupted authorized seed; preserve it.
+The private journal was preserved through original/additive seed completion.
 Passwords are randomized, not standard demo passwords. If evaluators changed a
 password or deleted an account, rerunning seed intentionally does not reset it.
 
@@ -60,28 +60,35 @@ architecture, assumptions, dependency reuse and AI-assisted development.
 
 ## Known blockers and honest limitations
 
-- Host/repository/project access is now authorized (superseding M12's original
-  access blocker); runtime keys are supplied and hosted schema applied. Complete
-  seed, deployment and live tests remain separate gates. Track current work in
+- Host/repository/project access is authorized, modern runtime keys supplied,
+  33 migrations applied, seed completed, source pushed and app deployed.
+  Selected HTTPS checks pass, but full acceptance is incomplete. Track current work in
   `REMAINING_WORK.md` and `COMPLETION_AUDIT.md`.
 - Actual assessment graph/evidence/aggregation adapters are now wired by default,
-  persist via `commit_assessment`, and check real readiness. Remote seed partially
-  ran before interruption. The matching adapter consumes actual persisted states. Natural A/B fit/top-rank
-   is validated offline, while hosted A/B recommendations remain unobserved.
+  persist via `commit_assessment`, and check real readiness. Original/additive
+  seed completed. Matching consumes persisted states; actual HTTPS A/B supply
+  and reciprocal recommendations pass without injected scores.
 - Research migration owns 120 isolated fictional consented rows. Default seed
   verifies authorized aggregate release/count/suppression contracts through a
-  temporary moderator session; remote verification remains unobserved. No new
+  temporary moderator session; actual seed release completed. No new
   cohort/schema or dating research consent is invented.
-- Local build/check outcomes are consolidated in `VERIFICATION.md`; they do not
-  establish remote RLS, game reveal, checkout concurrency or PWA correctness.
+- HTTPS disposable fixtures verified populated owner/outsider declaration RLS,
+  mounted save/reload, concurrent save conflict handling, private image upload/
+  streaming/outsider denial, own export, password reauthentication and actual
+  Auth/Storage erasure/stale denial. Both disposable accounts were erased; the
+  separate ignored smoke journal is not evaluator access.
+- HTTPS public 320/390/1440 manifest/SW/offline/no-private-cache checks pass;
+  manual device installation and full authenticated cache/logout checks remain.
+- Local build/check outcomes in `VERIFICATION.md` do not establish hosted game
+  reveal, demo checkout concurrency or complete connection/chat lifecycle.
 - Copied starter/shadcn source revisions were not preserved in scaffold
   provenance; notice inventory makes that gap explicit for primary review.
 - Fictional supply/consent is not real participation. No identity verification,
   scientifically validated prediction, real gateway, traction or success claim.
-- Typed assessment/pending-interest/optimistic chat and three-feature safe game
-  relations have local implementation evidence. Broader conditional arrangements,
-  authenticated browser acceptance, generated DB types and provider/HTTPS gates
-  remain pending; use `REMAINING_WORK.md`, not historical module blocker lists.
+- Typed assessment/pending-interest/optimistic chat and safe game relations have
+  local implementation evidence. Bilateral arrangements and generated DB client
+  typing are integrated. Full authenticated journey, moderation, failure/retry
+  and human-review gates remain; use `REMAINING_WORK.md`, not old blockers.
 
-Owner must replace URL/revision gaps, finish live gates and verify credentials
+Owner must finish remaining live gates and verify private credential handoff
 privately before submitting. Do not mark D02–D05 complete from this document.

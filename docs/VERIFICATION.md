@@ -23,6 +23,42 @@ These observations supersede historical partial seed/support/types/deployment
 claims below. Full lifecycle/provider media/privacy/concurrency, email delivery,
 manual PWA install, human review and provenance gaps remain; no final acceptance.
 
+## Continued real HTTPS private-data checks — 2026-12-13
+
+`SMOKE_OWN_DATA=true` with `scripts/smoke-hosted-auth.ts` passed own declaration/
+no-store reads, mounted date/city drafts discarded on reload, rejected cross-origin
+and injected-owner writes and own export. A/B answers/declarations/credits and
+connection state were not changed; export recorded a real privacy request.
+Initial harness locator failure used an overly exact name for a wrapping native
+select label; corrected to its computed accessible-name prefix, then passed.
+No product save failure or provider outage was claimed from that harness failure.
+
+One actual `scripts/smoke-hosted-private.ts` run passed, with explicit
+`SMOKE_DISPOSABLE_CONFIRM=create-and-delete-new-fictional-fixtures` and exact
+production `SMOKE_BASE_URL`. This is **one-shot**, not a default repeated smoke:
+it creates `private/provider-smoke.credentials.json` exclusively before Auth
+calls, refuses existing journals and never recreates erased identities.
+
+Observed:
+- Two new randomized fictional adults accepted through the existing invite,
+  real browser Auth; no membership grants or fabricated scores.
+- Mounted declaration save/reload; two same-revision concurrent writes produced
+  exactly one success/one conflict, advancing version once.
+- Actual populated table returns own row, no outsider rows, direct owner PATCH
+  denied; server save remains version-authoritative.
+- Actual provider upload of synthetic PNG pixels, normalized JPEG signature and
+  stripped EXIF; own binary `private, no-store`, outsider 404, public URL denied.
+- Own export includes declarations/account; wrong-password deletion denied with
+  declarations intact.
+- Both disposable reauthenticated own deletions returned completed; independently
+  verified Auth absence, missing stored image, zero media/declaration rows and
+  denied/empty stale-token access. No cleanup receipt was manufactured.
+
+Both new disposable identities were erased; original evaluator fixtures remained
+untouched. The private journal remains intentionally retained. This does not
+prove suspended rights, in-flight upload failures/retries, payment/connection
+races, all game/chat journeys, moderation or manual install/email delivery.
+
 ## Current audit snapshot — 2026-12-12
 
 `COMPLETION_AUDIT.md` supersedes stale blocker statements below. Modern secret

@@ -10,6 +10,13 @@ authorization. Checked items below have local source/
 PostgreSQL/browser evidence, not a claim of hosted acceptance. Unchecked items name
 actual remaining scope or external verification; not all P0 requirements are complete.
 
+2026-12-13 hosted evidence: real A/B login/supply/discovery; public HTTPS
+manifest/SW/offline/no-private-cache checks at 320/390/1440; disposable mounted
+declaration save/reload/concurrency, populated owner/outsider REST RLS, actual
+private Storage upload/stream/normalization, export and Auth/Storage erasure.
+This is partial evidence for related IDs, not blanket acceptance of T04/T05 or
+the full lifecycle. A/B remained unconnected. `VERIFICATION.md` records scope.
+
 ## Product, UX, PWA
 - [x] P01 Original product and coherent intentional-dating landing, how it works, pricing, FAQ, safety, legal; no clone or fake success claims.
 - [ ] P02 Free auth, self-discovery, reflection before activation; paid-gated real network.

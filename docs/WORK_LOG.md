@@ -1,5 +1,19 @@
 # Build recovery checkpoint
 
+## Current continuation — 2026-12-13
+
+Seed complete, 33 hosted migrations/model v6, modern generated client typing,
+source pushed through `af21eb1`, real HTTPS deployment at
+https://common-ground-evaluation.vercel.app. Previous interrupted seed/lock and
+no-deployment statements below are historical.
+HTTPS A/B supply/discovery and public PWA/offline checks pass. New one-shot
+`scripts/smoke-hosted-private.ts` passed disposable declaration save/races/RLS,
+actual private Storage, export, password reauthentication and Auth/Storage
+erasure. Both new disposable identities were erased. Preserve both ignored
+credential journals; do not rerun/recreate the disposable run.
+Full lifecycle/payment/game/chat/moderation/failure retries, human/email/manual
+install and two notice/copy-provenance gaps remain. No all-done claim.
+
 ## Current recovery/audit — 2026-12-12
 
 Source `fb9eb52`; master/source audit in `COMPLETION_AUDIT.md`, executable queue

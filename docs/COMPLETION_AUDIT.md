@@ -10,6 +10,14 @@ preserves the original audit finding, not a claim that it is still missing.
 
 ## Bottom line
 
+**2026-12-13 supersession:** F01–F04 implementation gaps below are now addressed
+with integrated source/local checks. Original/additive actual seed completed.
+App is deployed at https://common-ground-evaluation.vercel.app and source pushed.
+HTTPS A/B supply/discovery, public PWA/offline and disposable declaration/media/
+export/deletion checks pass. Full lifecycle, manual install, email delivery,
+human review and provenance remain open. Historical findings/snapshots below
+retain their audit-time scope; use `FIX_EXECUTION.md` for current evidence.
+
 The application is substantially implemented locally, but **not submission-ready**.
 There are actual implementation gaps as well as unperformed provider/browser/
 deployment gates. An unchecked master ID does not necessarily mean missing code;

@@ -35,7 +35,10 @@ tracks are addressing typed assessment, consent/rights and pending-interest/chat
 gaps. Historical module reports are not the current global blocker list.
 
 Disposable local PostgreSQL migrations and selected transactions have passed.
-Hosted database provisioning is now observed in `HOSTED_SETUP.md`; hosted Auth
-seed, repository push and HTTPS deployment remain unobserved. Vercel/Supabase
-authorization and GitHub dry-run access were observed; runtime configuration and
-actual hosted acceptance remain separate.
+Hosted database provisioning, completed Auth seed, actual repository push and
+HTTPS deployment are observed. Live URL:
+https://common-ground-evaluation.vercel.app. Independent A/B discovery and public
+PWA/offline checks pass. Disposable HTTPS declaration save/races, private Storage
+and Auth/Storage erasure also pass. Full connection/game/chat/checkout lifecycle,
+human review, email delivery and manual install remain separate acceptance gates.
+See `FIX_EXECUTION.md` and `VERIFICATION.md`, not historical handoff blockers.
