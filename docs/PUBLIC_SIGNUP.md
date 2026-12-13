@@ -51,4 +51,10 @@ requirement change, not retroactive acceptance of the old implementation.
 - Lint/content/docs/host limits, build then sequential standalone typecheck passed.
   Public production flag configured without trailing newline; payment flags
   remain unchanged. Existing user data untouched except disposable probe erased.
-- Application deployment of this change remains pending at this checkpoint.
+- Source `1e5c234` actually deployed as `7riSH5Td7HQwL9MRFfdUvbrTHFw8`,
+  Hobby/Node24/iad1, aliased to https://common-ground-evaluation.vercel.app.
+  Actual HTTPS browser at 320/390/1280 confirmed no invite field and captured
+  intercepted signup metadata without a code. Existing real member login/profile
+  and mocked checkout UI passed; real independent A/B supply/reciprocal
+  recommendations and free/no-supply/cross-user denials also pass on v7.
+  A/B remain unconnected with zero reserved/consumed credits.

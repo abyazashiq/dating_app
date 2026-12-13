@@ -8,7 +8,9 @@
 5. Update only your own `docs/progress/Mxx.md`; primary integrates shared docs.
 
 ## Safety and ownership
-- Evaluation only; fictional accounts; invite-gated; demo payment only.
+- Public email registration is permitted; invitation codes are not required.
+- Require adult eligibility, consent and email verification.
+- Payments remain simulated; no real payment gateway.
 - Never invent deployment, tests, availability, identity verification, or completion.
 - No secrets or evaluation passwords in Git or public documentation.
 - Primary owns root configuration, shared contracts, migration integration, and layouts.

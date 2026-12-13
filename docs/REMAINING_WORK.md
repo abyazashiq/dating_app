@@ -1,6 +1,11 @@
 # Completion queue — master-traceable, evidence-based
 
 Authority: unchanged `../ReadMeSetupCodebase.md`. Updated 2026-12-13.
+
+2026-12-14 owner amendment: public email signup now permitted; master amended
+as 59694a0. Invitation field/backend gate removed and verified-email safeguards
+deployed in 1e5c234. See PUBLIC_SIGNUP.md. Earlier invite-only descriptions are
+historical; no database cleanup or real-payment enablement occurred.
 Current migration inventory: 35 versioned SQL files.
 This is the current queue; `progress/` preserves historical handoffs.
 `FEATURE_CHECKLIST.md` retains all 47 master acceptance IDs. A local pass is not a

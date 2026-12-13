@@ -1,5 +1,20 @@
 # Observed verification — local handoff
 
+## Public signup — 2026-12-14
+
+Owner changed policy; source `1e5c234` deployed to HTTPS. No invitation field or
+database signup requirement. Pending-email accounts denied member RLS/RPC;
+confirmation activates only pending, not suspended/deleted. Server separately
+checks confirmed email. Local 35-migration signup suite, full DB/communication/
+trust/rights/game/media-authority tests, lint/content/docs/host-limit/build then
+sequential typecheck passed in documented scopes.
+Actual Auth no-invite signup link generation, unconfirmed-password-login denial,
+real token confirmation/activation, HTTPS new-user identity and its own verified
+deletion passed. No email inbox delivery claim. HTTPS 320/390/1280 no-invite UI
+and intercepted synthetic signup metadata checks passed. Actual original A/B
+login/supply/reciprocal discovery/zero usage and authorization denials pass on v7.
+Details: `PUBLIC_SIGNUP.md`.
+
 ## Account-entry polish — 2026-12-13
 
 `AUTH_UX_IMPROVEMENTS.md` records requirements-first scope. Source `b4ff6c8`

@@ -1,5 +1,16 @@
 # Deployment and verification
 
+## Latest public registration — 2026-12-14
+
+Source `1e5c234`, deployment `7riSH5Td7HQwL9MRFfdUvbrTHFw8`, successfully
+built on Hobby/Node24/iad1 and aliased to
+https://common-ground-evaluation.vercel.app.
+Invitation UI/metadata/backend consumption removed; email verification required.
+35 migrations applied, current authority v7; production signup flag true,
+real-payment flags unchanged. HTTPS no-invite UI and original A/B smoke pass.
+Actual Auth signup-hook/verification probe passed with disposable identity erased;
+confirmation inbox delivery was not tested. See `PUBLIC_SIGNUP.md`.
+
 ## Latest account UX polish — 2026-12-13
 
 Source `b4ff6c8`, deployment `DJqc7UriLuBFRUr9uNdBFqD2n5Fd`, successfully

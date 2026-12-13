@@ -20,4 +20,9 @@ signup metadata without invite; actual old member login remains valid.
 Real Auth no-invite link generation, unconfirmed login denial, confirmation
 activation and HTTPS new-user identity passed; disposable account erased through
 app and Auth absence verified. No actual inbox delivery was claimed or attempted.
-Application deployment remains pending.
+Source 1e5c234 deployed as 7riSH5Td7HQwL9MRFfdUvbrTHFw8. Actual HTTPS no-invite
+UI/captured synthetic signup at 320/390/1280 passed; actual original A/B login,
+sufficient supply, recommendations and denials pass on v7 with no credit usage.
+Mailbox delivery remains unverified; real Auth verification probe used an admin-
+generated signup token without sending mail. No invitation field/backend gate
+remains in the public registration path.
