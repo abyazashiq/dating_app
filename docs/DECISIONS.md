@@ -144,3 +144,9 @@ Answers still await the unchanged transactional/idempotent commit before advance
 do not defer a batch of unsaved answers or claim local selector timing as live
 save timing. This reduces network round trips without adding stale-cache or
 unsaved-navigation loss semantics.
+
+## 2026-12-14 — Pin functions alongside the existing Supabase region
+Supabase Auth/Postgres logs report `ap-south-1`. Set the single Vercel function
+region to `bom1` (Mumbai) in `vercel.json` to avoid transcontinental round trips.
+This is one region on the existing Hobby plan, not a paid upgrade, replicated
+database, or availability/failover guarantee. Static assets remain CDN-served.

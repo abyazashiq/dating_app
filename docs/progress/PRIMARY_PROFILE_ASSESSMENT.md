@@ -74,3 +74,12 @@ Continuation implementation/evidence:
   no-store app GET and evidence-not-in-transport checks pass; actual read-only
   GET samples 522/469/477 ms. Same profile/auth/intercepted-save suite passes.
 - Final continuation deployment/HTTPS samples pending.
+
+### Function/database proximity — requirements before rollout
+The batched-reader HTTPS samples remained 3933/3839/4101 ms. Read-only Supabase
+Auth/Postgres log aggregation independently reports `ap-south-1` (Mumbai).
+No source region configuration existed. Official Vercel docs allow one selected
+region on Hobby. Add `vercel.json` with only `bom1`, colocating server functions
+with the existing database without paid upgrades, multi-region resources or a
+database move. Repeat HTTPS timings and original authorization/UI checks; build
+location alone is not evidence of function runtime location.
