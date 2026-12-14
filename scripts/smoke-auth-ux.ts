@@ -223,6 +223,8 @@ async function main() {
           const first = nextQuestion(snapshot)!;
           let reads = 0;
           const commands: Record<string, unknown>[] = [];
+          let finishSave!: () => void;
+          const saving = new Promise<void>(resolve => { finishSave = resolve; });
           await context.route("**/api/v1/assessment", async route => {
             if (route.request().method() === "GET") reads++;
             else {
@@ -238,6 +240,7 @@ async function main() {
                 optionId: command.optionId, status: "answered", active: true,
                 presentedOrder: first.options.map(option => option.id), createdAt: new Date().toISOString(),
               }] };
+              await saving;
             }
             await route.fulfill({ status: 200, contentType: "application/json",
               headers: { "Cache-Control": "private, no-store" },
@@ -245,17 +248,39 @@ async function main() {
           });
           await page.goto(`${base}/assessment`, { waitUntil: "load" });
           await page.getByRole("heading", { name: first.prompt, exact: true }).waitFor();
+          const progress = page.getByRole("progressbar", { name: "Opening path progress", exact: true });
+          assert.equal(await progress.getAttribute("aria-valuenow"), "0");
+          assert.equal(await progress.getAttribute("aria-valuemax"), "18");
           await page.getByRole("group", { name: "Choose an answer" }).getByRole("button").first().evaluate(button => {
             (button as HTMLButtonElement).click(); (button as HTMLButtonElement).click();
           });
           await page.getByRole("alert").filter({ hasText: "Synthetic save interruption." }).waitFor();
           assert.equal(commands.length, 1);
+          assert.equal(await progress.getAttribute("aria-valuenow"), "0", "Failed save must not advance progress");
           assert.ok(await page.getByRole("heading", { name: first.prompt, exact: true }).isVisible(), "Unconfirmed answer must not advance");
           await page.getByRole("button", { name: "Retry same change" }).click();
+          await page.getByRole("region", { name: "Your assessment progress" }).getByRole("status").filter({ hasText: "Saving your choice…" }).waitFor();
+          assert.equal(await progress.getAttribute("aria-valuenow"), "0", "Saving activity must not fabricate completion");
+          finishSave();
           await page.getByRole("heading", { name: nextQuestion(snapshot)!.prompt, exact: true }).waitFor();
           assert.equal(commands.length, 2);
           assert.deepEqual(commands[0], commands[1], "Retry preserves the original revision, answer and idempotency key");
+          assert.equal(await progress.getAttribute("aria-valuenow"), "1", "Only the confirmed snapshot advances progress");
           assert.equal(reads, 1, "Next question must use returned snapshot, not refetch content");
+          for (const width of [320, 390, 1280]) {
+            await page.setViewportSize({ width, height: 844 });
+            assert.ok(await progress.isVisible());
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          }
+          await page.reload({ waitUntil: "load" });
+          await page.getByRole("heading", { name: nextQuestion(snapshot)!.prompt, exact: true }).waitFor();
+          assert.equal(await progress.getAttribute("aria-valuenow"), "1", "Reload restores saved progress");
+          await page.setViewportSize({ width: 390, height: 844 });
+          await page.evaluate(() => window.scrollTo(0, 500));
+          assert.ok(Math.abs((await page.getByRole("region", { name: "Your assessment progress" }).boundingBox())!.y) <= 1, "Progress remains at the top while scrolling");
+          await mkdir("private/screenshots", { recursive: true });
+          await page.screenshot({ path: "private/screenshots/assessment-progress.png" });
+          console.log("PASS: top progress 0→0 on failure/in-flight→1 only after confirmation; restores on reload, sticky/mobile widths, no duplicate counting.");
           await context.unroute("**/api/v1/assessment");
           console.log("PASS: intercepted assessment initial load, duplicate prevention, failed-save stays put, same-command retry and confirmed next question without refetch; no real answers changed.");
         }

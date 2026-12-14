@@ -6,6 +6,8 @@ import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 import { answerValue, chapters, featureDefinitions, formatFeatureValue, getQuestion, nextQuestion, questionById } from "@/src/modules/assessment";
 import type { AssessmentSnapshot, FeatureState, Question } from "@/src/modules/assessment";
 import { TypedAnswerControl } from "./typed-answer-control";
+import { AssessmentProgress } from "./assessment-progress";
+import { assessmentProgress } from "../progress";
 
 type Story = AssessmentSnapshot & { profileVersion: number; states: FeatureState[] };
 type PendingCommand = Record<string, unknown>;
@@ -57,6 +59,7 @@ export function AssessmentWorkspace({ chapterId }: { chapterId?: string }) {
   // snapshots. A confirmed change always invalidates this calculation.
   const question: Question | null = useMemo(() => story ? (edited ? questionById.get(edited) ?? null : nextQuestion(story, chapterId)) : null, [story, edited, chapterId]);
   const chapter = chapters.find(item => item.id === (question?.chapterId ?? chapterId));
+  const progress = useMemo(() => story ? assessmentProgress(story, chapterId) : null, [story, chapterId]);
   const purposes = [...new Set(featureDefinitions.flatMap(feature => feature.consentPurpose ? [feature.consentPurpose] : []))];
   const moments = story?.responses.filter(response => response.active && response.status === "answered").length ?? 0;
   const recapStates = story?.states.filter(state => state.value !== null && !state.conflict &&
@@ -71,6 +74,7 @@ export function AssessmentWorkspace({ chapterId }: { chapterId?: string }) {
     } else void send({ type: "answer", questionId: question.id, questionVersion: question.version, status: "answered", optionId, ...(answer ? { answer } : {}) });
   }
   return <main className="mx-auto max-w-5xl px-5 py-10 text-foreground">
+    <AssessmentProgress progress={progress} chapter={!!chapterId} loading={!story && !error} busy={busy} error={!!error} />
     <header className="mb-10 max-w-2xl">
       <p className="mb-3 text-sm uppercase tracking-widest text-muted-foreground">Your story · private by default</p>
       <h1 className="font-serif text-4xl leading-tight">A little more about your life.</h1>

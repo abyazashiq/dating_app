@@ -1,5 +1,16 @@
 # Assessment · M02
 
+## Visible navigation progress (2026-12-14)
+A sticky top bar tracks the 18 opening prompts on the recommended path, or
+currently applicable prompts within a chapter. Saved answers and explicit skips
+count once; inactive branches do not. It is not matching readiness or the full
+question-bank completion percentage. Branch/permission changes may change chapter
+length. Counts update only from confirmed snapshots, including reload/resume.
+Loading and saving activity is separate from completion; failure stops activity
+without inflating progress. Native ARIA progress values and reduced-motion styles
+are included. `scripts/check-assessment-progress.ts` verifies pure counts; the
+opt-in mounted assessment smoke checks failed/confirmed/reloaded progress.
+
 ## Latency and UI follow-up (2026-12-14)
 Versioned questions are bundled, not fetched individually. Public dimension/
 essential-feature lookups are cached for the deployment; graph activation is
