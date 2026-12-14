@@ -23,4 +23,8 @@ save, exactly one after confirmed retry and restoration after reload. Screenshot
 reviewed at 390px. All assessment writes were intercepted synthetic responses;
 no real member answers/profile saves occurred. Actual owner read/no-store/
 anonymous-denial checks and account/profile/checkout regressions also pass.
-Deployment pending.
+Source `bef4a78` deployed as `4a1AvLUtM8mBPRuE65JZrQ17nJ1g`, aliased to
+https://common-ground-evaluation.vercel.app. The same mounted progress/failed-save/
+in-flight/confirmed-retry/reload/sticky/mobile checks pass on HTTPS. Actual owner
+read/anonymous denial/no-store checks pass; observed read samples 380/596/275 ms,
+not a full-answer-write or latency guarantee. No real member answers changed.

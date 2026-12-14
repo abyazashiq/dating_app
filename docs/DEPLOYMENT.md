@@ -1,5 +1,14 @@
 # Deployment and verification
 
+## Assessment progress bar — 2026-12-14
+Source `bef4a78`, deployment `4a1AvLUtM8mBPRuE65JZrQ17nJ1g`, aliased to
+https://common-ground-evaluation.vercel.app. Sticky top navigation progress shows
+saved opening/chapter exploration separately from loading/saving activity and
+matching readiness. HTTPS 320/390/1280, failed/in-flight no-advance, confirmed
+retry, reload/resume and sticky checks pass using intercepted writes only.
+Actual authenticated read/no-store and anonymous denial pass; no real answers
+changed. See `progress/PRIMARY_ASSESSMENT_PROGRESS.md`.
+
 ## Latest assessment performance rollout — 2026-12-14
 Combined source `4718de5`, deployment `2CW1qjirq9by3CgiuJGKAdFa3dBN`,
 Ready and aliased to https://common-ground-evaluation.vercel.app.
