@@ -73,7 +73,9 @@ Continuation implementation/evidence:
 - Local production browser actual JWT batched-RPC success and anonymous denial,
   no-store app GET and evidence-not-in-transport checks pass; actual read-only
   GET samples 522/469/477 ms. Same profile/auth/intercepted-save suite passes.
-- Final continuation deployment/HTTPS samples pending.
+- Snapshot source `daf1b03` deployed as `5QYLYNkfKeTQeJQuQfg33BQofgFa`.
+  HTTPS read samples 3933/3839/4101 ms confirmed that batching alone did not
+  resolve the hosted network latency. UI/security/intercepted-save checks pass.
 
 ### Function/database proximity — requirements before rollout
 The batched-reader HTTPS samples remained 3933/3839/4101 ms. Read-only Supabase
@@ -83,3 +85,17 @@ region on Hobby. Add `vercel.json` with only `bom1`, colocating server functions
 with the existing database without paid upgrades, multi-region resources or a
 database move. Repeat HTTPS timings and original authorization/UI checks; build
 location alone is not evidence of function runtime location.
+
+Final source `4718de5` deployed as `2CW1qjirq9by3CgiuJGKAdFa3dBN`, ready
+and aliased to https://common-ground-evaluation.vercel.app. Vercel inspection
+explicitly reports function artifacts in `bom1` (the build itself ran in iad1).
+Actual HTTPS authenticated no-store assessment GET samples are **508/579/325 ms**
+from the same runner, versus 3933/3839/4101 ms before region pinning. These are
+three read-only samples, not a guarantee, full-answer-save benchmark or cold-start
+SLA. Actual JWT own-snapshot/anonymous denial, profile 320/390/1280, intercepted
+assessment duplicate/error/same-command retry/advance and auth/checkout checks
+pass. Independent original A/B persisted sessions/supply/reciprocal discovery and
+cross-user/free/no-supply denials also pass; no connections or credit usage.
+Original profile/assessment data untouched. No paid resources/mail configuration
+changes. Local build then sequential typecheck, lint/content/docs/host gates and
+36-migration DB/signup plus targeted SQL/incremental checks passed.

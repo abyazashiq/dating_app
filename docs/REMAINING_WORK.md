@@ -7,11 +7,12 @@ as 59694a0. Invitation field/backend gate removed and verified-email safeguards
 deployed in 1e5c234. See PUBLIC_SIGNUP.md. Earlier invite-only descriptions are
 historical; no database cleanup or real-payment enablement occurred.
 Current migration inventory: 36 versioned SQL files.
-2026-12-14 profile/assessment follow-up: native age sliders and clearer controls,
-cached public selector work and fewer private reads deployed as `b406a42`.
-Behavioral/regression checks pass; live read-only assessment GET still measured
-4521 ms in one observation. Profile server↔database/cold-start latency and measure
-real disposable-answer saves before claiming an end-to-end speed target met.
+2026-12-14 profile/assessment follow-up: native age sliders/clearer controls,
+cached public selector work, single-statement owner snapshot and Mumbai function/
+database proximity deployed through `4718de5`. Live authenticated assessment GET
+samples dropped from 3933/3839/4101 ms to 508/579/325 ms after region pinning.
+Behavioral/security/UI checks pass. Full disposable-answer saves/cold-start
+latency are not benchmarked; read timings do not establish an end-to-end SLA.
 Evidence: `progress/PRIMARY_PROFILE_ASSESSMENT.md`.
 This is the current queue; `progress/` preserves historical handoffs.
 `FEATURE_CHECKLIST.md` retains all 47 master acceptance IDs. A local pass is not a

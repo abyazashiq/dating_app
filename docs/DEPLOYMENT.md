@@ -1,5 +1,19 @@
 # Deployment and verification
 
+## Latest assessment performance rollout — 2026-12-14
+Combined source `4718de5`, deployment `2CW1qjirq9by3CgiuJGKAdFa3dBN`,
+Ready and aliased to https://common-ground-evaluation.vercel.app.
+`vercel inspect` confirms function artifacts in `bom1` alongside the observed
+Supabase `ap-south-1` region. Build location was iad1, not the runtime location.
+Additive owner-RLS snapshot migration is applied (36 total); private answers are
+not shared-cached. Actual HTTPS authenticated assessment reads measured
+508/579/325 ms, versus 3933/3839/4101 ms before region pinning; these are read
+samples, not full answer-write measurements or guaranteed latency.
+HTTPS profile sliders/buttons at 320/390/1280, owner/anonymous snapshot checks,
+intercepted assessment failure/retry/advance and original A/B authorization/supply
+checks pass. No original preferences/answers or credit balances changed.
+Full scope: `progress/PRIMARY_PROFILE_ASSESSMENT.md`.
+
 ## Profile controls and assessment work — 2026-12-14
 Source `b406a42`, deployment `DWdpPWrYwZbu1e7BVZPV2ZZsuPM4`,
 Hobby/Node24/iad1, aliased to https://common-ground-evaluation.vercel.app.

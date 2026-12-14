@@ -1,5 +1,15 @@
 # Mistakes and prevention
 
+## 2026-12-14 — Local speed does not establish hosted database proximity
+- Cause: hosted functions had no source-pinned region while Supabase Auth/
+  Postgres logs identify Mumbai. Faster selection and batched reads alone still
+  left ~4-second HTTPS reads.
+- Fix: select the single Hobby function region `bom1`, inspect actual function
+  artifacts (not build-machine region), and remeasure authenticated HTTPS.
+- Prevention: locate application compute and database together; compare actual
+  hosted timings. Three new read samples were 508/579/325 ms, not an answer-write
+  or cold-start guarantee. Preserve the earlier slow observations in evidence.
+
 ## 2026-12-14 — Avoid repeated graph resolution and redundant private reads
 - Cause: each question candidate rebuilt the same active-response graph; status
   renders reran selection. Incremental revision fences also fetched unused states,
