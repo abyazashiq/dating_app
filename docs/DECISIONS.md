@@ -131,3 +131,16 @@ Coverage is a separate provisional core-breadth heuristic (two comparable featur
 per domain, five-domain target) reduced by unresolved explicitly high-priority gaps.
 It is neither all-240-key completion nor probability/psychological accuracy.
 The cache and recommendation snapshots record `mutual-v2`; SQL rejects other models.
+
+## 2026-12-14 — Cache public selection work; batch private snapshot reads
+Profile/assessment UX follow-up caches immutable question lookup tables and
+memoizes selection only within the current workspace snapshot. Do not cache
+private answers, consent or derived states across requests.
+`read_own_assessment_snapshot()` uses one STABLE SECURITY INVOKER SQL statement
+under existing owner RLS/MVCC, replacing multi-round-trip read fences. It takes no
+owner parameter, has no anonymous execute and aggregates all evidence/states
+without the Data API page cap. Transport still excludes evidence and is no-store.
+Answers still await the unchanged transactional/idempotent commit before advance;
+do not defer a batch of unsaved answers or claim local selector timing as live
+save timing. This reduces network round trips without adding stale-cache or
+unsaved-navigation loss semantics.

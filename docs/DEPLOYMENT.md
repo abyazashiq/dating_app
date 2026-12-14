@@ -1,5 +1,16 @@
 # Deployment and verification
 
+## Profile controls and assessment work — 2026-12-14
+Source `b406a42`, deployment `DWdpPWrYwZbu1e7BVZPV2ZZsuPM4`,
+Hobby/Node24/iad1, aliased to https://common-ground-evaluation.vercel.app.
+Age sliders, selected preference tiles, stronger actions, assessment loading/
+saving feedback, cached public selection work and fewer parallelized private
+reads deployed. HTTPS 320/390/1280 profile controls and intercepted assessment
+retry/confirmed-advance pass, alongside actual login/read-only assessment GET.
+No real answers/profile preferences changed. Local selector CPU timings are not
+live per-answer timings; see `progress/PRIMARY_PROFILE_ASSESSMENT.md` for the
+remaining observed live read latency and exact verification scope.
+
 ## Signup error feedback — 2026-12-14
 Source `3f91e99` deployed as `37e15PgrYTF16U1MX39JRiqMBz4U`,
 Hobby/Node24/las1, aliased to https://common-ground-evaluation.vercel.app.

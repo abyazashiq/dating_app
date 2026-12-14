@@ -6,10 +6,14 @@ essential-feature lookups are cached for the deployment; graph activation is
 resolved once per selector invocation, not once per candidate. The workspace
 memoizes selection only until the confirmed story/edit/chapter changes.
 No cross-request cache of private answers, states or consent is introduced.
-Incremental loads skip unused feature-state reads in both revision fences and
-read paginated evidence alongside states: six rather than eight database reads
-for a one-page load, three rather than four sequential network waves. A normal
-save still reads before/after its transactional commit; saving is not deferred.
+The final incremental reader uses `read_own_assessment_snapshot()`: a single
+SECURITY INVOKER SQL statement reads the owner account, session, all evidence and
+states under one MVCC snapshot, preserving RLS without a private response cache.
+This replaces eight original database reads (six in the first optimization)
+with one read request. JSON aggregation includes evidence beyond the Data API's
+500/1000-row page boundaries. A normal save still reads before/after its
+transactional commit; saving is not deferred. Apply
+`20261214035110_assessment_snapshot_read.sql` before deploying this reader.
 In-flight UI submissions are guarded synchronously. Answer cards identify the
 selected choice and show saving feedback; failures retain the same idempotent
 command and never claim an unconfirmed answer saved.

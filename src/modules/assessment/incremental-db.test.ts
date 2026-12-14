@@ -22,8 +22,11 @@ async function main() {
       create table public.accounts(id uuid primary key, status text default 'active',
         mode text default 'evaluation', cohort text default 'evaluation',
         profile_version integer default 0, dob date default '1998-01-01', onboarding_complete boolean default true);
+      alter table public.accounts enable row level security;
+      grant select on public.accounts to authenticated;
+      create policy accounts_own on public.accounts to authenticated using(id=(select auth.uid()));
     `);
-    for (const name of ["20261211020000_assessment.sql", "20261211030000_inference.sql"]) {
+    for (const name of ["20261211020000_assessment.sql", "20261211030000_inference.sql", "20261214035110_assessment_snapshot_read.sql"]) {
       await db.exec(await readFile(`supabase/migrations/${name}`, "utf8"));
     }
     const user = crypto.randomUUID(), outsider = crypto.randomUUID();
@@ -98,6 +101,48 @@ async function main() {
     await db.exec("set role authenticated");
     assert.ok((await db.query("select evidence from public.assessment_evidence")).rows.length > 0);
     await assert.rejects(() => db.query("delete from public.assessment_evidence where user_id=$1", [user]), /permission denied/);
+    const readSnapshot = async () => (await db.query<{ result: {
+      userId: string; snapshot: AssessmentSnapshot; states: FeatureState[]; evidence: Evidence[]; profileVersion: number;
+    } | null }>("select public.read_own_assessment_snapshot() as result")).rows[0].result;
+    const own = (await readSnapshot())!;
+    assert.equal(own.userId, user);
+    assert.deepEqual(own.snapshot, before);
+    assert.equal(own.profileVersion, count + 1, "Includes the independent profile update, not just assessment revision");
+    assert.deepEqual(own.evidence, deriveEvidence(before).sort((a, b) => a.id.localeCompare(b.id)));
+    assert.ok(own.states.length > 0);
+    await db.exec("reset role; set role anon");
+    await assert.rejects(readSnapshot, /permission denied/);
+    await db.exec("reset role");
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [outsider]);
+    await db.exec("set role authenticated");
+    const other = (await readSnapshot())!;
+    assert.equal(other.userId, outsider);
+    assert.deepEqual(other.snapshot.responses, []);
+    assert.deepEqual(other.evidence, []);
+    assert.deepEqual(other.states, []);
+    await db.exec("reset role");
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [user]);
+    for (const status of ["pending_email", "suspended", "deleted"]) {
+      await db.query("update public.accounts set status=$1 where id=$2", [status, user]);
+      await db.exec("set role authenticated");
+      assert.equal(await readSnapshot(), null);
+      await db.exec("reset role");
+    }
+    await db.query("update public.accounts set status='active',onboarding_complete=false where id=$1", [user]);
+    await db.exec("set role authenticated");
+    assert.equal(await readSnapshot(), null);
+    await db.exec("reset role");
+    await db.query("update public.accounts set onboarding_complete=true,dob=current_date where id=$1", [user]);
+    await db.exec("set role authenticated");
+    assert.equal(await readSnapshot(), null);
+    await db.exec("reset role");
+    await db.query("update public.accounts set dob='1998-01-01' where id=$1", [user]);
+    await db.query(`insert into public.assessment_evidence(id,user_id,feature_id,evidence)
+      select 'bulk-'||n,$1,'rel.intent.objective',jsonb_build_object('id','bulk-'||n)
+      from generate_series(1,1100) n`, [user]);
+    await db.exec("set role authenticated");
+    assert.equal((await readSnapshot())!.evidence.length, own.evidence.length + 1100, "No 500/1000 row API truncation");
+    console.log("PASS: single-statement own snapshot, complete state/evidence, >1000 rows, anonymous/outsider/status/onboarding/underage denials; no SECURITY DEFINER bypass.");
     console.log(`PASS: ${count} incremental merged commits through unchanged 0200/0300 SQL; persisted full-oracle equality; idempotency; global versions/retained timestamps; branch off/on; typed upgrade; restricted history purge; owner-only evidence/no direct writes.`);
   } finally { await db.close(); }
 }

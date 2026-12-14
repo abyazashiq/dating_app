@@ -36,4 +36,41 @@
   duplicate guard, failed-save stays put, exact-command retry and confirmed next
   question without another fetch. No real assessment answers changed.
 - Auth 400/429/mobile/legal/login and mocked checkout regressions also pass.
-- Rollout pending.
+- Source `b406a42` deployed as `DWdpPWrYwZbu1e7BVZPV2ZZsuPM4`,
+  Hobby/Node24/iad1, aliased to https://common-ground-evaluation.vercel.app.
+- Same profile/assessment/auth/checkout browser checks passed against HTTPS.
+  Actual read-only assessment GET measured 4521 ms on this runner in one live
+  observation. This remains material latency; local selector CPU improvements
+  must not be presented as a measured live save speedup. Real end-to-end answer
+  writes were not benchmarked, and original account answers/preferences remain
+  untouched. Further profiling can isolate server↔database latency/cold starts.
+
+## Single-statement snapshot continuation — requirements before rollout
+The first live read remains too slow. Replace the multi-request revision-fenced
+reader with one SECURITY INVOKER, owner-RLS SQL statement that atomically reads
+account version, session, full evidence and full states under PostgreSQL MVCC.
+No caller-supplied owner parameter, anonymous execute, service-role bypass or
+shared private cache. Preserve pending/suspended/deleted/adult/onboarding gates.
+Test owner/outsider/anonymous/status/age/onboarding cases and >1000 evidence rows.
+Keep write transactions and idempotency unchanged. Apply additive migration only
+after disposable verification; regenerate official hosted types and document the
+hosted timestamp mapping, then deploy and repeat actual read-only HTTPS timing.
+
+Continuation implementation/evidence:
+- Added source migration `20261214035110`, hosted `20261214035332`.
+  One stable invoker-RLS SQL statement replaces all six interim/eight original
+  data reads. All rows are aggregated with no Data API page truncation; no write
+  transaction, authorization/comparator semantics or cache generation changed.
+- Full 36-migration DB smoke and public-signup security replay pass. Targeted
+  actual disposable SQL checks pass owner/outsider/anonymous, pending/suspended/
+  deleted, incomplete onboarding, underage and >1100-row completeness. Includes
+  independent profile-version advancement; versions are not inferred from the
+  assessment revision.
+- Hosted function catalog and anonymous/member execute grants verified; official
+  hosted types regenerated and exact body equality checked. Post-DDL advisors
+  completed security/performance/health with unchanged known warnings (leaked
+  password protection, 21 RLS initplan findings, 64 reviewed definer entry points).
+- Local production browser actual JWT batched-RPC success and anonymous denial,
+  no-store app GET and evidence-not-in-transport checks pass; actual read-only
+  GET samples 522/469/477 ms. Same profile/auth/intercepted-save suite passes.
+- Final continuation deployment/HTTPS samples pending.

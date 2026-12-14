@@ -42,6 +42,7 @@ hosted application journeys and actual Auth seed remain unverified.
 | 20261212181850 | Current UTC relocation-window evaluation, bounded cache expiry, model `mutual-v6` |
 | 20261213185431 | Invitation-free email signup, pending-email account state and trusted Auth confirmation activation |
 | 20261213190320 | Registration authorization generation `mutual-v7`; older decisions cannot authorize recommendation access |
+| 20261214035110 | Single-statement owner-RLS assessment snapshot read, no definer bypass or shared cache |
 
 Apply only in dependency order after review. UUID keys, explicit delete policies,
 timestamptz, indexes on ownership/FKs, idempotency uniqueness, no negative credits.

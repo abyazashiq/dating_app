@@ -49,6 +49,9 @@ actual export signatures in progress reports for primary integration.
   command (`answer`, `reopen`, `consent`, `correction`) and optimistic revision/
   idempotency key. Reflection uses `/reflection` and `/features`. These replace
   the proposed separate session/action paths while retaining persisted semantics.
+  Internal reads use parameterless `read_own_assessment_snapshot()` under the
+  authenticated owner's RLS and one MVCC statement. Evidence stays server-only;
+  no cross-user/private response cache or transport change.
 - Game actions use `/games/{id}/{action}` and
   `/games/{id}/rounds/{roundId}/{answer|skip}`; public game service is
   `src/modules/games/index.ts`, client UI barrel is `src/modules/games/ui`.

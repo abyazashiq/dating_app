@@ -190,16 +190,34 @@ async function main() {
         }
         console.log("PASS: 320/390/1280 profile sliders, keyboard/boundary/crossing/form values and no horizontal overflow; no profile save.");
         if (process.env.SMOKE_ASSESSMENT_UX === "true") {
+          stage = "actual owner-only batched assessment RPC and anonymous denial";
+          const rpc = await context.request.post(`${url}/rest/v1/rpc/read_own_assessment_snapshot`, {
+            headers: { apikey: publicKey, Authorization: `Bearer ${token}` }, data: {},
+          });
+          assert.equal(rpc.status(), 200);
+          const rpcSnapshot = await rpc.json();
+          assert.equal(rpcSnapshot.userId, fixture.userId);
+          assert.ok(Array.isArray(rpcSnapshot.states) && Array.isArray(rpcSnapshot.evidence));
+          const anonymous = await context.request.post(`${url}/rest/v1/rpc/read_own_assessment_snapshot`, {
+            headers: { apikey: publicKey }, data: {},
+          });
+          assert.ok([401, 403].includes(anonymous.status()));
+          console.log("PASS: actual owner JWT reads the batched assessment snapshot; anonymous RPC denied; no mutations.");
           stage = "real read-only assessment response and private cache headers";
-          const started = performance.now();
-          const realStory = await context.request.get(`${base}/api/v1/assessment`);
-          assert.equal(realStory.status(), 200);
-          assert.match(realStory.headers()["cache-control"] ?? "", /no-store/);
-          const realResult = await realStory.json();
-          assert.equal(realResult.ok, true);
-          assert.ok(Number.isInteger(realResult.data.revision));
-          assert.ok(Array.isArray(realResult.data.states));
-          console.log(`PASS: actual read-only authenticated assessment GET, private no-store; ${Math.round(performance.now() - started)}ms observed from this runner (not an answer-save benchmark).`);
+          const timings: number[] = [];
+          for (let sample = 0; sample < 3; sample++) {
+            const started = performance.now();
+            const realStory = await context.request.get(`${base}/api/v1/assessment`);
+            assert.equal(realStory.status(), 200);
+            assert.match(realStory.headers()["cache-control"] ?? "", /no-store/);
+            const realResult = await realStory.json();
+            assert.equal(realResult.ok, true);
+            assert.ok(Number.isInteger(realResult.data.revision));
+            assert.ok(Array.isArray(realResult.data.states));
+            assert.equal(realResult.data.evidence, undefined, "Evidence must stay off the app transport");
+            timings.push(Math.round(performance.now() - started));
+          }
+          console.log(`PASS: actual read-only authenticated assessment GET, private no-store; ${timings.join("/")}ms observed from this runner (not an answer-save benchmark).`);
           stage = "assessment confirmed-save, error retry and no duplicate writes";
           let snapshot: AssessmentSnapshot = { revision: 0, responses: [], corrections: [], consentPurposes: [] };
           const first = nextQuestion(snapshot)!;

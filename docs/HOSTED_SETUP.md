@@ -143,4 +143,14 @@ complete, but this is **not** a clean overall advisor result:
 2. Private-journal directory ACL setup passed; safely resume the interrupted seed.
 3. Continue with actual fictional Auth seed verification and hosted
    journey checks in `DEPLOYMENT.md`. Auth URL/mail configuration, Vercel plan
-   eligibility and actual HTTPS deployment remain unverified.
+    eligibility and actual HTTPS deployment remain unverified.
+
+## Assessment snapshot read — 2026-12-14
+Additive source migration `20261214035110_assessment_snapshot_read.sql` applied
+via MCP as hosted `20261214035332` (`assessment_snapshot_read`), after local
+36-migration replay and targeted owner/anonymous/status/age/>1000-row tests.
+Hosted catalog confirms STABLE, SECURITY INVOKER, authenticated execute and no
+anonymous execute. Official hosted public-schema types regenerated and exact
+body equality checked. No account/answer/payment/email settings were changed.
+Existing timestamp differences still require reconciliation before CLI db push;
+never blindly reapply hosted migrations.

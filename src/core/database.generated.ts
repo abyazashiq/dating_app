@@ -2686,6 +2686,10 @@ export type Database = {
         Returns: Json
       }
       read_notification: { Args: { p_notification_id: string }; Returns: Json }
+      read_own_assessment_snapshot: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       reconcile_reservations: {
         Args: Record<PropertyKey, never>
         Returns: Json
