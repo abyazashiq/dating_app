@@ -1,5 +1,18 @@
 # Deployment and verification
 
+## Latest initial assessment / paid refinement — 2026-12-14
+Source `df59a9f`, deployment `G9CcEDuyUe9yNCjvnyBrrm5dCiwx`, aliased to
+https://common-ground-evaluation.vercel.app. Current source/hosted schema has 37
+migrations and matching authority `mutual-v8`. Five active answered questions per
+area A–H unlock the recap; essential review/supply/activation still apply.
+Paid optional refinement is enforced in service and account-lock SQL; prior
+edits/rights remain free. Repetitive question/recap boilerplate is removed from
+presentation without mutating immutable historical definitions.
+HTTPS intercepted 39/40-answer recap/free/paid/refinement and saved-progress
+tests pass at mobile/desktop widths. Actual paid owner snapshot/grants/DTO reads
+and independent original A/B matching/supply/denials pass on v8, with no credit
+usage or original member answer changes. Details/limits: `INITIAL_ASSESSMENT.md`.
+
 ## Assessment progress bar — 2026-12-14
 Source `bef4a78`, deployment `4a1AvLUtM8mBPRuE65JZrQ17nJ1g`, aliased to
 https://common-ground-evaluation.vercel.app. Sticky top navigation progress shows

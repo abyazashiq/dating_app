@@ -49,7 +49,16 @@ Browser checks use intercepted synthetic writes: 39 answers defer recap; 40 show
 recap/activation; unpaid optional depth hidden, paid optional questions and return
 to recap pass. Saved retry/progress/resume/mobile behavior also pass.
 
-Application deployment/HTTPS new-flow evidence pending. No original member
-answers were rewritten and no live payment was processed. Payments remain
+Source `df59a9f` deployed as `G9CcEDuyUe9yNCjvnyBrrm5dCiwx`, aliased to
+https://common-ground-evaluation.vercel.app. Actual HTTPS browser repeats pass
+39/40-answer recap gating, boilerplate absence, eight-area progress, unpaid/paid
+optional-depth presentation, return-to-recap, failed-save retry and saved-place
+resume at mobile/desktop widths. Writes in these browser cases were intercepted.
+Actual owner JWT confirms paid refinement entitlement, owner snapshot/anonymous
+denial and eight-area/40-total app DTO; HTTPS read samples 467/303/280 ms.
+Independent actual A/B sessions/supply/bilateral recommendations pass on v8 with
+cross-user/free/no-supply denials and no connections/reserved/consumed credits.
+No claim of a new live 40-answer signup→payment run or full answer-save timing.
+No original member answers were rewritten and no live payment was processed. Payments remain
 simulated; email delivery is unchanged. Forty answers do not override unresolved
 essential positions, hard constraints, supply, membership or safety checks.

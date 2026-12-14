@@ -7,6 +7,10 @@ as 59694a0. Invitation field/backend gate removed and verified-email safeguards
 deployed in 1e5c234. See PUBLIC_SIGNUP.md. Earlier invite-only descriptions are
 historical; no database cleanup or real-payment enablement occurred.
 Current migration inventory: 37 versioned SQL files.
+2026-12-14 owner flow amendment deployed as `df59a9f`: five answered questions
+per eight macroareas, recap after 40, then essential review/supply/activation;
+paid optional depth with free edits/rights. Current authority `mutual-v8`.
+See `INITIAL_ASSESSMENT.md` for local SQL and actual HTTPS verification scopes.
 2026-12-14 profile/assessment follow-up: native age sliders/clearer controls,
 cached public selector work, single-statement owner snapshot and Mumbai function/
 database proximity deployed through `4718de5`. Live authenticated assessment GET

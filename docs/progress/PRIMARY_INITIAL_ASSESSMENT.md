@@ -26,4 +26,11 @@ retry/resume pass; no real member answers or payment changed.
 Final lint/content/docs/host gates, production build then sequential typecheck and
 local production browser repeat pass. Actual owner RPC confirms paid refinement
 entitlement and the app's 40-total/eight-area DTO; real local read samples
-450/403/357 ms. Deployment/HTTPS evidence pending. See ../INITIAL_ASSESSMENT.md.
+450/403/357 ms.
+Source df59a9f deployed as G9CcEDuyUe9yNCjvnyBrrm5dCiwx, aliased to the
+production HTTPS URL. Actual HTTPS repeats pass 39/40/free/paid/refine/recap and
+retry/progress/resume/mobile cases using intercepted writes. Actual paid owner
+RPC/anonymous denial and 40-total/eight-area DTO pass; read samples 467/303/280 ms.
+Independent actual A/B supply/reciprocal discovery and authorization denials pass
+on v8; no connections or credit usage. No new live signup→40 answers→payment run
+or full answer-write latency claim. See ../INITIAL_ASSESSMENT.md.
