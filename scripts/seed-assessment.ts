@@ -186,7 +186,7 @@ export const seedAssessmentFixtures: SeedIntegration = async (context: SeedConte
     const states = aggregateProfile(deriveEvidence(snapshot), snapshot.corrections, 1 + snapshot.revision, createdAt);
     if (canonical(saved.map(row => row.state).sort((a, b) => a.featureId.localeCompare(b.featureId))) !==
       canonical(states.sort((a, b) => a.featureId.localeCompare(b.featureId)))) throw new Error("Persisted assessment differs from pure derivation");
-    if (!assessmentReadiness(states, snapshot.consentPurposes).ready) throw new Error("Actual assessment coverage is insufficient");
+    if (!assessmentReadiness(states, snapshot.consentPurposes, snapshot).ready) throw new Error("Actual assessment coverage is insufficient");
     completed++;
   }
   return {

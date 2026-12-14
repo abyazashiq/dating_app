@@ -22,7 +22,7 @@ export function AvailabilityView() {
     <p>This is an estimate of available introductions, not people interested in you. Availability changes; payment is not a reservation.</p>
     <button className="border rounded-xl px-5 py-3" disabled={busy} onClick={refresh}>{busy ? "Checking…" : "Check current availability"}</button>
     {state && <article className="border rounded-2xl p-5 space-y-4"><h2 className="text-xl">{state.label}</h2>
-      {!state.ready ? <Link className="underline" href="/assessment">Complete the essential parts of your story</Link> :
+      {!state.ready ? <Link className="underline" href="/reflection">Finish the initial assessment or review your matching essentials</Link> :
         state.sufficient ? <Link className="underline" href="/membership">See the one-time demo package</Link> :
         <><p>We’re not accepting membership for your search yet. No checkout is available.</p><button className="border rounded-xl px-4 py-3" onClick={wait}>Join the waiting list</button></>}
       <p className="text-sm">Last checked {new Date(state.computedAt).toLocaleString()}</p>

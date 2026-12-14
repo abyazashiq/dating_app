@@ -10,6 +10,7 @@ import { commitAssessment } from "./repository";
 import { loadIncrementalAssessment } from "./incremental-repository";
 import { incrementalEvidence, withdrawTopic } from "./incremental";
 import type { Correction, Response } from "./types";
+import { canAnswerWithoutRefinement, initialAssessment, nextInitialQuestion } from "./initial";
 
 const base = { expectedRevision: z.number().int().min(0), idempotencyKey: z.string().uuid() };
 export const assessmentCommandSchema = z.discriminatedUnion("type", [
@@ -23,16 +24,18 @@ export const assessmentCommandSchema = z.discriminatedUnion("type", [
 export type AssessmentCommand = z.infer<typeof assessmentCommandSchema>;
 export async function getAssessment(userId: string, chapterId?: string) {
   if (chapterId && !chapters.some(chapter => chapter.id === chapterId)) throw new AppError("NOT_FOUND", "This chapter does not exist.", 404);
-  const { snapshot, states, profileVersion, evidence } = await loadIncrementalAssessment(userId);
+  const { snapshot, states, profileVersion, evidence, refinementUnlocked } = await loadIncrementalAssessment(userId);
+  const initial = initialAssessment(snapshot);
   return {
     ...snapshot, responses: activeResponses(snapshot), profileVersion, states, reviewDate: new Date().toISOString().slice(0, 10),
-    nextQuestion: nextQuestion(snapshot, chapterId, evidence),
-    readiness: assessmentReadiness(states, snapshot.consentPurposes),
-    reflections: buildReflections(states, profileVersion),
+    refinementUnlocked, initial,
+    nextQuestion: initial.complete && refinementUnlocked ? nextQuestion(snapshot, chapterId, evidence) : nextInitialQuestion(snapshot, chapterId),
+    readiness: assessmentReadiness(states, snapshot.consentPurposes, snapshot),
+    reflections: initial.complete ? buildReflections(states, profileVersion) : [],
   };
 }
 export async function saveAssessment(userId: string, command: AssessmentCommand) {
-  const { snapshot, profileVersion, states: previousStates, evidence: previousEvidence } = await loadIncrementalAssessment(userId);
+   const { snapshot, profileVersion, states: previousStates, evidence: previousEvidence, refinementUnlocked } = await loadIncrementalAssessment(userId);
   // Commands replace arrays, so this shallow snapshot preserves the old graph.
   const before = { ...snapshot };
   const now = new Date().toISOString();
@@ -41,7 +44,10 @@ export async function saveAssessment(userId: string, command: AssessmentCommand)
   let withdrawn: string[] = [];
   if (command.type === "answer") {
     const question = getQuestion(command.questionId, command.questionVersion);
-    if (!question) throw new AppError("STATE_CONFLICT", "This question version is unavailable. Reload the chapter.", 409);
+     if (!question) throw new AppError("STATE_CONFLICT", "This question version is unavailable. Reload the chapter.", 409);
+     if (!refinementUnlocked && !canAnswerWithoutRefinement(snapshot, question)) {
+       throw new AppError("MEMBERSHIP_REQUIRED", "Further questions unlock after membership activation. You can still review or edit your saved answers.", 403);
+     }
     if (!isEligible(question, snapshot)) throw new AppError("TOPIC_UNAVAILABLE", "This topic is not currently applicable or needs your permission.", 403);
     if (command.status === "skipped" && !question.skipAllowed) throw new AppError("ESSENTIAL_REQUIRED", "This explicit goal is needed before introductions. You can pause instead.");
     if (command.status === "answered") {
@@ -75,8 +81,13 @@ export async function saveAssessment(userId: string, command: AssessmentCommand)
       Object.assign(snapshot, purged.snapshot);
     }
   } else {
-    const feature = featureById.get(command.featureId);
-     if (!feature) throw new AppError("NOT_FOUND", "Unknown topic.", 404);
+     const feature = featureById.get(command.featureId);
+      if (!feature) throw new AppError("NOT_FOUND", "Unknown topic.", 404);
+     if (!refinementUnlocked && command.action !== "remove" && !previousStates.some(state => state.featureId === feature.id && state.value !== null) &&
+         !snapshot.responses.some(item => item.active && item.status === "answered" && getQuestion(item.questionId, item.questionVersion)?.featureIds.includes(feature.id)) &&
+         !snapshot.corrections.some(item => item.featureId === feature.id && item.action !== "remove")) {
+       throw new AppError("MEMBERSHIP_REQUIRED", "Answer the initial question first. New detail beyond the initial assessment unlocks with membership.", 403);
+     }
      if (command.nonNegotiable && !["scored", "gating"].includes(feature.role)) {
        throw new AppError("BOUNDARY_NOT_SUPPORTED", "This topic is contextual and is not used to filter partners. It cannot be marked as a matching non-negotiable.");
      }

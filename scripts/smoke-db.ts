@@ -6,6 +6,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { readdir, readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
+import { allFeatureVersions, allQuestionVersions } from "../src/modules/assessment";
+import { initialFixture } from "./initial-assessment-fixture";
 
 async function main() {
   const db = new PGlite({ extensions: { pgcrypto } });
@@ -44,6 +46,8 @@ async function main() {
     `);
     assert.equal(anonymousFunctions.rows.length, 0, "No anonymous database RPC execution");
     const invite = "disposable-local-smoke-only";
+    for (const feature of allFeatureVersions) await db.query("insert into public.assessment_feature_definitions values($1,$2,$3)", [feature.id, feature.version, feature]);
+    for (const question of allQuestionVersions) await db.query("insert into public.assessment_question_definitions values($1,$2,$3)", [question.id, question.version, question]);
     await db.query(`insert into public.invites(code_hash,expires_at,max_uses)
       values(encode(extensions.digest($1,'sha256'),'hex'),now()+interval '1 day',20)`, [invite]);
     const users = Array.from({ length: 8 }, (_, i) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`);
@@ -60,6 +64,8 @@ async function main() {
       await db.query(`update public.accounts set onboarding_complete=true,profile_version=1,
         discovery_state=$2 where id=$1`, [users[i], i === 0 ? "eligible" : "active"]);
       await db.query(`insert into public.matching_readiness(user_id,profile_version,ready) values($1,1,true)`, [users[i]]);
+      // Fixed-score transaction fixture still satisfies the real initial threshold.
+      await db.query("insert into public.assessment_sessions(user_id,revision,snapshot) values($1,40,$2)", [users[i], initialFixture()]);
       if (i > 0) {
         const m = await db.query<{ id: string }>(`insert into public.memberships(user_id,plan_id,credits_granted,clock_started_at)
           values($1,'groundwork-v1',5,now()) returning id`, [users[i]]);
@@ -194,7 +200,7 @@ async function main() {
     assert.deepEqual(hidden.sharedStory, []);
     await actor(users[5]);
     await assert.rejects(() => db.query("select public.internal_public_story($1,true)", [users[6]]), /permission denied/);
-    assert.equal(await value<string>("select public.matching_model_version() as value"), "mutual-v7");
+    assert.equal(await value<string>("select public.matching_model_version() as value"), "mutual-v8");
     console.log("PASS: private/allowed public preview, separate publish consent, stale-version denial and internal-helper isolation");
     await db.exec("reset role");
     await db.query("update public.matching_allocation_config set recipient_weekly_cap=5");

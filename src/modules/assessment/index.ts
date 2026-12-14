@@ -5,3 +5,4 @@ export type { Attribute, FeatureDefinition, FeatureState, Predicate, Question, L
 export { macroDomains } from "@/src/content/features";
 export { allFeatureVersions, legacyFeatureDefinitions, legacyFeatureById, getFeatureDefinition } from "@/src/content/features";
 export { answerValue, formatFeatureValue, validateAnswer, validateFeatureValue, validateAcceptance, typedAnswerSchema, timeWindowSchema } from "./values";
+export { initialAssessment, nextInitialQuestion, initialQuestionArea, isInitialQuestion, canAnswerWithoutRefinement, initialAnswersPerArea, initialAssessmentVersion } from "./initial";

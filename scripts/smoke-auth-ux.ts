@@ -2,7 +2,10 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
 import { chromium } from "playwright";
-import { nextQuestion, type AssessmentSnapshot } from "../src/modules/assessment";
+import { nextInitialQuestion, nextQuestion, type AssessmentSnapshot } from "../src/modules/assessment";
+import { initialFixture } from "./initial-assessment-fixture";
+import { aggregateProfile } from "../src/modules/inference";
+import { deriveEvidence } from "../src/modules/assessment";
 
 let stage = "validate test destination";
 async function main() {
@@ -197,6 +200,7 @@ async function main() {
           assert.equal(rpc.status(), 200);
           const rpcSnapshot = await rpc.json();
           assert.equal(rpcSnapshot.userId, fixture.userId);
+          assert.equal(rpcSnapshot.refinementUnlocked, true, "Existing activated fixture retains refinement access");
           assert.ok(Array.isArray(rpcSnapshot.states) && Array.isArray(rpcSnapshot.evidence));
           const anonymous = await context.request.post(`${url}/rest/v1/rpc/read_own_assessment_snapshot`, {
             headers: { apikey: publicKey }, data: {},
@@ -214,13 +218,17 @@ async function main() {
             assert.equal(realResult.ok, true);
             assert.ok(Number.isInteger(realResult.data.revision));
             assert.ok(Array.isArray(realResult.data.states));
+            assert.equal(realResult.data.initial.total, 40);
+            assert.equal(realResult.data.initial.areas.length, 8);
+            assert.equal(realResult.data.refinementUnlocked, true);
             assert.equal(realResult.data.evidence, undefined, "Evidence must stay off the app transport");
             timings.push(Math.round(performance.now() - started));
           }
           console.log(`PASS: actual read-only authenticated assessment GET, private no-store; ${timings.join("/")}ms observed from this runner (not an answer-save benchmark).`);
           stage = "assessment confirmed-save, error retry and no duplicate writes";
           let snapshot: AssessmentSnapshot = { revision: 0, responses: [], corrections: [], consentPurposes: [] };
-          const first = nextQuestion(snapshot)!;
+          const first = nextInitialQuestion(snapshot)!;
+          let refinementUnlocked = false;
           let reads = 0;
           const commands: Record<string, unknown>[] = [];
           let finishSave!: () => void;
@@ -244,13 +252,16 @@ async function main() {
             }
             await route.fulfill({ status: 200, contentType: "application/json",
               headers: { "Cache-Control": "private, no-store" },
-              body: JSON.stringify({ ok: true, data: { ...snapshot, states: [], profileVersion: snapshot.revision } }) });
+              body: JSON.stringify({ ok: true, data: { ...snapshot, states: aggregateProfile(deriveEvidence(snapshot), [], snapshot.revision, "2026-12-14T00:00:00Z"),
+                reflections: [], readiness: { ready: true, missingEssentials: [], coverage: [] }, refinementUnlocked, profileVersion: snapshot.revision } }) });
           });
           await page.goto(`${base}/assessment`, { waitUntil: "load" });
           await page.getByRole("heading", { name: first.prompt, exact: true }).waitFor();
-          const progress = page.getByRole("progressbar", { name: "Opening path progress", exact: true });
+          const progress = page.getByRole("progressbar", { name: "Initial assessment progress", exact: true });
           assert.equal(await progress.getAttribute("aria-valuenow"), "0");
-          assert.equal(await progress.getAttribute("aria-valuemax"), "18");
+          assert.equal(await progress.getAttribute("aria-valuemax"), "40");
+          assert.equal(await page.getByRole("heading", { name: "Your recap", exact: true }).count(), 0);
+          assert.equal(await page.getByText("Your stated answer is private. It is not a personality label. You can change it later.", { exact: true }).count(), 0);
           await page.getByRole("group", { name: "Choose an answer" }).getByRole("button").first().evaluate(button => {
             (button as HTMLButtonElement).click(); (button as HTMLButtonElement).click();
           });
@@ -262,7 +273,7 @@ async function main() {
           await page.getByRole("region", { name: "Your assessment progress" }).getByRole("status").filter({ hasText: "Saving your choice…" }).waitFor();
           assert.equal(await progress.getAttribute("aria-valuenow"), "0", "Saving activity must not fabricate completion");
           finishSave();
-          await page.getByRole("heading", { name: nextQuestion(snapshot)!.prompt, exact: true }).waitFor();
+          await page.getByRole("heading", { name: nextInitialQuestion(snapshot)!.prompt, exact: true }).waitFor();
           assert.equal(commands.length, 2);
           assert.deepEqual(commands[0], commands[1], "Retry preserves the original revision, answer and idempotency key");
           assert.equal(await progress.getAttribute("aria-valuenow"), "1", "Only the confirmed snapshot advances progress");
@@ -273,7 +284,7 @@ async function main() {
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
           }
           await page.reload({ waitUntil: "load" });
-          await page.getByRole("heading", { name: nextQuestion(snapshot)!.prompt, exact: true }).waitFor();
+          await page.getByRole("heading", { name: nextInitialQuestion(snapshot)!.prompt, exact: true }).waitFor();
           assert.equal(await progress.getAttribute("aria-valuenow"), "1", "Reload restores saved progress");
           await page.setViewportSize({ width: 390, height: 844 });
           await page.evaluate(() => window.scrollTo(0, 500));
@@ -281,6 +292,27 @@ async function main() {
           await mkdir("private/screenshots", { recursive: true });
           await page.screenshot({ path: "private/screenshots/assessment-progress.png" });
           console.log("PASS: top progress 0→0 on failure/in-flight→1 only after confirmation; restores on reload, sticky/mobile widths, no duplicate counting.");
+          stage = "deferred recap, forty-answer milestone and paid optional refinement";
+          const complete = initialFixture();
+          snapshot = { ...complete, responses: complete.responses.slice(0, -1) };
+          await page.goto(`${base}/reflection`, { waitUntil: "load" });
+          await page.getByRole("heading", { name: "Your recap comes next", exact: true }).waitFor();
+          assert.equal(await page.getByRole("heading", { name: "Your starting matching profile", exact: true }).count(), 0);
+          snapshot = complete;
+          await page.goto(`${base}/assessment`, { waitUntil: "load" });
+          await page.getByRole("heading", { name: "Your recap", exact: true }).waitFor();
+          assert.equal(await progress.getAttribute("aria-valuenow"), "40");
+          assert.ok(await page.getByRole("link", { name: "Check availability & activate membership", exact: true }).isVisible());
+          assert.equal(await page.getByRole("button", { name: "Add optional answers", exact: true }).count(), 0);
+          assert.equal(await page.getByRole("group", { name: "Choose an answer" }).count(), 0);
+          refinementUnlocked = true;
+          await page.reload({ waitUntil: "load" });
+          await page.getByRole("button", { name: "Add optional answers", exact: true }).click();
+          await page.getByRole("heading", { name: nextQuestion(snapshot)!.prompt, exact: true }).waitFor();
+          assert.equal(await progress.getAttribute("aria-valuenow"), "40", "Paid depth must not inflate initial progress");
+          await page.getByRole("button", { name: "Finish for now & review updated recap", exact: true }).click();
+          await page.getByRole("heading", { name: "Your recap", exact: true }).waitFor();
+          console.log("PASS: 39 answers defer recap; 40 show recap/payment next step; unpaid depth hidden; paid optional questions and return-to-recap work. Intercepted only.");
           await context.unroute("**/api/v1/assessment");
           console.log("PASS: intercepted assessment initial load, duplicate prevention, failed-save stays put, same-command retry and confirmed next question without refetch; no real answers changed.");
         }

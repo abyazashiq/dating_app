@@ -20,6 +20,7 @@ These files elaborate implementation, not replacement requirements:
 | `LIVE_FLOW_CHECKS.md` | Actual three-flow HTTPS lifecycle/moderation/retry observations and safe disposable-run boundaries |
 | `AUTH_UX_IMPROVEMENTS.md` | Account-entry/date/password/field-label and quiet checkout polish requirements, results and unchanged-registration boundaries |
 | `PUBLIC_SIGNUP.md` | Subsequent owner-approved public registration, no invitation, verified-email guards and rollout evidence |
+| `INITIAL_ASSESSMENT.md` | Owner-approved eight-area × five-answer assessment, deferred recap and paid optional refinement |
 | `FEATURE_COVERAGE.md` | Registry-to-question coverage; assessment owner |
 | `DEPLOYMENT.md` | Actual setup and deployment evidence; deployment owner |
 | `HOSTED_SETUP.md` | Observed hosted migration/access checks and secure owner prerequisites |

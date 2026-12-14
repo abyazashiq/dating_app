@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Check, LoaderCircle } from "lucide-react";
-import { answerValue, chapters, featureDefinitions, formatFeatureValue, getQuestion, nextQuestion, questionById } from "@/src/modules/assessment";
+import { answerValue, chapters, featureDefinitions, formatFeatureValue, getQuestion, nextInitialQuestion, nextQuestion, questionById } from "@/src/modules/assessment";
 import type { AssessmentSnapshot, FeatureState, Question } from "@/src/modules/assessment";
 import { TypedAnswerControl } from "./typed-answer-control";
 import { AssessmentProgress } from "./assessment-progress";
 import { assessmentProgress } from "../progress";
+import { questionSupportingCopy } from "../presentation";
 
-type Story = AssessmentSnapshot & { profileVersion: number; states: FeatureState[] };
+type Story = AssessmentSnapshot & { profileVersion: number; states: FeatureState[]; refinementUnlocked: boolean; readiness?: { ready: boolean } };
 type PendingCommand = Record<string, unknown>;
 const button = "min-h-11 rounded-xl border border-border px-4 py-3 text-left hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50";
 
@@ -22,6 +23,7 @@ export function AssessmentWorkspace({ chapterId }: { chapterId?: string }) {
   const [pending, setPending] = useState<PendingCommand | null>(null);
   const sending = useRef(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [refining, setRefining] = useState(!!chapterId);
   const load = useCallback(async () => {
     try {
       const response = await fetch("/api/v1/assessment", { cache: "no-store" });
@@ -57,9 +59,10 @@ export function AssessmentWorkspace({ chapterId }: { chapterId?: string }) {
   }
   // Cache derived selection across status/selection renders, not across saved
   // snapshots. A confirmed change always invalidates this calculation.
-  const question: Question | null = useMemo(() => story ? (edited ? questionById.get(edited) ?? null : nextQuestion(story, chapterId)) : null, [story, edited, chapterId]);
+  const progress = useMemo(() => story ? assessmentProgress(story) : null, [story]);
+  const question: Question | null = useMemo(() => story ? (edited ? questionById.get(edited) ?? null :
+    progress?.complete ? (refining && story.refinementUnlocked ? nextQuestion(story, chapterId) : null) : nextInitialQuestion(story, chapterId)) : null, [story, edited, chapterId, refining, progress]);
   const chapter = chapters.find(item => item.id === (question?.chapterId ?? chapterId));
-  const progress = useMemo(() => story ? assessmentProgress(story, chapterId) : null, [story, chapterId]);
   const purposes = [...new Set(featureDefinitions.flatMap(feature => feature.consentPurpose ? [feature.consentPurpose] : []))];
   const moments = story?.responses.filter(response => response.active && response.status === "answered").length ?? 0;
   const recapStates = story?.states.filter(state => state.value !== null && !state.conflict &&
@@ -74,14 +77,14 @@ export function AssessmentWorkspace({ chapterId }: { chapterId?: string }) {
     } else void send({ type: "answer", questionId: question.id, questionVersion: question.version, status: "answered", optionId, ...(answer ? { answer } : {}) });
   }
   return <main className="mx-auto max-w-5xl px-5 py-10 text-foreground">
-    <AssessmentProgress progress={progress} chapter={!!chapterId} loading={!story && !error} busy={busy} error={!!error} />
+    <AssessmentProgress progress={progress} loading={!story && !error} busy={busy} error={!!error} refining={refining && !!progress?.complete && !!story?.refinementUnlocked} refinementUnlocked={story?.refinementUnlocked ?? false} additionalAnswered={Math.max(0, moments - (progress?.answered ?? 0))} />
     <header className="mb-10 max-w-2xl">
-      <p className="mb-3 text-sm uppercase tracking-widest text-muted-foreground">Your story · private by default</p>
+      <p className="mb-3 text-sm uppercase tracking-widest text-muted-foreground">{refining && progress?.complete && story?.refinementUnlocked ? "Refine your matching profile" : "Your starting point"}</p>
       <h1 className="font-serif text-4xl leading-tight">A little more about your life.</h1>
-      <p className="mt-4 text-muted-foreground">One choice at a time. There are no right answers. Each answer saves to your account; stopping does not erase your place.</p>
+      <p className="mt-4 text-muted-foreground">{progress?.complete ? "Your initial assessment is complete. Review your recap, then choose your next step." : "Answer five questions in each of eight life areas to build your starting matching profile. You can stop and come back; each answer saves as you go."}</p>
       <nav className="mt-5 flex flex-wrap gap-4 text-sm underline" aria-label="Story navigation">
-        <Link href="/reflection" prefetch={false}>Read your reflection</Link>
-        <Link href="/assessment" prefetch={false}>Recommended path</Link>
+        {progress?.complete && <Link href="/reflection" prefetch={false}>Review your recap</Link>}
+        <Link href="/assessment" prefetch={false}>Initial assessment</Link>
         <Link href="/onboarding" prefetch={false}>Pause and return to essentials</Link>
       </nav>
     </header>
@@ -98,12 +101,11 @@ export function AssessmentWorkspace({ chapterId }: { chapterId?: string }) {
     </section>}
     {story && <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_16rem]">
       <section aria-busy={busy}>
-        <p role="status" aria-live="polite" className="mb-4 flex min-h-6 items-center gap-2 text-sm text-muted-foreground">{busy ? <><LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />Saving your choice…</> : saved ? <><Check aria-hidden="true" className="h-4 w-4" />Saved · pick up here whenever you like</> : `${moments} choices saved · go at your own pace`}</p>
-        {moments >= 4 && moments % 4 === 0 && <p className="mb-5 text-sm text-muted-foreground">We’re beginning to understand the plans and everyday choices you have shared. You can review or correct that picture at any time.</p>}
+        <p role="status" aria-live="polite" className="mb-4 flex min-h-6 items-center gap-2 text-sm text-muted-foreground">{busy ? <><LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />Saving your choice…</> : saved ? <><Check aria-hidden="true" className="h-4 w-4" />Saved · pick up here whenever you like</> : `${moments} ${moments === 1 ? "choice" : "choices"} saved · go at your own pace`}</p>
         {question ? <article key={question.id} className="rounded-2xl border border-border bg-card p-6 md:p-8">
           <p className="text-sm text-muted-foreground">{chapter?.title}{question.format === "scenario" ? " · a hypothetical moment" : question.format === "tradeoff" ? " · choose a contact plan" : " · quick choice"}{edited ? " · revisiting a choice" : ""}</p>
           <h2 className="mt-4 font-serif text-2xl" tabIndex={-1}>{question.prompt}</h2>
-          <p className="mt-4 text-sm text-muted-foreground">{question.context}</p>
+          {questionSupportingCopy(question.context) && <p className="mt-4 text-sm text-muted-foreground">{questionSupportingCopy(question.context)}</p>}
           {question.clarification && <p className="mt-4 text-sm">Your earlier choices differed across moments. Choosing below explicitly corrects this detail and takes priority over those observations. You can instead review the evidence in your reflection.</p>}
           {story.responses.filter(response => response.questionId === question.id && response.status === "answered").map(response => <p key={response.id} className="mt-3 text-sm">Previously: {formatFeatureValue(answerValue(getQuestion(response.questionId, response.questionVersion)!, response))}{response.questionVersion !== question.version ? " · saved under an earlier question version; not converted automatically" : ""}</p>)}
           {["choice", "scenario", "tradeoff"].includes(question.format) ? <div className={`mt-7 grid gap-3 ${question.format === "choice" && question.options.every(option => option.label.length < 65) ? "sm:grid-cols-2" : ""}`} role="group" aria-label="Choose an answer">
@@ -122,17 +124,16 @@ export function AssessmentWorkspace({ chapterId }: { chapterId?: string }) {
           </div>
           {!question.skipAllowed && <p className="mt-4 text-sm text-muted-foreground">This explicit goal is needed before introductions. You can choose an uncertain position, or pause and return later.</p>}
         </article> : <article className="rounded-2xl border border-border p-8">
-          <h2 className="font-serif text-2xl">A good place to pause.</h2>
-          <p className="mt-3">There are no more applicable unanswered choices here. Explore another chapter or review what you have told us.</p>
-          <Link className="mt-5 inline-block underline" href="/reflection" prefetch={false}>Read and correct your reflection</Link>
+          <h2 className="font-serif text-2xl">{progress?.complete ? "Your initial assessment is complete" : "Continue with another area"}</h2>
+          <p className="mt-3">{progress?.complete ? "Review your recap below before choosing your next step." : "Choose the recommended path to finish the remaining areas, or reopen a skipped question below."}</p>
+          {!progress?.complete && <Link className="mt-5 inline-block underline" href="/assessment" prefetch={false}>Continue the initial assessment</Link>}
         </article>}
-        {story.states.some(state => state.conflict) && <section className="mt-6 rounded-xl border border-border p-5">
+        {progress?.complete && story.states.some(state => state.conflict) && <section className="mt-6 rounded-xl border border-border p-5">
           <h2 className="font-serif text-xl">A detail to clarify</h2><p className="mt-2 text-sm">Some choices differ across moments. We have not averaged them into a position.</p>
           <ul className="mt-3 space-y-2">{story.states.filter(state => state.conflict).slice(0, 3).map(state => <li key={state.featureId}><Link className="underline" prefetch={false} href={`/reflection#${state.featureId}`}>Clarify {featureDefinitions.find(feature => feature.id === state.featureId)?.reflectionContext}</Link></li>)}</ul>
         </section>}
-        {recapStates.length >= 2 && <section className="mt-6 rounded-xl border border-border p-5">
-          <h2 className="font-serif text-xl">{chapterId ? "Your chapter recap" : "A brief recap"}</h2>
-          <p className="mt-2 text-sm">Only your stated choices appear here; this is not a personality summary.</p>
+        {progress?.complete && !question && <section className="mt-6 rounded-xl border border-border p-5">
+          <h2 className="font-serif text-xl">Your recap</h2>
           {recapStates.map(state => <div key={state.featureId} className="mt-4">
             <p>For {featureDefinitions.find(feature => feature.id === state.featureId)?.reflectionContext}, you chose “{formatFeatureValue(state.value)}”.</p>
             <div className="mt-2 flex flex-wrap gap-3 text-sm">
@@ -140,7 +141,14 @@ export function AssessmentWorkspace({ chapterId }: { chapterId?: string }) {
               <Link className={`${button} inline-block`} prefetch={false} href={`/reflection#${state.featureId}`}>Partly / not quite · edit this detail</Link>
             </div>
           </div>)}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link className={`${button} bg-primary text-primary-foreground`} href="/reflection" prefetch={false}>Review your full recap</Link>
+            {story.readiness?.ready && <Link className={button} href={story.refinementUnlocked ? "/discover" : "/availability"} prefetch={false}>{story.refinementUnlocked ? "View matches" : "Check availability & activate membership"}</Link>}
+            {!story.readiness?.ready && <p className="text-sm">Review your relationship essentials in the full recap before checking for matches.</p>}
+            {story.refinementUnlocked ? <button className={button} disabled={busy} onClick={() => setRefining(true)}>Add optional answers</button> : <p className="text-sm text-muted-foreground">Membership unlocks matches and optional further questions.</p>}
+          </div>
         </section>}
+        {refining && progress?.complete && question && <button className={`${button} mt-5`} disabled={busy || !!pending} onClick={() => { setRefining(false); setEdited(null); }}>Finish for now & review updated recap</button>}
         {story.responses.filter(response => response.active && (!chapterId || questionById.get(response.questionId)?.chapterId === chapterId)).length > 0 &&
           <details className="mt-7 rounded-xl border border-border p-5">
             <summary className="cursor-pointer">Revisit or reopen a choice</summary>
@@ -154,18 +162,27 @@ export function AssessmentWorkspace({ chapterId }: { chapterId?: string }) {
           </details>}
       </section>
       <aside className="space-y-8">
-        <section><h2 className="font-serif text-xl">Choose a chapter</h2>
+        {story.refinementUnlocked && progress?.complete && <section><h2 className="font-serif text-xl">Explore further</h2>
           <ul className="mt-3 space-y-3">{chapters.map(item => <li key={item.id}><Link className="block rounded-lg p-2 underline underline-offset-4" prefetch={false} href={`/assessment/${item.id}`}>{item.title}</Link></li>)}</ul>
-        </section>
-        <details className="rounded-xl border border-border p-4">
+        </section>}
+        {!progress?.complete && <section className="rounded-xl border p-5">
+          <h2 className="font-serif text-xl">Your path to matches</h2>
+          <ol className="mt-3 list-inside list-decimal space-y-3 text-sm">
+            <li>Answer five questions in each of eight areas.</li>
+            <li>Review your recap and matching essentials.</li>
+            <li>Check availability and activate membership.</li>
+            <li>View matches, or add optional answers to refine them.</li>
+          </ol>
+        </section>}
+        {(story.refinementUnlocked || story.consentPurposes.length > 0) && <details className="rounded-xl border border-border p-4">
           <summary className="cursor-pointer">Optional private topics</summary>
-          <p className="my-3 text-sm text-muted-foreground">Off by default. Permission allows explicit private answers only. No sensitive identity is inferred. Turning a topic off deletes its answers and corrections. Refusal does not lower your readiness.</p>
+          <p className="my-3 text-sm text-muted-foreground">Optional topics are not needed for the initial assessment. Turning a topic off deletes its answers and corrections.</p>
           {purposes.map(purpose => <label className="mb-4 flex min-h-11 items-center gap-3 text-sm" key={purpose}>
-            <input type="checkbox" checked={story.consentPurposes.includes(purpose)} disabled={busy || !!pending} onChange={event => void send({ type: "consent", purpose, enabled: event.target.checked })} />
+            <input type="checkbox" checked={story.consentPurposes.includes(purpose)} disabled={busy || !!pending || (!story.refinementUnlocked && !story.consentPurposes.includes(purpose))} onChange={event => void send({ type: "consent", purpose, enabled: event.target.checked })} />
             {purpose.replace("assessment:", "").replaceAll(".", " · ")}
           </label>)}
-        </details>
-        <p className="text-sm text-muted-foreground">What you skip says nothing about who you are. Coverage describes what we have discussed, not how accurately we know you.</p>
+        </details>}
+        <p className="text-sm text-muted-foreground">{progress?.complete ? "Activate membership to view matches and add optional detail. Extra answers refine the evidence used for future recommendations." : "Five answered questions per area are needed before your recap. Skips do not count toward that total."}</p>
       </aside>
     </div>}
   </main>;

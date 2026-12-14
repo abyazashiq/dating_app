@@ -326,6 +326,24 @@ type AcceptanceRule =
 
 Validate every `value` by its feature definition, never arbitrary executable JS/SQL conditions. Use enums or controlled vocabularies; continuous features normalized [0,1] only where semantically meaningful. Use date ranges, set intersection, explicit option matrices and typed feasibility rules for non-ordinal features. Importance, flexibility and acceptance default to unknown until explicitly elicited; use conservative default importance for scoring ordinary features only, do not treat unknown tolerance as acceptance or infer deal-breakers. Explicit confirmation is separate from evidence coverage; user correction wins over inference. Keep no unneeded raw history after deletion/withdrawal.
 
+### Owner-approved assessment flow amendment — 2026-12-14
+
+Initial matching assessment requires five distinct, active, applicable answered
+questions in each of the eight broad macrodomains A–H (40 total), not five in each
+dimension and not the full question bank. Skips and inactive answers do not count;
+restricted/consent-only topics are never required. This supersedes the earlier
+12–18-interaction early-reflection timing and free optional-depth path below.
+Show initial progress per area, remaining counts and pause/resume. Present the
+recap only after the initial thresholds, then review any unresolved essential
+positions/boundaries, check honest regional supply, activate simulated membership
+and allow matching. Extra questions are optional for activated members and feed
+fresh recommendations. Editing/removal and consent/rights remain available
+without payment. Preserve adult, consent, reciprocal and hard-constraint checks;
+never promise that forty answers alone guarantee compatible supply or that more
+answers guarantee a better match. Remove repetitive privacy/personality-label
+boilerplate from assessment presentation while retaining privacy enforcement and
+necessary consent/legal/safety information. See `docs/INITIAL_ASSESSMENT.md`.
+
 ## 7. Adaptive assessment and original content (M02)
 
 ### 7.1 Question bank contract

@@ -80,7 +80,7 @@ export const corePath = [
   "family.living.independent_home", "moment.friends-for-dinner", "moment.weekend-invitation",
   "practical.time.relationship_bandwidth", "moment.busy-day-contact",
 ];
-export function nextQuestion(snapshot: AssessmentSnapshot, chapterId?: string, evidence = deriveEvidence(snapshot)): Question | null {
+export function nextQuestion(snapshot: AssessmentSnapshot, chapterId?: string, evidence = deriveEvidence(snapshot), allowedQuestionIds?: ReadonlySet<string>): Question | null {
   const resolved = activeResponses(snapshot);
   const active = new Map(resolved.filter(response => response.active).map(response => [response.questionId, response]));
   const answered = new Set(snapshot.responses.map(response => response.questionId));
@@ -93,7 +93,7 @@ export function nextQuestion(snapshot: AssessmentSnapshot, chapterId?: string, e
   const conflicts = new Set([...observations].filter(([id, values]) => values.size > 1 &&
     !snapshot.corrections.some(item => item.featureId === id && item.attribute === "value")).map(([id]) => id));
   const skipped = new Set(snapshot.responses.filter(response => response.status === "skipped").map(response => response.questionId));
-  const eligible = questions.filter(question => (!chapterId || question.chapterId === chapterId) &&
+  const eligible = questions.filter(question => (!allowedQuestionIds || allowedQuestionIds.has(question.id)) && (!chapterId || question.chapterId === chapterId) &&
     (!answered.has(question.id) || (conflicts.has(question.id) && !skipped.has(question.id))) && eligibleFromActive(question, snapshot, active));
   const history = resolved.filter(item => item.active && item.status === "answered");
   const recent = history.slice(-2).map(item => questionById.get(item.questionId));

@@ -1,6 +1,19 @@
 # Assessment · M02
 
-## Visible navigation progress (2026-12-14)
+## Initial assessment policy — owner amendment (2026-12-14)
+Five distinct active answered prompts per macroarea A–H (40 total), not all
+questions or five per dimension. Skips and restricted/consent-only prompts do not
+count. `initial.ts` selects the next applicable initial question one area at a
+time; immutable historical definitions remain unchanged. Presentation strips
+repetitive privacy/non-label boilerplate without editing published definitions.
+Progress shows all eight area quotas and the recap→membership→matches flow.
+API/UI defer recap until all quotas; essential position review remains required.
+Activated non-revoked members can add optional detail and refresh matches from
+their latest profile. Account-lock SQL and service both enforce paid-depth scope;
+free edits/removal and withdrawal remain available. `mutual-v8` invalidates earlier
+authorization decisions. `INITIAL_ASSESSMENT.md` is the latest requirement scope.
+
+## Historical navigation progress (superseded by initial policy above)
 A sticky top bar tracks the 18 opening prompts on the recommended path, or
 currently applicable prompts within a chapter. Saved answers and explicit skips
 count once; inactive branches do not. It is not matching readiness or the full

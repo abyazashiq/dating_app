@@ -22,6 +22,7 @@ export async function commitAssessment(input: {
     p_features: toJson(allFeatureVersions), p_questions: toJson(allQuestionVersions), p_withdraw_features: input.withdrawn,
   });
   if (error) {
+    if (error.message.includes("REFINEMENT_REQUIRES_MEMBERSHIP")) throw new AppError("MEMBERSHIP_REQUIRED", "Further questions unlock after membership activation. Saved answers can still be reviewed.", 403);
     if (error.code === "40001") throw new AppError("STATE_CONFLICT", "Your story changed in another tab. Reload before editing again.", 409);
     if (error.code === "42501") throw new AppError("ACCOUNT_UNAVAILABLE", "This account cannot save changes.", 403);
     throw new AppError("DEPENDENCY_UNAVAILABLE", "The database could not save this change. Retry with the same request.", 503);

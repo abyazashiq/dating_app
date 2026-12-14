@@ -97,8 +97,8 @@ const settled = featureDefinitions.filter(feature => feature.essential).map(feat
   ...correction, featureId: feature.id, value: openingStates.find(state => state.featureId === feature.id)!.value,
 }));
 const readyStates = aggregateProfile(openingEvidence, settled, 2, now);
-assert.ok(assessmentReadiness(readyStates, []).ready, "18 moments and explicit essential confirmations give a starting picture");
-assert.ok(assessmentReadiness(readyStates, ["assessment:world.belief"]).ready, "unanswered optional sensitive topics cannot lower readiness");
+assert.equal(assessmentReadiness(readyStates, [], opening).ready, false, "18 moments no longer meet five answers in all eight areas");
+assert.equal(assessmentReadiness(readyStates, ["assessment:world.belief"], opening).ready, false, "Optional consent cannot replace required area answers");
 assert.ok(new Set(openingStates.map(state => featureDefinitions.find(feature => feature.id === state.featureId)!.domain)).size >= 5);
 for (const question of questions.filter(question => ["scenario", "tradeoff"].includes(question.format))) {
   assert.equal(question.featureIds.length, 2);

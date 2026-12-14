@@ -150,3 +150,14 @@ Supabase Auth/Postgres logs report `ap-south-1`. Set the single Vercel function
 region to `bom1` (Mumbai) in `vercel.json` to avoid transcontinental round trips.
 This is one region on the existing Hobby plan, not a paid upgrade, replicated
 database, or availability/failover guarantee. Static assets remain CDN-served.
+
+## 2026-12-14 — Eight-area initial assessment and paid optional refinement
+Owner explicitly chose five answered prompts per broad macroarea A–H, not five
+per detailed dimension. Count actual active answer IDs once in their primary
+area; skips and restricted/consent-only questions do not count. Keep essential
+review and hard/reciprocal eligibility independent of this initial count.
+Recap starts after the full initial threshold. Activated non-revoked members can
+add optional questions; prior-answer editing/removal and consent rights remain
+free. Both service and account-lock SQL enforce the depth boundary, and matching
+readiness checks actual snapshots. Advance authorization to `mutual-v8`; retain
+immutable old question metadata while removing boilerplate in presentation.

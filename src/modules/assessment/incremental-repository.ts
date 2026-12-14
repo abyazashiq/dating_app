@@ -14,9 +14,9 @@ export async function loadIncrementalAssessment(userId: string) {
   if (error) throw new AppError("DEPENDENCY_UNAVAILABLE", "Your saved story could not be loaded. Please try again.", 503);
   if (!data) throw new AppError("ONBOARDING_REQUIRED", "Complete adult eligibility, consent and your essentials before starting private chapters.", 403);
   const result = data as unknown as {
-    userId: string; snapshot: AssessmentSnapshot; profileVersion: number;
+    userId: string; snapshot: AssessmentSnapshot; profileVersion: number; refinementUnlocked: boolean;
     states: FeatureState[]; evidence: Evidence[];
   };
   if (result.userId !== userId) throw new AppError("ACCOUNT_UNAVAILABLE", "This account cannot load this story.", 403);
-  return { snapshot: result.snapshot, profileVersion: result.profileVersion, states: result.states, evidence: result.evidence };
+  return { snapshot: result.snapshot, profileVersion: result.profileVersion, states: result.states, evidence: result.evidence, refinementUnlocked: result.refinementUnlocked === true };
 }

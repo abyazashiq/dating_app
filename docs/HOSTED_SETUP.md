@@ -154,3 +154,14 @@ anonymous execute. Official hosted public-schema types regenerated and exact
 body equality checked. No account/answer/payment/email settings were changed.
 Existing timestamp differences still require reconciliation before CLI db push;
 never blindly reapply hosted migrations.
+
+## Initial assessment policy — 2026-12-14
+Source `20261214042756_initial_assessment_flow.sql` applied as hosted
+`20261214044242` (`initial_assessment_flow`). Current authority is `mutual-v8`,
+37 source migrations. Added private area-count helper, paid-depth wrapper under
+the account lock and owner snapshot refinement entitlement. Existing core writer
+is no longer service-executable; only guarded `commit_assessment` is.
+Member/anonymous execution of private helpers/writers is denied. Owner read keeps
+invoker RLS. Official schema generation exactly matches the checked-in type body.
+No profiles, answers, payments or Auth/SMTP settings rewritten. Existing migration
+timestamp mismatch/reconciliation warning still applies.

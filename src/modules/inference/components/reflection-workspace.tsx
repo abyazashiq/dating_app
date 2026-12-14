@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { answerValue, featureById, formatFeatureValue, getQuestion, questionById } from "@/src/modules/assessment";
+import { answerValue, featureById, formatFeatureValue, getQuestion, initialAssessment, questionById } from "@/src/modules/assessment";
 import type { Attribute, AssessmentSnapshot, FeatureState } from "@/src/modules/assessment";
 import { TypedAnswerControl } from "@/src/modules/assessment/ui";
 import type { ReflectionCard } from "@/src/modules/inference";
@@ -10,6 +10,7 @@ import { staleTimelineReviews } from "@/src/modules/inference";
 type Story = AssessmentSnapshot & {
   states: FeatureState[]; reflections: ReflectionCard[];
   reviewDate?: string;
+  refinementUnlocked: boolean;
   readiness: { ready: boolean; missingEssentials: string[]; coverage: { domain: string; label: string; status: string; known: number; applicable: number }[] };
 };
 const button = "min-h-11 rounded-xl border border-border px-4 py-3 hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50";
@@ -52,34 +53,45 @@ export function ReflectionWorkspace() {
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Your change is not confirmed saved. Retry the same change or reload."); }
     finally { setBusy(false); }
   }
+  const initial = story ? initialAssessment(story) : null;
+  if (initial && !initial.complete) return <main className="mx-auto max-w-3xl space-y-5 px-5 py-10">
+    <p className="text-sm uppercase tracking-widest text-muted-foreground">Initial assessment</p>
+    <h1 className="font-serif text-3xl">Your recap comes next</h1>
+    <p>{initial.answered} of 40 answers saved. Answer five questions in each area to finish your starting matching profile. You can leave and resume anytime.</p>
+    <ul className="grid gap-3 sm:grid-cols-2">{initial.areas.map(area => <li key={area.id} className="flex justify-between gap-3 rounded-xl border p-4"><span>{area.label}</span><span>{area.completed}/5</span></li>)}</ul>
+    <Link href="/assessment" prefetch={false} className={`${button} inline-block bg-primary text-primary-foreground`}>Continue assessment · {initial.remaining} answers left</Link>
+  </main>;
   return <main className="mx-auto max-w-4xl px-5 py-10">
-    <p className="text-sm uppercase tracking-widest text-muted-foreground">A private reading · not a label</p>
-    <h1 className="mt-3 font-serif text-4xl">Does this sound like you?</h1>
-    <p className="mt-4 max-w-2xl text-muted-foreground">These statements come only from your choices. Confirm what fits, correct what does not, or remove a statement. Notes stay private and are never automatically scored.</p>
+    <p className="text-sm uppercase tracking-widest text-muted-foreground">Your recap</p>
+    <h1 className="mt-3 font-serif text-4xl">Your starting matching profile</h1>
+    <p className="mt-4 max-w-2xl text-muted-foreground">Review your choices below. Confirm what fits, correct what does not, or remove a statement.</p>
     <nav className="my-6 flex flex-wrap gap-5" aria-label="Reflection navigation">
-      <Link className="underline" prefetch={false} href="/assessment">Continue your chapters</Link>
+      <Link className="underline" prefetch={false} href="/assessment">Assessment &amp; optional refinement</Link>
       <Link className="underline" prefetch={false} href="/profile/preview">Review your public profile preview</Link>
     </nav>
     {error && <section role="alert" className="mb-6 rounded-xl border border-destructive p-5"><p>{error}</p>
       <div className="mt-3 flex gap-3">{pending && <button className={button} disabled={busy} onClick={() => void save(pending)}>Retry same change</button>}
         <button className={button} disabled={busy} onClick={() => void load()}>Reload saved reflection</button></div></section>}
-    <p aria-live="polite" role="status">{busy ? "Saving your correction…" : saved ? "Saved. Your correction takes priority over later inference." : !story && !error ? "Loading your private reflection…" : ""}</p>
+    <p aria-live="polite" role="status">{busy ? "Saving your correction…" : saved ? "Saved." : !story && !error ? "Loading your recap…" : ""}</p>
     {story && <>
       <section className="my-6 rounded-2xl border border-border bg-card p-6">
-        <h2 className="font-serif text-xl">{story.readiness.ready ? "A starting picture for introductions" : "Still building a starting picture"}</h2>
-        <p className="mt-3 text-sm">Introductions also require your explicit identity essentials, regional feasibility and membership eligibility. This is not a prediction of relationship success.</p>
+        <h2 className="font-serif text-xl">{story.readiness.ready ? "Ready to check for matches" : "Review your matching essentials"}</h2>
+        <p className="mt-3 text-sm">{story.refinementUnlocked ? "You can view matches now or add optional answers to refine future recommendations." : "Once your essentials are reviewed, check availability and activate membership to view matches. Membership also unlocks optional further questions."}</p>
         {story.readiness.missingEssentials.length > 0 && <div className="mt-3 text-sm"><p>Confirm or correct these essentials first. Unsettled plans remain a topic to clarify, not an assumed yes.</p>
           <ul className="mt-2 space-y-2">{story.readiness.missingEssentials.map(id => <li key={id}><Link className="underline" prefetch={false} href={story.states.some(state => state.featureId === id && state.value !== null) ? `#${id}` : story.states.some(state => state.featureId === id && state.context.suppressed) ? "#removed-topics" : "/assessment"}>{featureById.get(id)?.description}</Link></li>)}</ul>
         </div>}
-        <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">{story.readiness.coverage.map(item => <li key={item.domain}>{item.label}: {item.status} · {item.known} topics discussed</li>)}</ul>
+        <div className="mt-4 flex flex-wrap gap-3">
+          {story.readiness.ready && <Link className={`${button} bg-primary text-primary-foreground`} href={story.refinementUnlocked ? "/discover" : "/availability"} prefetch={false}>{story.refinementUnlocked ? "View matches" : "Check availability & activate membership"}</Link>}
+          {story.refinementUnlocked && <Link className={button} href="/assessment" prefetch={false}>Choose optional questions</Link>}
+        </div>
       </section>
-      {story.reflections.length === 0 && <p className="rounded-xl border border-border p-6">Your reflection begins with your first choices. No traits are assumed from missing answers.</p>}
+      {story.reflections.length === 0 && <p className="rounded-xl border border-border p-6">No recap statements yet. Review any removed topics below.</p>}
       <div className="space-y-5">{[...story.reflections].sort((a, b) => Number(featureById.get(b.featureRefs[0])?.essential) - Number(featureById.get(a.featureRefs[0])?.essential)).map(card => {
         const state = story.states.find(item => item.featureId === card.featureRefs[0])!;
         return <article id={state.featureId} key={card.id} className="scroll-mt-6 rounded-2xl border border-border bg-card p-6">
-          <p className="text-sm text-muted-foreground">{card.confirmationState === "confirmed" ? "Confirmed by you" : "For your review"} · private reflection</p>
+          <p className="text-sm text-muted-foreground">{card.confirmationState === "confirmed" ? "Confirmed by you" : "For your review"}</p>
           <h2 className="mt-3 font-serif text-xl">{card.explanation}</h2>
-          <p className="mt-3">{card.sentence}</p><p className="mt-3 text-sm text-muted-foreground">{card.uncertainty}</p>
+          <p className="mt-3">{card.sentence}</p>{card.conflict && <p className="mt-3 text-sm text-muted-foreground">{card.uncertainty}</p>}
           {today && staleTimelineReviews([state], today).length > 0 && <section className="mt-4 rounded-xl border border-border p-4" aria-label="Timeline review">
             <h3 className="font-medium">Is this plan still current?</h3>
             <p className="mt-2 text-sm">This date window has ended, or your chosen review date has arrived. Your confirmed answer has not been changed. Edit the dates below, explicitly reconfirm the original answer, or remove it. Reconfirming does not extend the saved dates.</p>

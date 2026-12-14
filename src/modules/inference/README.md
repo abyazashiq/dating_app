@@ -85,3 +85,12 @@ every state independently of the incremental dependency set.
 Actual-content equivalence/spies and unchanged-transaction persistence checks are
 in assessment's `incremental.test.ts` and `incremental-db.test.ts`. See M02/M03
 progress for observed gates and read-seam/hosted limitations.
+
+## Initial assessment amendment — 2026-12-14
+Recap presentation/transport is deferred until five active answered questions in
+each of eight macroareas. `assessmentReadiness` now receives the actual assessment
+snapshot as its third argument; inferred feature counts cannot replace recorded
+question counts. Existing explicit essential confirmations and unresolved hard
+positions still gate readiness. A missing snapshot fails closed. Full recap
+retains correction/removal and matching-essentials review; repetitive privacy/
+non-personality boilerplate is removed from presentation, not legal controls.

@@ -1,5 +1,5 @@
-import { featureDefinitions, formatFeatureValue, macroDomains, validateAcceptance, validateFeatureValue } from "@/src/modules/assessment";
-import type { Attribute, Correction, Evidence, FeatureDefinition, FeatureState } from "@/src/modules/assessment";
+import { featureDefinitions, formatFeatureValue, initialAssessment, macroDomains, validateAcceptance, validateFeatureValue } from "@/src/modules/assessment";
+import type { AssessmentSnapshot, Attribute, Correction, Evidence, FeatureDefinition, FeatureState } from "@/src/modules/assessment";
 import type { ReflectionCard } from "./types";
 
 const attributes: Attribute[] = ["value", "importance", "flexibility", "acceptablePartner", "certainty"];
@@ -126,7 +126,7 @@ export function profileCoverage(states: FeatureState[], consentPurposes: string[
       status: known.length >= Math.min(2, applicable.length) && applicable.length > 0 ? "A starting picture" : "Still learning" };
   });
 }
-export function assessmentReadiness(states: FeatureState[], consentPurposes: string[]) {
+export function assessmentReadiness(states: FeatureState[], consentPurposes: string[], snapshot?: AssessmentSnapshot) {
   const unsettled: Record<string, string[]> = {
     "rel.intent.objective": ["Still deciding"],
     "rel.structure.preferred_structure": ["Not sure yet", "Open to discussing arrangements"],
@@ -136,8 +136,9 @@ export function assessmentReadiness(states: FeatureState[], consentPurposes: str
     !states.some(state => state.featureId === feature.id && state.value !== null && state.confirmed && !state.conflict &&
       !(unsettled[feature.id] ?? []).includes(String(state.value)))).map(feature => feature.id);
   const coverage = profileCoverage(states, consentPurposes);
-  const coveredDomains = coverage.filter(item => item.status === "A starting picture").length;
-  return { ready: missingEssentials.length === 0 && coveredDomains >= 5, missingEssentials, coveredDomains, coverage };
+  const initial = initialAssessment(snapshot ?? { revision: 0, responses: [], corrections: [], consentPurposes });
+  const coveredDomains = initial.areas.filter(area => area.completed === area.required).length;
+  return { ready: missingEssentials.length === 0 && initial.complete, initial, missingEssentials, coveredDomains, coverage };
 }
 
 /** Review reminders only: never changes a value, confirmation or visibility. */

@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/src/core/admin-db";
 import { AppError } from "@/src/core/errors";
 import type { Actor } from "@/src/contracts";
-import { featureDefinitions, type FeatureState } from "@/src/modules/assessment";
+import { featureDefinitions, type AssessmentSnapshot, type FeatureState } from "@/src/modules/assessment";
 import { assessmentReadiness } from "@/src/modules/inference";
 import { scoreProfiles, toMatchingFeatures, scoringModel } from "./scoring";
 import { practicalFeasibility } from "./feasibility";
@@ -36,22 +36,25 @@ export async function recomputeMatches(actor: Actor): Promise<void> {
   const declarations = await loadArrangementDeclarations(ids);
   const states = new Map<string, FeatureState[]>(ids.map(id => [id, []]));
   const purposes = new Map<string, string[]>(ids.map(id => [id, []]));
+  const snapshots = new Map<string, AssessmentSnapshot>();
   const chunks: string[][] = [];
   for (let i = 0; i < ids.length; i += 3) chunks.push(ids.slice(i, i + 3));
   // Each query <= 3×240 states, below standard PostgREST 1,000-row cap.
   for (let i = 0; i < chunks.length; i += 4) {
     await Promise.all(chunks.slice(i, i + 4).map(async chunk => {
-      const [features, consents] = await Promise.all([
+      const [features, consents, sessions] = await Promise.all([
         db.from("feature_states").select("user_id,state").in("user_id", chunk).limit(750),
         db.from("assessment_topic_consents").select("user_id,purpose").in("user_id", chunk).is("withdrawn_at", null).limit(100),
+        db.from("assessment_sessions").select("user_id,snapshot").in("user_id", chunk).limit(3),
       ]);
-      if (features.error || consents.error) throw new AppError("DEPENDENCY_UNAVAILABLE", "Your current story could not be checked.", 503);
+      if (features.error || consents.error || sessions.error) throw new AppError("DEPENDENCY_UNAVAILABLE", "Your current story could not be checked.", 503);
       for (const row of features.data ?? []) states.get(row.user_id)?.push(row.state as unknown as FeatureState);
       for (const row of consents.data ?? []) purposes.get(row.user_id)?.push(row.purpose);
+      for (const row of sessions.data ?? []) snapshots.set(row.user_id, row.snapshot as unknown as AssessmentSnapshot);
     }));
   }
   const ownStates = states.get(actor.id) ?? [];
-  const ready = owner.onboarding_complete && assessmentReadiness(ownStates, purposes.get(actor.id) ?? []).ready;
+  const ready = owner.onboarding_complete && assessmentReadiness(ownStates, purposes.get(actor.id) ?? [], snapshots.get(actor.id)).ready;
   const saved = await db.from("matching_readiness").upsert({
     user_id: actor.id, profile_version: owner.profile_version, ready, updated_at: new Date().toISOString(),
   });
@@ -69,7 +72,7 @@ export async function recomputeMatches(actor: Actor): Promise<void> {
     const candidate = accountById.get(candidateId);
     if (!candidate) return [];
     const theirs = states.get(candidateId) ?? [];
-    const candidateReady = candidate.onboarding_complete && assessmentReadiness(theirs, purposes.get(candidateId) ?? []).ready;
+    const candidateReady = candidate.onboarding_complete && assessmentReadiness(theirs, purposes.get(candidateId) ?? [], snapshots.get(candidateId)).ready;
     const theirFeatures = toMatchingFeatures(theirs, featureDefinitions);
     const practical = practicalFeasibility(
       ownFeatures, theirFeatures, cityById.get(actor.id) ?? "", cityById.get(candidateId) ?? "",

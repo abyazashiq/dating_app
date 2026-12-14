@@ -38,7 +38,7 @@ async function main(): Promise<void> {
     }
     const evidence = deriveEvidence(snapshot);
     const states = aggregateProfile(evidence, snapshot.corrections, 1 + snapshot.revision, "2026-12-11T00:00:00.000Z");
-    const readiness = assessmentReadiness(states, snapshot.consentPurposes);
+    const readiness = assessmentReadiness(states, snapshot.consentPurposes, snapshot);
     fixtureStates.set(profile.key, states);
     assert.equal(readiness.ready, true);
     assert.equal(readiness.missingEssentials.length, 0);

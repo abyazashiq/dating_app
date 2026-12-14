@@ -2537,6 +2537,23 @@ export type Database = {
         Args: { p_request: string }
         Returns: string
       }
+      internal_commit_assessment_v7: {
+        Args: {
+          p_command: Json
+          p_correction: Json
+          p_evidence: Json
+          p_expected_revision: number
+          p_features: Json
+          p_key: string
+          p_questions: Json
+          p_response: Json
+          p_snapshot: Json
+          p_states: Json
+          p_user_id: string
+          p_withdraw_features: string[]
+        }
+        Returns: number
+      }
       internal_export_before_arrangements: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -2582,6 +2599,13 @@ export type Database = {
         Returns: string[]
       }
       internal_game_snapshot_v1: { Args: { p_game_id: string }; Returns: Json }
+      internal_initial_area_counts: {
+        Args: { p_user_id: string }
+        Returns: {
+          answered: number
+          domain: string
+        }[]
+      }
       internal_pair_eligible: {
         Args: { p_a: string; p_b: string; p_requester_paid?: boolean }
         Returns: boolean

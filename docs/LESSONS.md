@@ -1,5 +1,24 @@
 # Mistakes and prevention
 
+## 2026-12-14 — A count-based product milestone must count actual questions
+- Cause: the previous readiness heuristic counted inferred features/domains while
+  the displayed progress counted explored/skipped prompts. Neither represented
+  the owner's newly specified five answered questions in every broad area.
+- Fix: share an explicit response-based eight-area policy across selection,
+  progress and server readiness; test SQL parity against the same real definitions.
+  Skips, duplicate IDs and multi-feature effects cannot inflate completion.
+- Prevention: clarify “field” before choosing a threshold, preserve hard-constraint
+  review and update all cached authorization generations. Test actual free/paid
+  write boundaries, not just visible buttons.
+
+## 2026-12-14 — Copy changes must not rewrite immutable question versions
+- Cause: generic privacy/non-label reassurance appeared in every question and
+  early recap, distracting from the task and creating concern.
+- Fix: filter this boilerplate at presentation, defer recap to the initial
+  milestone, and retain useful input instructions and real consent controls.
+- Prevention: keep UI narration separate from immutable question/evidence
+  definitions and audit public journey copy when the membership flow changes.
+
 ## 2026-12-14 — Local speed does not establish hosted database proximity
 - Cause: hosted functions had no source-pinned region while Supabase Auth/
   Postgres logs identify Mumbai. Faster selection and batched reads alone still

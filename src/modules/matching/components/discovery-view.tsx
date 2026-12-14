@@ -32,7 +32,7 @@ export function DiscoveryView({ selectedId }: { selectedId?: string }) {
     <p>A small set to explore, not an endless feed. Every person here is fictional evaluation data.</p>
     {message && <p role="status">{message}</p>}
     {busy && <p role="status">Loading your saved introductions…</p>}
-    {!busy && !shown.length && <p>No open cards right now. Check your preferences or refresh when you’re ready.</p>}
+    {!busy && !shown.length && <p>No open cards right now. Find a fresh set using your latest answers and preferences.</p>}
     <div className="grid gap-5 md:grid-cols-2">{shown.map(card => <article className="border rounded-2xl p-6 space-y-4" key={card.id}>
       {card.avatar_media_id
         ? <Image src={`/api/v1/media/${card.avatar_media_id}`} alt={`${card.display_name}'s self-published fictional profile image`} width={320} height={320} unoptimized className="rounded-2xl object-cover" />
@@ -46,7 +46,7 @@ export function DiscoveryView({ selectedId }: { selectedId?: string }) {
       <div className="flex gap-3"><button className="border rounded-xl px-4 py-3" disabled={busy} onClick={() => choose(card.id, "interest")}>I’d like to connect</button>
         <button className="border rounded-xl px-4 py-3" disabled={busy} onClick={() => choose(card.id, "pass")}>Pass</button></div>
     </article>)}</div>
-    <button className="border rounded-xl px-5 py-3" disabled={busy} onClick={refresh}>Refresh this small set</button>
-    <p><Link className="underline" href="/connections">Your connections</Link> · <Link className="underline" href="/profile">Edit your story</Link></p>
+    <button className="border rounded-xl px-5 py-3" disabled={busy} onClick={refresh}>Find matches from latest answers</button>
+    <p><Link className="underline" href="/connections">Your connections</Link> · <Link className="underline" href="/assessment">Add optional answers</Link> · <Link className="underline" href="/profile">Edit your story</Link></p>
   </section>;
 }

@@ -5,7 +5,15 @@ terms/privacy consent only; no invite code. Accounts may be `pending_email`;
 existing active-only member RLS/RPC guards deny that state. Auth-confirmation
 trigger activates only pending accounts, never suspended/deleted ones. Server
 guards independently verify confirmed email. Signup remains independent of
-simulation-only payment configuration. Decision authority is now `mutual-v7`.
+simulation-only payment configuration. Decision authority is now `mutual-v8`.
+Owner-approved initial assessment is five distinct active answered prompts per
+macroarea A–H (40 total), excluding restricted/consent-only topics and skips.
+GET/POST assessment include `initial` area progress and server-owned
+`refinementUnlocked`. Recap transport is deferred until initial completion.
+Readiness combines this threshold with the existing essential-position review.
+New optional detail beyond a free area's five answers requires activated
+non-revoked membership; edits/removal/withdrawal remain free. SQL repeats the
+paid-depth gate under the account lock and checks initial counts at readiness use.
 
 Controlling references: master sections 3.4, 6.2, 15, 16.
 

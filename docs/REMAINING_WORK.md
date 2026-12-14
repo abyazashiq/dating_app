@@ -6,7 +6,7 @@ Authority: unchanged `../ReadMeSetupCodebase.md`. Updated 2026-12-13.
 as 59694a0. Invitation field/backend gate removed and verified-email safeguards
 deployed in 1e5c234. See PUBLIC_SIGNUP.md. Earlier invite-only descriptions are
 historical; no database cleanup or real-payment enablement occurred.
-Current migration inventory: 36 versioned SQL files.
+Current migration inventory: 37 versioned SQL files.
 2026-12-14 profile/assessment follow-up: native age sliders/clearer controls,
 cached public selector work, single-statement owner snapshot and Mumbai function/
 database proximity deployed through `4718de5`. Live authenticated assessment GET
