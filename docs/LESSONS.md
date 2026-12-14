@@ -1,5 +1,16 @@
 # Mistakes and prevention
 
+## 2026-12-14 — Avoid repeated graph resolution and redundant private reads
+- Cause: each question candidate rebuilt the same active-response graph; status
+  renders reran selection. Incremental revision fences also fetched unused states,
+  and evidence/state reads ran sequentially.
+- Fix: resolve activation once, cache immutable public lookups, memoize selection
+  until its input snapshot changes, skip unused fence state reads and parallelize
+  independent reads inside the same fences.
+- Prevention: compare selector outputs with the prior version, test branch/
+  withdrawal/retry behavior and distinguish selector CPU timings from real network
+  saves. Never trade fresh private consent/state for a shared cache.
+
 ## 2026-12-14 — Generic Auth failures hide actionable provider errors
 - Cause: signup replaced every provider error with a blanket failure message.
 - Impact: rejected email addresses and email-send quota exhaustion looked the

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { nextQuestion, type AssessmentSnapshot } from "../src/modules/assessment";
 
 let stage = "validate test destination";
 async function main() {
@@ -162,6 +163,84 @@ async function main() {
         assert.equal(await page.locator('textarea[name="bio"]').getAttribute("required"), null);
         assert.equal(await page.locator('input[name="display_name"]').getAttribute("required"), "");
         assert.ok(await page.getByText("Leave this blank if you prefer.", { exact: false }).isVisible());
+        stage = "profile age sliders and responsive selection buttons; no profile save";
+        for (const width of [320, 390, 1280]) {
+          await page.setViewportSize({ width, height: 844 });
+          const minimum = page.locator('input[name="min_age"]');
+          const maximum = page.locator('input[name="max_age"]');
+          assert.equal(await minimum.getAttribute("type"), "range");
+          assert.equal(await maximum.getAttribute("type"), "range");
+          await minimum.focus(); await page.keyboard.press("Home");
+          assert.equal(await minimum.inputValue(), "18");
+          await page.keyboard.press("ArrowRight");
+          assert.equal(await minimum.inputValue(), "19");
+          await maximum.focus(); await page.keyboard.press("Home");
+          assert.equal(await maximum.inputValue(), "18");
+          assert.equal(await minimum.inputValue(), "18", "Crossing maximum adjusts minimum");
+          await minimum.focus(); await page.keyboard.press("End");
+          assert.equal(await minimum.inputValue(), "120");
+          assert.equal(await maximum.inputValue(), "120", "Crossing minimum adjusts maximum");
+          const formValues = await page.locator('input[name="min_age"]').evaluate(input => {
+            const data = new FormData((input as HTMLInputElement).form!);
+            return [data.get("min_age"), data.get("max_age")];
+          });
+          assert.deepEqual(formValues, ["120", "120"]);
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          assert.ok(await page.getByRole("button", { name: "Save profile and preferences" }).isVisible());
+        }
+        console.log("PASS: 320/390/1280 profile sliders, keyboard/boundary/crossing/form values and no horizontal overflow; no profile save.");
+        if (process.env.SMOKE_ASSESSMENT_UX === "true") {
+          stage = "real read-only assessment response and private cache headers";
+          const started = performance.now();
+          const realStory = await context.request.get(`${base}/api/v1/assessment`);
+          assert.equal(realStory.status(), 200);
+          assert.match(realStory.headers()["cache-control"] ?? "", /no-store/);
+          const realResult = await realStory.json();
+          assert.equal(realResult.ok, true);
+          assert.ok(Number.isInteger(realResult.data.revision));
+          assert.ok(Array.isArray(realResult.data.states));
+          console.log(`PASS: actual read-only authenticated assessment GET, private no-store; ${Math.round(performance.now() - started)}ms observed from this runner (not an answer-save benchmark).`);
+          stage = "assessment confirmed-save, error retry and no duplicate writes";
+          let snapshot: AssessmentSnapshot = { revision: 0, responses: [], corrections: [], consentPurposes: [] };
+          const first = nextQuestion(snapshot)!;
+          let reads = 0;
+          const commands: Record<string, unknown>[] = [];
+          await context.route("**/api/v1/assessment", async route => {
+            if (route.request().method() === "GET") reads++;
+            else {
+              const command = route.request().postDataJSON();
+              commands.push(command);
+              if (commands.length === 1) {
+                await route.fulfill({ status: 503, contentType: "application/json",
+                  body: JSON.stringify({ ok: false, error: { message: "Synthetic save interruption. Retry the same change." } }) });
+                return;
+              }
+              snapshot = { ...snapshot, revision: 1, responses: [{
+                id: crypto.randomUUID(), questionId: first.id, questionVersion: first.version,
+                optionId: command.optionId, status: "answered", active: true,
+                presentedOrder: first.options.map(option => option.id), createdAt: new Date().toISOString(),
+              }] };
+            }
+            await route.fulfill({ status: 200, contentType: "application/json",
+              headers: { "Cache-Control": "private, no-store" },
+              body: JSON.stringify({ ok: true, data: { ...snapshot, states: [], profileVersion: snapshot.revision } }) });
+          });
+          await page.goto(`${base}/assessment`, { waitUntil: "load" });
+          await page.getByRole("heading", { name: first.prompt, exact: true }).waitFor();
+          await page.getByRole("group", { name: "Choose an answer" }).getByRole("button").first().evaluate(button => {
+            (button as HTMLButtonElement).click(); (button as HTMLButtonElement).click();
+          });
+          await page.getByRole("alert").filter({ hasText: "Synthetic save interruption." }).waitFor();
+          assert.equal(commands.length, 1);
+          assert.ok(await page.getByRole("heading", { name: first.prompt, exact: true }).isVisible(), "Unconfirmed answer must not advance");
+          await page.getByRole("button", { name: "Retry same change" }).click();
+          await page.getByRole("heading", { name: nextQuestion(snapshot)!.prompt, exact: true }).waitFor();
+          assert.equal(commands.length, 2);
+          assert.deepEqual(commands[0], commands[1], "Retry preserves the original revision, answer and idempotency key");
+          assert.equal(reads, 1, "Next question must use returned snapshot, not refetch content");
+          await context.unroute("**/api/v1/assessment");
+          console.log("PASS: intercepted assessment initial load, duplicate prevention, failed-save stays put, same-command retry and confirmed next question without refetch; no real answers changed.");
+        }
         stage = "checkout presentation with isolated mocked order, no payment/provider mutation";
         const order = { id: "00000000-0000-4000-8000-000000000001", amount_paise: 59900,
           credits: 5, status: "pending", simulated: true, plan_id: "groundwork-v1" };

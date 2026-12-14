@@ -1,5 +1,12 @@
 # Identity (M01)
 
+## Profile controls (2026-12-14)
+Profile/onboarding preferences use native keyboard-accessible age sliders, current
+values and inclusive 18–120 bounds. Crossing a bound adjusts the other, so the
+submitted range remains ordered. Existing server validation is unchanged.
+Selected preference/avatar tiles and larger save/preview/continue actions retain
+native form semantics. Authenticated UX smoke changes controls without saving.
+
 ## Public registration (supersedes historical invite-only notes below)
 Auth errors use allowlisted code-specific feedback, never raw provider messages.
 Rejected/test email addresses, SMTP-recipient configuration, weak passwords and

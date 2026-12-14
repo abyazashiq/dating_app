@@ -4,6 +4,10 @@ import { getFeatureDefinition } from "@/src/content/features";
 import type { AssessmentSnapshot, Evidence, Question, Response } from "./types";
 
 export const selectionVersion = "gap-conflict-topic-v2";
+// Versioned content is immutable for the lifetime of a deployment. Cache these
+// public lookups, never a member's answers or consent.
+const selectionDimensions = new Map(featureDefinitions.map(feature => [feature.id, feature.dimension]));
+const essentialSelectionFeatures = new Set(featureDefinitions.filter(feature => feature.essential).map(feature => feature.id));
 export function activeResponses(snapshot: AssessmentSnapshot): Response[] {
   const current = new Map(snapshot.responses.map(response => [response.questionId, response]));
   const memo = new Map<string, boolean>();
@@ -26,6 +30,9 @@ export function activeResponses(snapshot: AssessmentSnapshot): Response[] {
 }
 export function isEligible(question: Question, snapshot: AssessmentSnapshot): boolean {
   const active = new Map(activeResponses(snapshot).filter(response => response.active).map(response => [response.questionId, response]));
+  return eligibleFromActive(question, snapshot, active);
+}
+function eligibleFromActive(question: Question, snapshot: AssessmentSnapshot, active: Map<string, Response>): boolean {
   return question.prerequisites.every(predicate => predicate.type === "consent_active"
     ? snapshot.consentPurposes.includes(predicate.purpose)
     : predicate.optionIds.includes(active.get(predicate.questionId)?.optionId ?? ""));
@@ -74,6 +81,8 @@ export const corePath = [
   "practical.time.relationship_bandwidth", "moment.busy-day-contact",
 ];
 export function nextQuestion(snapshot: AssessmentSnapshot, chapterId?: string, evidence = deriveEvidence(snapshot)): Question | null {
+  const resolved = activeResponses(snapshot);
+  const active = new Map(resolved.filter(response => response.active).map(response => [response.questionId, response]));
   const answered = new Set(snapshot.responses.map(response => response.questionId));
   // Derive conflicts without importing inference (which consumes this public seam).
   const observations = new Map<string, Set<string>>();
@@ -85,10 +94,10 @@ export function nextQuestion(snapshot: AssessmentSnapshot, chapterId?: string, e
     !snapshot.corrections.some(item => item.featureId === id && item.attribute === "value")).map(([id]) => id));
   const skipped = new Set(snapshot.responses.filter(response => response.status === "skipped").map(response => response.questionId));
   const eligible = questions.filter(question => (!chapterId || question.chapterId === chapterId) &&
-    (!answered.has(question.id) || (conflicts.has(question.id) && !skipped.has(question.id))) && isEligible(question, snapshot));
-  const history = activeResponses(snapshot).filter(item => item.active && item.status === "answered");
+    (!answered.has(question.id) || (conflicts.has(question.id) && !skipped.has(question.id))) && eligibleFromActive(question, snapshot, active));
+  const history = resolved.filter(item => item.active && item.status === "answered");
   const recent = history.slice(-2).map(item => questionById.get(item.questionId));
-  const dimensionOf = (question: Question) => featureDefinitions.find(feature => feature.id === question.featureIds[0])!.dimension;
+  const dimensionOf = (question: Question) => selectionDimensions.get(question.featureIds[0])!;
   const exhaustedTopic = recent.length === 2 && recent.every(item => item && dimensionOf(item) === dimensionOf(recent[0]!))
     ? dimensionOf(recent[0]!) : null;
   const restrictedRun = recent.length === 2 && recent.every(question => question?.sensitivity === "restricted");
@@ -96,7 +105,7 @@ export function nextQuestion(snapshot: AssessmentSnapshot, chapterId?: string, e
   // Never strand the last remaining topic.
   const candidates = pool.length ? pool : eligible;
   const uncoveredEssential = eligible.filter(question => question.featureIds.some(id =>
-    featureDefinitions.some(feature => feature.id === id && feature.essential) && !history.some(response => response.questionId === id)))
+    essentialSelectionFeatures.has(id) && !history.some(response => response.questionId === id)))
     .sort((a, b) => corePath.indexOf(a.id) - corePath.indexOf(b.id) || a.id.localeCompare(b.id))[0];
   if (uncoveredEssential) return uncoveredEssential;
   const clarifier = candidates.filter(question => question.featureIds.some(id => conflicts.has(id)) && question.format !== "scenario" && question.format !== "tradeoff")
@@ -115,7 +124,7 @@ export function nextQuestion(snapshot: AssessmentSnapshot, chapterId?: string, e
   const score = (question: Question) => {
     const dimension = dimensionOf(question);
     const gap = Math.max(0, Math.min(1, 1 - (counts.get(dimension) ?? 0) / 6));
-    const essential = featureDefinitions.some(feature => question.featureIds.includes(feature.id) && feature.essential && !history.some(item => item.questionId === feature.id)) ? 100 : 0;
+    const essential = question.featureIds.some(id => essentialSelectionFeatures.has(id) && !history.some(item => item.questionId === id)) ? 100 : 0;
     const conflict = question.featureIds.some(id => conflicts.has(id)) ? 1 : 0;
     const sensitivityBudget = question.sensitivity === "restricted" ? 0.5 : 1;
     return essential + sensitivityBudget * (0.35 * gap + 0.25 * question.coveragePriority + 0.2 * conflict + 0.2 * gap) / Math.max(0.25, question.estimatedSeconds / 20);

@@ -1,5 +1,23 @@
 # Assessment · M02
 
+## Latency and UI follow-up (2026-12-14)
+Versioned questions are bundled, not fetched individually. Public dimension/
+essential-feature lookups are cached for the deployment; graph activation is
+resolved once per selector invocation, not once per candidate. The workspace
+memoizes selection only until the confirmed story/edit/chapter changes.
+No cross-request cache of private answers, states or consent is introduced.
+Incremental loads skip unused feature-state reads in both revision fences and
+read paginated evidence alongside states: six rather than eight database reads
+for a one-page load, three rather than four sequential network waves. A normal
+save still reads before/after its transactional commit; saving is not deferred.
+In-flight UI submissions are guarded synchronously. Answer cards identify the
+selected choice and show saving feedback; failures retain the same idempotent
+command and never claim an unconfirmed answer saved.
+`scripts/check-assessment-selection.ts` compares 36 synthetic selections against
+local Git baseline `fe0ad24` and reports selector CPU only (requires Git history).
+`SMOKE_AUTHENTICATED_UX=true SMOKE_ASSESSMENT_UX=true` adds intercepted save-error/
+retry/advance browser checks to `scripts/smoke-auth-ux.ts`; real answers untouched.
+
 Original authored question text lives in eight `src/content/questions/` packs.
 The registry derives exact canonical keys and explicit controlled options from
 those authored items; no runtime LLM, random question filler or proxy inference.

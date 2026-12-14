@@ -8,11 +8,11 @@ import type { AssessmentSnapshot, Correction, Evidence, FeatureState, Response }
 import type { Database } from "@/src/core/database.generated";
 import { toJson } from "@/src/core/database-types";
 
-export async function loadAssessment(userId: string): Promise<{ snapshot: AssessmentSnapshot; states: FeatureState[]; profileVersion: number }> {
+export async function loadAssessment(userId: string, includeStates = true): Promise<{ snapshot: AssessmentSnapshot; states: FeatureState[]; profileVersion: number }> {
   const db = await createClient();
   const [session, states, account] = await Promise.all([
     db.from("assessment_sessions").select("snapshot").eq("user_id", userId).maybeSingle(),
-    db.from("feature_states").select("state").eq("user_id", userId),
+    includeStates ? db.from("feature_states").select("state").eq("user_id", userId) : Promise.resolve({ data: [], error: null }),
     db.from("accounts").select("profile_version,onboarding_complete,dob").eq("id", userId).single(),
   ]);
   if (session.error || states.error || account.error) throw new AppError("DEPENDENCY_UNAVAILABLE", "Your saved story could not be loaded. The database may be unavailable or awaiting migrations.", 503);
